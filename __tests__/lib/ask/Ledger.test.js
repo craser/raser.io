@@ -1,6 +1,7 @@
 // ABOUTME: Tests for the ask_requests ledger, run against the in-memory fake database.
 // ABOUTME: Checks the bound parameters (UTC boundaries, environment filter) and the computed cost on insert.
 import { Ledger } from '@/lib/ask/Ledger';
+import { worstCaseMicroUsd } from '@/lib/ask/Budget';
 import { fakeDatabase } from '../publish/support/fakeDatabase';
 
 const now = new Date('2026-11-28T15:30:45.000Z');
@@ -50,12 +51,25 @@ describe('Ledger.visitorCounts', () => {
     });
 });
 
-describe('Ledger.record', () => {
-    it('inserts the row with the environment and the computed cost', async () => {
+describe('Ledger.reserve', () => {
+    it('inserts a pending row at the worst-case cost and returns its id', async () => {
+        const { fake, ledger } = setup([{ match: /^INSERT INTO ask_requests/, rows: [{ id: 'row-1' }] }]);
+
+        expect(await ledger.reserve({ visitorHash: 'abc' })).toBe('row-1');
+
+        const { sql, params } = fake.statements[0];
+        expect(sql).toMatch(/^INSERT INTO ask_requests/);
+        expect(sql).toMatch(/'pending'/);
+        expect(sql).toMatch(/RETURNING id/);
+        expect(params).toEqual(['production', 'abc', worstCaseMicroUsd()]);
+    });
+});
+
+describe('Ledger.settle', () => {
+    it('updates the row with the outcome, tokens and computed cost', async () => {
         const { fake, ledger } = setup();
 
-        await ledger.record({
-            visitorHash: 'abc',
+        await ledger.settle('row-1', {
             outcome: 'answered',
             inputTokens: 6000,
             cachedTokens: 2000,
@@ -64,13 +78,14 @@ describe('Ledger.record', () => {
         });
 
         const { sql, params } = fake.statements[0];
-        expect(sql).toMatch(/^INSERT INTO ask_requests/);
-        expect(params).toEqual(['production', 'abc', 'answered', 6000, 2000, 300, 20, 571]);
+        expect(sql).toMatch(/^UPDATE ask_requests/);
+        expect(sql).toMatch(/WHERE id = \$1/);
+        expect(params).toEqual(['row-1', 'answered', 6000, 2000, 300, 20, 571]);
     });
 
-    it('records zero tokens and zero cost for a refusal', async () => {
+    it('settles a refusal at zero tokens and zero cost', async () => {
         const { fake, ledger } = setup();
-        await ledger.record({ visitorHash: 'abc', outcome: 'refused_minute' });
-        expect(fake.statements[0].params).toEqual(['production', 'abc', 'refused_minute', 0, 0, 0, 0, 0]);
+        await ledger.settle('row-1', { outcome: 'refused-rate' });
+        expect(fake.statements[0].params).toEqual(['row-1', 'refused-rate', 0, 0, 0, 0, 0]);
     });
 });
