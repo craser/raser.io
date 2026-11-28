@@ -152,7 +152,7 @@ Chris picked **A**.
   - Question input; streamed answer; follow-up input underneath; source links (title + date) under each answer.
   - States: thinking, answering, links-only (budget used up), rate-limited, nothing found, error.
 - Conversation lives in component state only; closing the modal clears it.
-- **Endpoint:** `POST /api/ask` in `app/api/ask/route.js`, Node runtime.
+- **Endpoints:** all of this feature's endpoints live under `/api/rag/` (Chris's call). The ask endpoint is `POST /api/rag/ask` in `app/api/rag/ask/route.js`, Node runtime.
 - **Analytics:** fire the existing Amplitude events for open, question asked, link clicked (no question text).
 
 ### Code layout (proposed)

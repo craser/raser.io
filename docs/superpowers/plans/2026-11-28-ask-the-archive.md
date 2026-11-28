@@ -4,7 +4,7 @@
 
 **Goal:** A header button opens a modal where visitors ask about the blog's past posts. They get a short first-person answer in Chris's voice and links to the posts it came from, with spending held to $5 a month.
 
-**Architecture:** Post text is chunked and embedded into a `post_chunks` table in the existing CockroachDB, and the publish CLI keeps it current. `POST /api/ask` runs hybrid retrieval (vector + full-text, merged by reciprocal-rank fusion). It then checks a spend ledger and per-visitor limits in the same database, and streams a `gpt-6-luna` answer as NDJSON. When the budget is used up or OpenAI fails, it falls back to links only.
+**Architecture:** Post text is chunked and embedded into a `post_chunks` table in the existing CockroachDB, and the publish CLI keeps it current. `POST /api/rag/ask` runs hybrid retrieval (vector + full-text, merged by reciprocal-rank fusion). It then checks a spend ledger and per-visitor limits in the same database, and streams a `gpt-6-luna` answer as NDJSON. When the budget is used up or OpenAI fails, it falls back to links only.
 
 **Tech Stack:** Next.js 16 (pages router UI, `app/api` routes), CockroachDB v26.2 via `pg`, `openai` npm SDK (Responses + Embeddings APIs), `botid`, Jest + Testing Library, esbuild for the CLI.
 
@@ -23,6 +23,7 @@
 - Every new source file starts with two `// ABOUTME:` lines, matching the repo convention.
 - Tests use fakes for OpenAI and the database (`__tests__/lib/publish/support/fakeDatabase.js` style). No test touches a network or a real database. Repo coverage stays ≥ 70%.
 - Route tests use `@jest-environment node`.
+- Every HTTP endpoint for this feature lives under `/api/rag/` (route files under `app/api/rag/`); the first is `POST /api/rag/ask`.
 - Commit message prefix: `ASK:`.
 
 ## Review Focus
@@ -320,12 +321,12 @@
 
 ---
 
-### Task 8: `POST /api/ask` route with BotID
+### Task 8: `POST /api/rag/ask` route with BotID
 
 **Files:**
-- Create: `app/api/ask/route.js`, `lib/ask/visitor.js`, `lib/ask/validateRequest.js`, `instrumentation-client.js`
-- Modify: `next.config.js` (wrap the export with `withBotId` from `botid/next/config`), `siteconfig.json` (add an `ask` section: `enabled`, `monthlyBudgetUsd`, `visitorSalt`, `openaiApiKey`, plus `endpoints.ask: "/api/ask"`), `lib/SiteConfig.js` (map `ASK_ENABLED`, `ASK_MONTHLY_BUDGET_USD`, `ASK_VISITOR_SALT`, `OPENAI_API_KEY`), `package.json` (add `botid`)
-- Test: `__tests__/app/api/ask/route.test.js`, `__tests__/lib/ask/visitor.test.js`, `__tests__/lib/ask/validateRequest.test.js`
+- Create: `app/api/rag/ask/route.js`, `lib/ask/visitor.js`, `lib/ask/validateRequest.js`, `instrumentation-client.js`
+- Modify: `next.config.js` (wrap the export with `withBotId` from `botid/next/config`), `siteconfig.json` (add an `ask` section: `enabled`, `monthlyBudgetUsd`, `visitorSalt`, `openaiApiKey`, plus `endpoints.ask: "/api/rag/ask"`), `lib/SiteConfig.js` (map `ASK_ENABLED`, `ASK_MONTHLY_BUDGET_USD`, `ASK_VISITOR_SALT`, `OPENAI_API_KEY`), `package.json` (add `botid`)
+- Test: `__tests__/app/api/rag/ask/route.test.js`, `__tests__/lib/ask/visitor.test.js`, `__tests__/lib/ask/validateRequest.test.js`
 
 **Interfaces:**
 - Consumes: `AskService` (7).
@@ -357,12 +358,12 @@
 
 - [ ] **Step 3: Implement**
   - The route exports `POST` and `dynamic = 'force-dynamic'`. It builds services per request from `SiteConfig` and `Database.getInstance()` (passed as `database` to `Retriever` and `Ledger`). `Ledger` is constructed with `environment = process.env.VERCEL_ENV ?? 'development'`.
-  - `instrumentation-client.js` calls `initBotId({ protect: [{ path: '/api/ask', method: 'POST' }] })`.
+  - `instrumentation-client.js` calls `initBotId({ protect: [{ path: '/api/rag/ask', method: 'POST' }] })`.
   - `npm install botid`, exact version pinned.
 
-- [ ] **Step 4: Run** `npx jest __tests__/app/api/ask __tests__/lib/ask`, then `npm run build`. Expected: tests PASS and the build succeeds.
+- [ ] **Step 4: Run** `npx jest __tests__/app/api/rag/ask __tests__/lib/ask`, then `npm run build`. Expected: tests PASS and the build succeeds.
 
-- [ ] **Step 5: Commit** `ASK: /api/ask endpoint with BotID, origin check and validation`
+- [ ] **Step 5: Commit** `ASK: /api/rag/ask endpoint with BotID, origin check and validation`
 
 ---
 
@@ -429,5 +430,5 @@ Chris runs the steps marked (Chris): they need production credentials and the 1P
 - [ ] **Step 5:** Check limits on the preview:
   - The 6th question within a minute shows the minute-limit message.
   - The `ask_requests` rows carry `environment = 'preview'` and plausible costs.
-- [ ] **Step 6 (Chris):** If the Vercel plan includes Firewall rate-limit rules, add one for `POST /api/ask`: 10 requests/min per IP.
+- [ ] **Step 6 (Chris):** If the Vercel plan includes Firewall rate-limit rules, add one for `POST /api/rag/ask`: 10 requests/min per IP.
 - [ ] **Step 7 (Chris):** Go live by setting `ASK_ENABLED=true` in Production, then turning on `navAsk` in LaunchDarkly.
