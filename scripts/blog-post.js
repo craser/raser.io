@@ -5,7 +5,11 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import OpenAI from 'openai';
 import pg from 'pg';
+import Embedder from '@/lib/ask/Embedder';
+import Indexer from '@/lib/ask/Indexer';
+import PostIndex from '@/lib/ask/PostIndex';
 import CdnStore from '@/lib/publish/CdnStore';
 import Deleter from '@/lib/publish/Deleter';
 import { isYes, parseArgs, relaunchCommand, resolvePostDir, relaunchDecision, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
@@ -52,8 +56,13 @@ function relaunch(argv) {
  */
 async function withServices(work) {
     const pool = new pg.Pool({ connectionString: process.env.PUBLISH_DATABASE_URL });
+    const log = line => console.log(line);
+    const postIndex = new PostIndex({ pool });
+    const embedder = new Embedder({ openai: new OpenAI({ apiKey: process.env.PUBLISH_OPENAI_API_KEY }) });
     try {
         return await work({
+            indexer: new Indexer({ postIndex, embedder, log }),
+            postIndex,
             cdn: new CdnStore({
                 host: process.env.PUBLISH_BUNNY_STORAGE_HOST,
                 zone: process.env.PUBLISH_BUNNY_STORAGE_ZONE,
@@ -61,7 +70,7 @@ async function withServices(work) {
             }),
             writer: new PostWriter({ pool }),
             confirm,
-            log: line => console.log(line)
+            log
         });
     } finally {
         await pool.end();
@@ -73,6 +82,11 @@ async function publish({ dir, dryRun, force, yes }) {
         const result = await new Publisher(services).publish(resolvePostDir(dir, process.env, process.cwd()), { dryRun, force, yes });
         if (result.status === 'published') {
             console.log(`Published entry ${result.entryId}. It can take up to an hour to appear on raser.io.`);
+            try {
+                await services.indexer.sync({ entryId: result.entryId });
+            } catch (error) {
+                console.log(`Published, but indexing failed (${error.message}). Run npm run blog-index to retry.`);
+            }
         } else if (result.status === 'cancelled') {
             console.log('Cancelled; nothing changed.');
         } else {
@@ -93,6 +107,17 @@ async function deletePost({ target, dryRun, yes, purgeFiles }) {
         } else {
             console.log('Dry run; nothing changed.');
         }
+        return 0;
+    });
+}
+
+const LEDGER_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+
+async function reindex({ entryId }) {
+    return withServices(async ({ indexer, postIndex }) => {
+        const { checked, reindexed, embeddingTokens } = await indexer.sync({ entryId: entryId ?? undefined });
+        const pruned = await postIndex.pruneLedger(new Date(Date.now() - LEDGER_RETENTION_MS));
+        console.log(`Checked ${checked} posts, reindexed ${reindexed} (${embeddingTokens} embedding tokens); pruned ${pruned} old ledger rows.`);
         return 0;
     });
 }
@@ -118,6 +143,9 @@ async function main(argv) {
     if (decision.action === 'fail') {
         console.error(`1Password did not supply ${decision.missing.join(', ')}. Check ${path.relative(process.cwd(), ENV_FILE)} against the 1Password item.`);
         return 1;
+    }
+    if (args.command === 'reindex') {
+        return reindex(args);
     }
     return args.command === 'delete' ? deletePost(args) : publish(args);
 }

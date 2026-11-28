@@ -6,7 +6,7 @@
  */
 
 import path from 'node:path';
-import { parseArgs, resolvePostDir, relaunchDecision, relaunchCommand, isYes, REQUIRED_ENV, RELAUNCH_MARKER } from '@/lib/publish/cli';
+import { parseArgs, resolvePostDir, relaunchDecision, relaunchCommand, isYes, REQUIRED_ENV, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
 
 describe('parseArgs', () => {
     test('--gen takes a folder name', () => {
@@ -80,6 +80,40 @@ describe('parseArgs --delete', () => {
 
         expect(result.command).toBe('usage');
         expect(result.error).toEqual(expect.any(String));
+    });
+});
+
+describe('parseArgs --reindex', () => {
+    test('--reindex alone reindexes everything', () => {
+        expect(parseArgs(['--reindex'])).toEqual({ command: 'reindex', entryId: null });
+    });
+
+    test('--entry narrows the reindex to one entry', () => {
+        expect(parseArgs(['--reindex', '--entry', '3087'])).toEqual({ command: 'reindex', entryId: 3087 });
+    });
+
+    test.each([
+        [['--entry', '3087']],
+        [['--reindex', '--entry']],
+        [['--reindex', '--entry', 'abc']],
+        [['--reindex', '--entry', '--yes']],
+        [['--reindex', 'posts/x']],
+        [['--reindex', '--gen', 'x']]
+    ])('%p is a usage error', (argv) => {
+        const result = parseArgs(argv);
+
+        expect(result.command).toBe('usage');
+        expect(result.error).toEqual(expect.any(String));
+    });
+});
+
+describe('REQUIRED_ENV and USAGE', () => {
+    test('the OpenAI key is required', () => {
+        expect(REQUIRED_ENV).toContain('PUBLISH_OPENAI_API_KEY');
+    });
+
+    test('usage mentions --reindex', () => {
+        expect(USAGE).toContain('--reindex');
     });
 });
 
