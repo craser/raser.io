@@ -66,4 +66,19 @@ describe('Answerer', () => {
         const openai = fakeOpenai([delta('hi')], { throwAfter: new Error('network') });
         await expect(run(new Answerer({ openai }).answer({ passages, history: [], question: 'q' }))).rejects.toThrow('network');
     });
+
+    it('records usage when the answer is cut off by the token limit', async () => {
+        const incomplete = { type: 'response.incomplete', response: completed.response };
+        const openai = fakeOpenai([delta('Long answer'), incomplete]);
+        const { deltas, result } = await run(new Answerer({ openai }).answer({ passages, history: [], question: 'q' }));
+        expect(deltas.map((d) => d.text).join('')).toBe('Long answer');
+        expect(result).toEqual({ citedIds: [], usage: { inputTokens: 100, cachedTokens: 40, outputTokens: 20 } });
+    });
+
+    it('rejects when the stream ends without a final response', async () => {
+        const openai = fakeOpenai([delta('hi')]);
+        await expect(run(new Answerer({ openai }).answer({ passages, history: [], question: 'q' }))).rejects.toThrow(
+            'stream ended without a final response'
+        );
+    });
 });
