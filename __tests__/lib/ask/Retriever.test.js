@@ -83,6 +83,30 @@ describe('Retriever', () => {
         expect(result.embeddingTokens).toBe(7);
     });
 
+    it('still returns the vector results when the text query rejects', async () => {
+        const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const embedder = { embed: async () => ({ vectors: [[0.1]], tokens: 3 }) };
+        const database = {
+            query: async (sql) => {
+                if (sql.includes('@@')) throw new Error('syntax error in tsquery');
+                return [row(1, 0)];
+            },
+        };
+        const { posts } = await new Retriever({ database, embedder }).retrieve({ question: 'the' });
+        expect(posts.map(p => p.entryId)).toEqual([1]);
+        expect(spy).toHaveBeenCalledWith('ask: full-text query failed', expect.any(Error));
+        spy.mockRestore();
+    });
+
+    it('returns empty results from retrieveTextOnly when the text query rejects', async () => {
+        const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const database = { query: async () => { throw new Error('boom'); } };
+        const result = await new Retriever({ database, embedder: {} }).retrieveTextOnly({ question: 'the' });
+        expect(result).toEqual({ passages: [], posts: [], embeddingTokens: 0 });
+        expect(spy).toHaveBeenCalled();
+        spy.mockRestore();
+    });
+
     it('skips the text query when the question has no words', async () => {
         const { retriever, statements } = setup();
         await retriever.retrieve({ question: '?!' });

@@ -46,6 +46,10 @@ describe('htmlToParagraphs', () => {
         expect(htmlToParagraphs('one\r\ntwo')).toEqual(['one two']);
     });
 
+    it('leaves an out-of-range numeric entity as its original text', () => {
+        expect(htmlToParagraphs('a &#99999999; b &#xFFFFFFFF; c')).toEqual(['a &#99999999; b &#xFFFFFFFF; c']);
+    });
+
     it('decodes the named and numeric entities', () => {
         expect(htmlToParagraphs('&lt;a&gt; &quot;q&quot; it&#39;s &#65;&#x42;')).toEqual(['<a> "q" it\'s AB']);
     });
@@ -124,7 +128,7 @@ describe('chunkPost', () => {
             expect(chunk.content.length - HEADER.length).toBeLessThanOrEqual(1600);
         });
         const xCount = chunks.reduce((n, c) => n + c.content.slice(HEADER.length).replace(/[^x]/g, '').length, 0);
-        expect(xCount).toBeGreaterThanOrEqual(4000);
+        expect(xCount).toBe(4000);
     });
 
     it('hashes content with sha256 hex, stably, and differently for different text', () => {

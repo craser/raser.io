@@ -124,6 +124,11 @@ export default function SearchProvider({ children }) {
 
     const onKeyUp = (e) => {
         if (e.key === '/') {
+            const target = e.target;
+            const tag = target?.tagName?.toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+                return;
+            }
             context.showSearchUi(true);
         }
     };

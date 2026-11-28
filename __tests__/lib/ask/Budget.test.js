@@ -10,6 +10,12 @@ describe('costMicroUsd', () => {
         expect(costMicroUsd({ inputTokens: 6000, cachedTokens: 2000, outputTokens: 300, embeddingTokens: 20 })).toBe(571);
     });
 
+    it('never goes negative or NaN on odd counts', () => {
+        expect(costMicroUsd({ inputTokens: 100, cachedTokens: 500 })).toBe(costMicroUsd({ cachedTokens: 500 }));
+        expect(costMicroUsd({ inputTokens: 100, cachedTokens: 500 })).toBeGreaterThanOrEqual(0);
+        expect(costMicroUsd({ inputTokens: null, cachedTokens: undefined, outputTokens: NaN, embeddingTokens: 'x' })).toBe(0);
+    });
+
     it('is zero for no tokens', () => {
         expect(costMicroUsd({})).toBe(0);
     });

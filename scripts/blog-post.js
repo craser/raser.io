@@ -12,7 +12,7 @@ import Indexer from '@/lib/ask/Indexer';
 import PostIndex from '@/lib/ask/PostIndex';
 import CdnStore from '@/lib/publish/CdnStore';
 import Deleter from '@/lib/publish/Deleter';
-import { isYes, parseArgs, relaunchCommand, resolvePostDir, relaunchDecision, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
+import { isYes, ledgerCutoff, parseArgs, relaunchCommand, resolvePostDir, relaunchDecision, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
 import { createPostScaffold } from '@/lib/publish/PostScaffold';
 import PostWriter from '@/lib/publish/PostWriter';
 import PublishError from '@/lib/publish/PublishError';
@@ -84,8 +84,9 @@ async function publish({ dir, dryRun, force, yes }) {
             console.log(`Published entry ${result.entryId}. It can take up to an hour to appear on raser.io.`);
             try {
                 await services.indexer.sync({ entryId: result.entryId });
+                await services.postIndex.pruneLedger(ledgerCutoff());
             } catch (error) {
-                console.log(`Published, but indexing failed (${error.message}). Run npm run blog-index to retry.`);
+                console.log(`Published, but indexing failed (${error?.message ?? error}). Run npm run blog-index to retry.`);
             }
         } else if (result.status === 'cancelled') {
             console.log('Cancelled; nothing changed.');
@@ -111,12 +112,10 @@ async function deletePost({ target, dryRun, yes, purgeFiles }) {
     });
 }
 
-const LEDGER_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
-
 async function reindex({ entryId }) {
     return withServices(async ({ indexer, postIndex }) => {
         const { checked, reindexed, embeddingTokens } = await indexer.sync({ entryId: entryId ?? undefined });
-        const pruned = await postIndex.pruneLedger(new Date(Date.now() - LEDGER_RETENTION_MS));
+        const pruned = await postIndex.pruneLedger(ledgerCutoff());
         console.log(`Checked ${checked} posts, reindexed ${reindexed} (${embeddingTokens} embedding tokens); pruned ${pruned} old ledger rows.`);
         return 0;
     });

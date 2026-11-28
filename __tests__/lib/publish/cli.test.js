@@ -6,7 +6,7 @@
  */
 
 import path from 'node:path';
-import { parseArgs, resolvePostDir, relaunchDecision, relaunchCommand, isYes, REQUIRED_ENV, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
+import { parseArgs, resolvePostDir, relaunchDecision, relaunchCommand, isYes, ledgerCutoff, LEDGER_RETENTION_MS, REQUIRED_ENV, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
 
 describe('parseArgs', () => {
     test('--gen takes a folder name', () => {
@@ -179,5 +179,12 @@ describe('isYes', () => {
 
     test.each(['', 'n', 'no', 'yep', 'y es'])('%p is not yes', (answer) => {
         expect(isYes(answer)).toBe(false);
+    });
+});
+
+describe('ledgerCutoff', () => {
+    test('is 90 days before now', () => {
+        expect(LEDGER_RETENTION_MS).toBe(90 * 24 * 60 * 60 * 1000);
+        expect(ledgerCutoff(new Date('2026-11-28T00:00:00Z')).toISOString()).toBe('2026-08-30T00:00:00.000Z');
     });
 });

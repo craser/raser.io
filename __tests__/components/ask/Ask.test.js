@@ -135,6 +135,19 @@ describe('Ask', () => {
         expect(await screen.findByTestId('ask-notice')).toHaveTextContent(copy);
     });
 
+    it('introduces the box without speaking as Chris', async () => {
+        renderAsk();
+        expect(await screen.findByText('Ask about anything Chris has written about.')).toBeInTheDocument();
+    });
+
+    it('shows the generic copy when the stream ends without a done or error event', async () => {
+        ask.mockReturnValue(events({ type: 'delta', text: 'Half an ans' }));
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        expect(await screen.findByTestId('ask-notice')).toHaveTextContent('Something went wrong. Try again in a bit.');
+    });
+
     it('shows the generic copy when the request itself fails', async () => {
         jest.spyOn(console, 'error').mockImplementation(() => {});
         ask.mockImplementation(async function* () { throw new TypeError('Failed to fetch'); });

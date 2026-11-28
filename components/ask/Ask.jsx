@@ -101,17 +101,24 @@ function AskPanel() {
         setBusy(true);
 
         try {
+            let finished = false;
             for await (const event of ask({ question, history, signal: controller.signal })) {
                 if (controller.signal.aborted) return;
                 if (event.type === 'delta') {
                     update(index, turn => ({ answer: turn.answer + event.text }));
                 } else if (event.type === 'done') {
+                    finished = true;
                     update(index, { links: event.links ?? [], message: event.message ?? null });
                 } else if (event.type === 'refused') {
+                    finished = true;
                     update(index, { notice: refusalMessage(event) });
                 } else if (event.type === 'error') {
+                    finished = true;
                     update(index, { notice: COPY.failed });
                 }
+            }
+            if (!finished && !controller.signal.aborted) {
+                update(index, { notice: COPY.failed });
             }
         } catch (error) {
             if (!controller.signal.aborted) {
@@ -141,7 +148,7 @@ function AskPanel() {
             </div>
             <div className={styles.conversation} aria-live="polite" data-testid="ask-conversation">
                 {turns.length === 0 && (
-                    <div className={styles.intro}>Ask about anything I&apos;ve written about.</div>
+                    <div className={styles.intro}>Ask about anything Chris has written about.</div>
                 )}
                 {turns.map((turn, i) => <Turn key={i} turn={turn} onSelectLink={selectLink}/>)}
                 {busy && <div className={styles.thinking} data-testid="ask-busy">…</div>}
