@@ -1,6 +1,7 @@
 import '@/styles/globals.scss';
 import AnalyticsProvider from "@/components/analytics/AnalyticsProvider";
 import SearchProvider from "@/components/search/SearchProvider";
+import AskProvider from "@/components/ask/AskProvider";
 import DataProvider from "@/components/api/DataProvider";
 import FeatureFlagProvider from "@/components/flags/FeatureFlagProvider";
 import ModalProvider from "@/components/modal/ModalProvider";
@@ -29,12 +30,14 @@ export default function App({ Component, pageProps }) {
                     <ModalProvider>
                         <DataProvider>
                             <SearchProvider>
-                                <Head>
-                                    <link rel="alternate" type="application/rss+xml" href="/rss"/>
-                                </Head>
-                                <Component {...pageProps} />
-                                {/* Real-user Core Web Vitals per route; only reports on Vercel deployments. */}
-                                <SpeedInsights />
+                                <AskProvider>
+                                    <Head>
+                                        <link rel="alternate" type="application/rss+xml" href="/rss"/>
+                                    </Head>
+                                    <Component {...pageProps} />
+                                    {/* Real-user Core Web Vitals per route; only reports on Vercel deployments. */}
+                                    <SpeedInsights />
+                                </AskProvider>
                             </SearchProvider>
                         </DataProvider>
                     </ModalProvider>

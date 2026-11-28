@@ -2,6 +2,7 @@ import Link from "next/link";
 import styles from './FrontLandingLayout.module.scss'
 import SiteNavigationHeader from "@/components/templates/SiteNavigationHeader";
 import Search from "@/components/search/Search";
+import Ask from "@/components/ask/Ask";
 import { useEffect, useRef } from "react";
 import { debounce, inIdle } from "@/lib/util/wrappers";
 
@@ -39,6 +40,7 @@ export default function FrontLandingLayout({ content }) {
                 <SiteNavigationHeader styles={styles}/>
             </header>
             <Search/>
+            <Ask/>
             <main className={styles.content}>
                 {content}
             </main>

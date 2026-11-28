@@ -1,0 +1,222 @@
+// ABOUTME: Tests the Ask modal: disclosure, streaming answers, source links, refusals, history and the 6-question cap.
+// ABOUTME: askClient is mocked with scripted event streams; Modal is real, inside a ModalProvider.
+
+import { useState } from 'react';
+import { render, screen, waitFor, act } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+import Ask from '@/components/ask/Ask';
+import ModalProvider from '@/components/modal/ModalProvider';
+import { useAskContext } from '@/components/ask/AskProvider';
+import { useAnalytics } from '@/components/analytics/AnalyticsProvider';
+import { ask } from '@/lib/ask/askClient';
+
+jest.mock('@/lib/ask/askClient', () => ({ ask: jest.fn() }));
+jest.mock('@/components/ask/AskProvider', () => ({ useAskContext: jest.fn() }));
+jest.mock('@/components/analytics/AnalyticsProvider', () => ({ useAnalytics: jest.fn() }));
+jest.mock('next/link', () => ({ __esModule: true, default: ({ href, children, onClick }) => <a href={href} onClick={(e) => { e.preventDefault(); onClick?.(e); }}>{children}</a> }));
+
+const DISCLOSURE = 'An AI answering as Chris, from his blog posts. It can be wrong — check the links.';
+
+async function* events(...list) {
+    for (const event of list) yield event;
+}
+
+const answered = (text, links = []) => events(
+    { type: 'delta', text },
+    { type: 'done', mode: 'answered', links }
+);
+
+// The Modal portals into the ModalProvider's root, which only exists after the first render.
+function Harness({ visible, showAskUi }) {
+    const [ready, setReady] = useState(false);
+    useAskContext.mockReturnValue({ isUiVisible: () => visible && ready, showAskUi });
+    return <ModalProvider><Effect onReady={() => setReady(true)}/><Ask/></ModalProvider>;
+}
+import { useEffect } from 'react';
+function Effect({ onReady }) {
+    useEffect(onReady, []);
+    return null;
+}
+
+function renderAsk({ visible = true } = {}) {
+    const showAskUi = jest.fn();
+    const utils = render(<Harness visible={visible} showAskUi={showAskUi}/>);
+    return { ...utils, showAskUi };
+}
+
+async function submit(text) {
+    await userEvent.type(screen.getByTestId('ask-input'), `${text}{Enter}`);
+}
+
+describe('Ask', () => {
+    let analytics;
+
+    beforeEach(() => {
+        analytics = { fireUiEngagement: jest.fn() };
+        useAnalytics.mockReturnValue(analytics);
+        ask.mockReset();
+    });
+
+    it('renders nothing when not visible', () => {
+        renderAsk({ visible: false });
+        expect(screen.queryByTestId('ask-ui')).toBeNull();
+    });
+
+    it('shows the disclosure strip with the exact copy', async () => {
+        renderAsk();
+        expect(await screen.findByText(DISCLOSURE)).toBeInTheDocument();
+    });
+
+    it('has a polite live region for the conversation', async () => {
+        renderAsk();
+        expect(await screen.findByTestId('ask-conversation')).toHaveAttribute('aria-live', 'polite');
+    });
+
+    it('streams the answer into a bubble and records the question', async () => {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        ask.mockImplementation(async function* () {
+            yield { type: 'delta', text: 'I wrote ' };
+            await gate;
+            yield { type: 'delta', text: 'about bikes.' };
+            yield { type: 'done', mode: 'answered', links: [] };
+        });
+        renderAsk();
+        await screen.findByTestId('ask-input');
+
+        await submit('What about bikes?');
+
+        expect(analytics.fireUiEngagement).toHaveBeenCalledWith('ask', 'question');
+        expect(await screen.findByText('I wrote')).toBeInTheDocument();
+        expect(screen.getByTestId('ask-question')).toHaveTextContent('What about bikes?');
+        await act(async () => release());
+        await waitFor(() => expect(screen.getByTestId('ask-answer')).toHaveTextContent('I wrote about bikes.'));
+    });
+
+    it('renders source links with title and date, and records a click', async () => {
+        ask.mockReturnValue(answered('See these.', [
+            { entryId: 42, title: 'Bike Day', datePosted: '2021-05-04 10:11:12.123456' },
+        ]));
+        const { showAskUi } = renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('bikes?');
+
+        const link = await screen.findByRole('link', { name: /Bike Day/ });
+        expect(link).toHaveAttribute('href', '/archive/42');
+        expect(link).toHaveTextContent('2021-05-04');
+
+        await userEvent.click(link);
+        expect(analytics.fireUiEngagement).toHaveBeenCalledWith('ask', 'select result', { entryId: 42 });
+        expect(showAskUi).toHaveBeenCalledWith(false);
+    });
+
+    it('shows the done message', async () => {
+        ask.mockReturnValue(events({ type: 'done', mode: 'not-found', links: [], message: 'Nothing on that.' }));
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('unicorns?');
+        expect(await screen.findByText('Nothing on that.')).toBeInTheDocument();
+    });
+
+    it.each([
+        ['429 minute', { type: 'refused', status: 429, error: 'minute' }, "That's a lot of questions in a short time. Give it a minute."],
+        ['429 day', { type: 'refused', status: 429, error: 'day' }, "That's the limit for today. Come back tomorrow, or try Search."],
+        ['503 disabled', { type: 'refused', status: 503, error: 'disabled' }, 'Ask is switched off right now.'],
+        ['503 misconfigured', { type: 'refused', status: 503, error: 'misconfigured' }, 'Ask is switched off right now.'],
+        ['403', { type: 'refused', status: 403, error: 'forbidden' }, 'Something went wrong. Try again in a bit.'],
+        ['500', { type: 'refused', status: 500, error: 'unavailable' }, 'Something went wrong. Try again in a bit.'],
+        ['error event', { type: 'error' }, 'Something went wrong. Try again in a bit.'],
+    ])('shows the right copy for %s', async (_name, event, copy) => {
+        ask.mockReturnValue(events(event));
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        expect(await screen.findByTestId('ask-notice')).toHaveTextContent(copy);
+    });
+
+    it('shows the generic copy when the request itself fails', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        ask.mockImplementation(async function* () { throw new TypeError('Failed to fetch'); });
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        expect(await screen.findByTestId('ask-notice')).toHaveTextContent('Something went wrong. Try again in a bit.');
+        console.error.mockRestore();
+    });
+
+    it('sends the last two exchanges as history on follow-ups', async () => {
+        ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        for (const q of ['q1', 'q2', 'q3', 'q4']) {
+            await submit(q);
+            await screen.findByText(`answer to ${q}`);
+        }
+        expect(ask.mock.calls[0][0].history).toEqual([]);
+        expect(ask.mock.calls[1][0].history).toEqual([{ question: 'q1', answer: 'answer to q1' }]);
+        expect(ask.mock.calls[3][0].history).toEqual([
+            { question: 'q2', answer: 'answer to q2' },
+            { question: 'q3', answer: 'answer to q3' },
+        ]);
+    });
+
+    it('replaces the input after six questions', async () => {
+        ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        for (let i = 1; i <= 6; i++) {
+            await submit(`q${i}`);
+            await screen.findByText(`answer to q${i}`);
+        }
+        expect(await screen.findByText("That's as far as this conversation goes. Close and start a new one.")).toBeInTheDocument();
+        expect(screen.queryByTestId('ask-input')).toBeNull();
+    });
+
+    it('ignores blank questions', async () => {
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('   ');
+        expect(ask).not.toHaveBeenCalled();
+    });
+
+    it('aborts an in-flight request when closed', async () => {
+        let signal;
+        ask.mockImplementation(async function* (request) {
+            signal = request.signal;
+            yield { type: 'delta', text: 'partial' };
+            await new Promise(() => {});
+        });
+        const { unmount } = renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        await screen.findByText('partial');
+        expect(signal.aborted).toBe(false);
+        unmount();
+        expect(signal.aborted).toBe(true);
+    });
+
+    it('asks to close on Escape and on a backdrop click', async () => {
+        const { showAskUi } = renderAsk();
+        await screen.findByTestId('ask-input');
+        await userEvent.keyboard('{Escape}');
+        expect(showAskUi).toHaveBeenCalledWith(false);
+        showAskUi.mockClear();
+        await userEvent.click(screen.getByTestId('modal-backdrop'));
+        expect(showAskUi).toHaveBeenCalledWith(false);
+    });
+
+    it('starts with a clean conversation when reopened', async () => {
+        ask.mockReturnValue(answered('first answer'));
+        const showAskUi = jest.fn();
+        const { rerender } = render(<Harness visible showAskUi={showAskUi}/>);
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        await screen.findByText('first answer');
+        rerender(<Harness visible={false} showAskUi={showAskUi}/>);
+        expect(screen.queryByTestId('ask-ui')).toBeNull();
+        rerender(<Harness visible showAskUi={showAskUi}/>);
+        await screen.findByTestId('ask-input');
+        expect(screen.queryByText('first answer')).toBeNull();
+    });
+});

@@ -17,6 +17,12 @@ jest.mock('@/components/search/SearchButton', () => {
     };
 });
 
+jest.mock('@/components/ask/AskButton', () => {
+    return function MockAskButton() {
+        return <div data-testid="mock-ask-button"/>;
+    };
+});
+
 jest.mock('@/components/theme/HighContrastToggle', () => {
     return function MockHighContrastToggle() {
         return <div data-testid="mock-high-contrast-toggle"/>;
@@ -27,7 +33,7 @@ describe('SiteNavigationHeader', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         // userLogin deliberately ON. The nav must stay free of login controls regardless.
-        useFlags.mockReturnValue({ navSearch: true, userLogin: true });
+        useFlags.mockReturnValue({ navSearch: true, navAsk: true, userLogin: true });
     });
 
     it('renders the search control', () => {
@@ -38,8 +44,20 @@ describe('SiteNavigationHeader', () => {
     it('renders the High Contrast Mode toggle to the right of search', () => {
         const { getByTestId } = render(<SiteNavigationHeader/>);
         const items = Array.from(getByTestId('site-nav').children);
-        expect(items[1]).toContainElement(getByTestId('mock-high-contrast-toggle'));
+        expect(items[2]).toContainElement(getByTestId('mock-high-contrast-toggle'));
         expect(items[0]).toContainElement(getByTestId('mock-search-button'));
+    });
+
+    it('renders the Ask button after search when navAsk is on', () => {
+        const { getByTestId } = render(<SiteNavigationHeader/>);
+        const items = Array.from(getByTestId('site-nav').children);
+        expect(items[1]).toContainElement(getByTestId('mock-ask-button'));
+    });
+
+    it('renders no Ask button when navAsk is off', () => {
+        useFlags.mockReturnValue({ navSearch: true, navAsk: false });
+        const { queryByTestId } = render(<SiteNavigationHeader/>);
+        expect(queryByTestId('mock-ask-button')).toBeNull();
     });
 
     it('still renders the High Contrast Mode toggle when search is off', () => {
@@ -51,6 +69,6 @@ describe('SiteNavigationHeader', () => {
 
     it('renders no authentication controls, even with the userLogin flag on', () => {
         const { getByTestId } = render(<SiteNavigationHeader/>);
-        expect(getByTestId('site-nav').children.length).toBe(2);
+        expect(getByTestId('site-nav').children.length).toBe(3);
     });
 });
