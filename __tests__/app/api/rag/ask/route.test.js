@@ -1,0 +1,160 @@
+/**
+ * ABOUTME: Tests for POST /api/rag/ask: the enabled switch, BotID, origin check, validation, and NDJSON streaming.
+ * ABOUTME: BotID, AskService and the database/OpenAI constructors are mocked; the stream and its settling run for real.
+ *
+ * @jest-environment node
+ */
+
+const mockAsk = jest.fn();
+const mockServiceCtor = jest.fn();
+const mockCheckBotId = jest.fn();
+const mockConfig = { 'ask.enabled': 'true', 'ask.monthlyBudgetUsd': '5', 'ask.visitorSalt': 'salt', 'ask.openaiApiKey': 'key' };
+
+jest.mock('botid/server', () => ({ checkBotId: (...args) => mockCheckBotId(...args) }));
+jest.mock('@/lib/SiteConfig', () => jest.fn().mockImplementation(() => ({ getValue: (name) => mockConfig[name] })));
+jest.mock('@/lib/ask/AskService', () => jest.fn().mockImplementation((options) => {
+    mockServiceCtor(options);
+    return { ask: mockAsk };
+}));
+jest.mock('@/lib/data/Database', () => ({ getInstance: () => ({ query: jest.fn() }) }));
+jest.mock('@/lib/ask/Retriever', () => jest.fn());
+jest.mock('@/lib/ask/Embedder', () => jest.fn());
+jest.mock('@/lib/ask/Answerer', () => jest.fn());
+jest.mock('@/lib/ask/Ledger', () => ({ Ledger: jest.fn() }));
+jest.mock('openai', () => jest.fn());
+
+import { POST, dynamic } from '@/app/api/rag/ask/route';
+
+function request(body, headers = {}) {
+    return new Request('https://raser.io/api/rag/ask', {
+        method: 'POST',
+        headers: { origin: 'https://raser.io', 'x-forwarded-for': '1.2.3.4', 'content-type': 'application/json', ...headers },
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+    });
+}
+
+async function* events(list, { throwAfter, onReturn } = {}) {
+    try {
+        for (const event of list) yield event;
+        if (throwAfter) throw new Error('settle failed');
+    } finally {
+        onReturn?.();
+    }
+}
+
+const lines = (text) => text.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+
+describe('POST /api/rag/ask', () => {
+    let consoleError;
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockConfig['ask.enabled'] = 'true';
+        mockConfig['ask.monthlyBudgetUsd'] = '5';
+        mockCheckBotId.mockResolvedValue({ isBot: false });
+        consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => consoleError.mockRestore());
+
+    test('is rendered per request', () => {
+        expect(dynamic).toBe('force-dynamic');
+    });
+
+    test.each([undefined, 'undefined', 'false', 'TRUE'])('answers 503 when ASK_ENABLED is %p', async (value) => {
+        mockConfig['ask.enabled'] = value;
+        const response = await POST(request({ question: 'hi' }));
+        expect(response.status).toBe(503);
+        expect(await response.json()).toEqual({ error: 'disabled' });
+        expect(mockServiceCtor).not.toHaveBeenCalled();
+    });
+
+    test('a bot gets 403 and no service is constructed', async () => {
+        mockCheckBotId.mockResolvedValue({ isBot: true });
+        const response = await POST(request({ question: 'hi' }));
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual({ error: 'forbidden' });
+        expect(mockServiceCtor).not.toHaveBeenCalled();
+    });
+
+    test('a cross-origin request gets 403', async () => {
+        const response = await POST(request({ question: 'hi' }, { origin: 'https://evil.example' }));
+        expect(response.status).toBe(403);
+        expect(mockServiceCtor).not.toHaveBeenCalled();
+    });
+
+    test('a missing or malformed Origin gets 403', async () => {
+        const missing = new Request('https://raser.io/api/rag/ask', { method: 'POST', body: JSON.stringify({ question: 'hi' }) });
+        expect((await POST(missing)).status).toBe(403);
+        expect((await POST(request({ question: 'hi' }, { origin: 'not a url' }))).status).toBe(403);
+    });
+
+    test('an invalid body gets 400', async () => {
+        expect((await POST(request({ question: '   ' }))).status).toBe(400);
+        expect((await POST(request('{not json'))).status).toBe(400);
+        expect(mockServiceCtor).not.toHaveBeenCalled();
+    });
+
+    test('passes the validated question, history and a visitor hash to the service', async () => {
+        mockAsk.mockResolvedValue({ status: 429, error: 'minute' });
+        await POST(request({ question: '  hi ', history: [{ question: 'a', answer: 'b' }] }));
+        expect(mockAsk).toHaveBeenCalledWith({
+            question: 'hi',
+            history: [{ question: 'a', answer: 'b' }],
+            visitorHash: expect.stringMatching(/^[0-9a-f]{64}$/)
+        });
+    });
+
+    test('derives the budget in micro-dollars, defaulting to $5', async () => {
+        mockAsk.mockResolvedValue({ status: 429, error: 'minute' });
+        mockConfig['ask.monthlyBudgetUsd'] = '2.5';
+        await POST(request({ question: 'hi' }));
+        expect(mockServiceCtor).toHaveBeenLastCalledWith(expect.objectContaining({ budgetMicroUsd: 2500000 }));
+        mockConfig['ask.monthlyBudgetUsd'] = 'undefined';
+        await POST(request({ question: 'hi' }));
+        expect(mockServiceCtor).toHaveBeenLastCalledWith(expect.objectContaining({ budgetMicroUsd: 5000000 }));
+    });
+
+    test('a service 429 is a 429 JSON response', async () => {
+        mockAsk.mockResolvedValue({ status: 429, error: 'day' });
+        const response = await POST(request({ question: 'hi' }));
+        expect(response.status).toBe(429);
+        expect(await response.json()).toEqual({ error: 'day' });
+    });
+
+    test('an ask() rejection is an uncached 500', async () => {
+        mockAsk.mockRejectedValue(new Error('db down'));
+        const response = await POST(request({ question: 'hi' }));
+        expect(response.status).toBe(500);
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(await response.json()).toEqual({ error: 'unavailable' });
+        expect(consoleError).toHaveBeenCalled();
+    });
+
+    test('streams the service events as NDJSON', async () => {
+        const list = [{ type: 'delta', text: 'Hel' }, { type: 'delta', text: 'lo' }, { type: 'done', mode: 'answered', links: [] }];
+        mockAsk.mockResolvedValue({ status: 200, events: events(list) });
+        const response = await POST(request({ question: 'hi' }));
+        expect(response.status).toBe(200);
+        expect(response.headers.get('content-type')).toBe('application/x-ndjson');
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(lines(await response.text())).toEqual(list);
+    });
+
+    test('an error while iterating becomes a final error line', async () => {
+        mockAsk.mockResolvedValue({ status: 200, events: events([{ type: 'delta', text: 'a' }], { throwAfter: true }) });
+        const response = await POST(request({ question: 'hi' }));
+        expect(lines(await response.text())).toEqual([{ type: 'delta', text: 'a' }, { type: 'error' }]);
+        expect(consoleError).toHaveBeenCalled();
+    });
+
+    test('cancelling the response closes the events generator so it can settle', async () => {
+        const onReturn = jest.fn();
+        mockAsk.mockResolvedValue({ status: 200, events: events([{ type: 'delta', text: 'a' }, { type: 'delta', text: 'b' }], { onReturn }) });
+        const response = await POST(request({ question: 'hi' }));
+        const reader = response.body.getReader();
+        await reader.read();
+        await reader.cancel();
+        expect(onReturn).toHaveBeenCalled();
+    });
+});

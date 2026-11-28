@@ -72,6 +72,15 @@
       "recent": "/api/spotify/recent"
     }
   },
+  "ask": {
+    "enabled": "{ASK_ENABLED}",
+    "monthlyBudgetUsd": "{ASK_MONTHLY_BUDGET_USD}",
+    "visitorSalt": "{ASK_VISITOR_SALT}",
+    "openaiApiKey": "{OPENAI_API_KEY}",
+    "endpoints": {
+      "ask": "/api/rag/ask"
+    }
+  },
   "launchdarkly": {
     "clientSideId": "{NEXT_PUBLIC_LAUNCHDARKLY_CLIENT_SIDE_ID}"
   }
