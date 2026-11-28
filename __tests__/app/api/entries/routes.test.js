@@ -29,6 +29,11 @@ function request(url = 'http://localhost/api/entries') {
     return new Request(url);
 }
 
+// Found responses live as long as the hourly ISR interval; misses expire within a minute,
+// so a newly published post isn't hidden behind a cached 404.
+const CACHED = 'public, s-maxage=3600, stale-while-revalidate=86400';
+const NOT_FOUND = 'public, s-maxage=60';
+
 afterAll(async () => {
     await Database.getInstance().close();
 });
@@ -40,6 +45,16 @@ describe('GET /api/entries/[id]', () => {
         const post = await response.json();
         expect(post.entryId).toBe(4);
         expect(post.title).toBe('Trip Report: Joshua Tree Climbing Trip');
+    });
+
+    it('lets the CDN cache the post', async () => {
+        const response = await getEntry(request(), routeContext({ id: '4' }));
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
+    });
+
+    it('caches a 404 only briefly', async () => {
+        const response = await getEntry(request(), routeContext({ id: '99999999' }));
+        expect(response.headers.get('Cache-Control')).toBe(NOT_FOUND);
     });
 
     it('includes nested attachments', async () => {
@@ -67,6 +82,11 @@ describe('GET /api/entries/latest/[page]', () => {
         const posts = await response.json();
         expect(Array.isArray(posts)).toBe(true);
         expect(posts).toHaveLength(10);
+    });
+
+    it('lets the CDN cache the page', async () => {
+        const response = await getLatest(request(), routeContext({ page: '0' }));
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
     });
 
     it('honours the pageSize query parameter', async () => {
@@ -122,12 +142,18 @@ describe('GET /api/entries/[id]/next', () => {
         expect(post.datePosted >= '2003-12-11').toBe(true);
     });
 
+    it('lets the CDN cache the post', async () => {
+        const response = await getNext(request(), routeContext({ id: '4' }));
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
+    });
+
     it('responds 404 at the newest post', async () => {
         const [newest] = await (await getLatest(
             request('http://localhost/api/entries/latest/0?pageSize=1'), routeContext({ page: '0' })
         )).json();
         const response = await getNext(request(), routeContext({ id: String(newest.entryId) }));
         expect(response.status).toBe(404);
+        expect(response.headers.get('Cache-Control')).toBe(NOT_FOUND);
     });
 
     it('responds 404 for an unknown id', async () => {
@@ -142,6 +168,17 @@ describe('GET /api/entries/[id]/prev', () => {
         expect(response.status).toBe(200);
         const post = await response.json();
         expect(post).toHaveProperty('entryId');
+    });
+
+    it('lets the CDN cache the post', async () => {
+        const response = await getPrev(request(), routeContext({ id: '5' }));
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
+    });
+
+    it('caches a 404 only briefly', async () => {
+        const response = await getPrev(request(), routeContext({ id: '99999999' }));
+        expect(response.status).toBe(404);
+        expect(response.headers.get('Cache-Control')).toBe(NOT_FOUND);
     });
 
     it('round-trips with next', async () => {
@@ -171,7 +208,7 @@ describe('GET /api/entries/search/[numEntries]', () => {
 
     it('lets the CDN cache the stubs', async () => {
         const response = await getSearch(request(), routeContext({ numEntries: '1' }));
-        expect(response.headers.get('Cache-Control')).toBe('public, s-maxage=3600, stale-while-revalidate=86400');
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
     });
 
     it('falls back to a default count when the parameter is not a number', async () => {
@@ -187,6 +224,11 @@ describe('GET /api/entries/tagged/[tag]/[page]', () => {
         expect(response.status).toBe(200);
         const posts = await response.json();
         expect(posts.map(p => p.entryId)).toEqual([1439, 1438, 4]);
+    });
+
+    it('lets the CDN cache the page', async () => {
+        const response = await getTagged(request(), routeContext({ tag: 'joshuatree', page: '0' }));
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
     });
 
     it('honours the pageSize query parameter', async () => {
