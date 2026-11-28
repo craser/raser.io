@@ -36,9 +36,29 @@ function sameOrigin(request) {
     }
 }
 
+const MIN_SALT_LENGTH = 16;
+
+// SiteConfig renders an unset environment variable as the string "undefined".
+const isMissing = (value) => value === undefined || value === null || value === '' || value === 'undefined';
+
+/**
+ * @returns {string|null} what is wrong with the configuration, or null if the endpoint can serve
+ */
+function configurationProblem(config) {
+    const salt = config.getValue('ask.visitorSalt');
+    if (isMissing(salt)) return 'ask: ASK_VISITOR_SALT is not set';
+    if (salt.length < MIN_SALT_LENGTH) return `ask: ASK_VISITOR_SALT is too short (minimum ${MIN_SALT_LENGTH} characters)`;
+    if (isMissing(config.getValue('ask.openaiApiKey'))) return 'ask: OPENAI_API_KEY is not set';
+    const budget = config.getValue('ask.monthlyBudgetUsd');
+    if (!isMissing(budget) && !(String(budget).trim() !== '' && Number.isFinite(Number(budget)) && Number(budget) >= 0)) {
+        return 'ask: ASK_MONTHLY_BUDGET_USD is not a number of dollars';
+    }
+    return null;
+}
+
 function budgetMicroUsd(config) {
-    const usd = Number(config.getValue('ask.monthlyBudgetUsd'));
-    return Math.round((Number.isFinite(usd) && usd >= 0 ? usd : DEFAULT_BUDGET_USD) * 1_000_000);
+    const budget = config.getValue('ask.monthlyBudgetUsd');
+    return Math.round((isMissing(budget) ? DEFAULT_BUDGET_USD : Number(budget)) * 1_000_000);
 }
 
 function buildService(config) {
@@ -85,6 +105,11 @@ function ndjsonStream(events) {
 export async function POST(request) {
     const config = new SiteConfig();
     if (config.getValue('ask.enabled') !== 'true') return json(503, { error: 'disabled' });
+    const problem = configurationProblem(config);
+    if (problem) {
+        console.error(problem);
+        return json(503, { error: 'misconfigured' });
+    }
     if (!sameOrigin(request)) return json(403, { error: 'forbidden' });
 
     const verification = await checkBotId();

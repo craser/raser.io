@@ -8,7 +8,8 @@
 const mockAsk = jest.fn();
 const mockServiceCtor = jest.fn();
 const mockCheckBotId = jest.fn();
-const mockConfig = { 'ask.enabled': 'true', 'ask.monthlyBudgetUsd': '5', 'ask.visitorSalt': 'salt', 'ask.openaiApiKey': 'key' };
+const GOOD_CONFIG = { 'ask.enabled': 'true', 'ask.monthlyBudgetUsd': '5', 'ask.visitorSalt': 'a-long-enough-salt-value', 'ask.openaiApiKey': 'key' };
+const mockConfig = { ...GOOD_CONFIG };
 
 jest.mock('botid/server', () => ({ checkBotId: (...args) => mockCheckBotId(...args) }));
 jest.mock('@/lib/SiteConfig', () => jest.fn().mockImplementation(() => ({ getValue: (name) => mockConfig[name] })));
@@ -49,8 +50,7 @@ describe('POST /api/rag/ask', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        mockConfig['ask.enabled'] = 'true';
-        mockConfig['ask.monthlyBudgetUsd'] = '5';
+        Object.assign(mockConfig, GOOD_CONFIG);
         mockCheckBotId.mockResolvedValue({ isBot: false });
         consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
     });
@@ -67,6 +67,41 @@ describe('POST /api/rag/ask', () => {
         expect(response.status).toBe(503);
         expect(await response.json()).toEqual({ error: 'disabled' });
         expect(mockServiceCtor).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ['ask.visitorSalt', undefined, 'ask: ASK_VISITOR_SALT is not set'],
+        ['ask.visitorSalt', '', 'ask: ASK_VISITOR_SALT is not set'],
+        ['ask.visitorSalt', 'undefined', 'ask: ASK_VISITOR_SALT is not set'],
+        ['ask.visitorSalt', 'short-salt', expect.stringContaining('ASK_VISITOR_SALT is too short')],
+        ['ask.openaiApiKey', undefined, 'ask: OPENAI_API_KEY is not set'],
+        ['ask.openaiApiKey', '', 'ask: OPENAI_API_KEY is not set'],
+        ['ask.openaiApiKey', 'undefined', 'ask: OPENAI_API_KEY is not set'],
+        ['ask.monthlyBudgetUsd', 'lots', expect.stringContaining('ASK_MONTHLY_BUDGET_USD')],
+        ['ask.monthlyBudgetUsd', '-1', expect.stringContaining('ASK_MONTHLY_BUDGET_USD')],
+        ['ask.monthlyBudgetUsd', 'Infinity', expect.stringContaining('ASK_MONTHLY_BUDGET_USD')],
+    ])('misconfigured %s=%p is an uncached 503 and never builds the service', async (key, value, message) => {
+        mockConfig[key] = value;
+        const response = await POST(request({ question: 'hi' }));
+        expect(response.status).toBe(503);
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(await response.json()).toEqual({ error: 'misconfigured' });
+        expect(consoleError).toHaveBeenCalledWith(message);
+        expect(mockServiceCtor).not.toHaveBeenCalled();
+        expect(mockCheckBotId).not.toHaveBeenCalled();
+    });
+
+    test('disabled is reported before misconfiguration', async () => {
+        mockConfig['ask.enabled'] = 'false';
+        mockConfig['ask.visitorSalt'] = undefined;
+        expect(await (await POST(request({ question: 'hi' }))).json()).toEqual({ error: 'disabled' });
+    });
+
+    test('an unset budget defaults to $5', async () => {
+        mockAsk.mockResolvedValue({ status: 429, error: 'minute' });
+        mockConfig['ask.monthlyBudgetUsd'] = undefined;
+        await POST(request({ question: 'hi' }));
+        expect(mockServiceCtor).toHaveBeenLastCalledWith(expect.objectContaining({ budgetMicroUsd: 5000000 }));
     });
 
     test('a bot gets 403 and no service is constructed', async () => {
