@@ -11,7 +11,7 @@ import { getPostLink } from "@/lib/util/Links";
 import BrainIcon from "@/components/ask/BrainIcon";
 import styles from "./Ask.module.scss";
 
-export const DISCLOSURE = 'An AI answering as Chris, from his blog posts. It can be wrong — check the links.';
+export const DISCLOSURE = 'I put my brain in a jar and plugged in a USB cable, which is about as reliable as it sounds.';
 export const MAX_QUESTIONS = 6;
 const MAX_HISTORY = 2;
 const MAX_ANSWER_CHARS = 2000;
