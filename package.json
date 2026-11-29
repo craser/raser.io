@@ -17,6 +17,8 @@
     "build:publish": "esbuild scripts/blog-post.js --bundle --platform=node --format=esm --packages=external --tsconfig=jsconfig.json --outfile=bin/blog-post.mjs",
     "preblog-post": "npm run build:publish",
     "blog-post": "node bin/blog-post.mjs",
+    "preblog-index": "npm run build:publish",
+    "blog-index": "node bin/blog-post.mjs --reindex",
     "build:spotify-auth": "esbuild scripts/spotify-auth.js --bundle --platform=node --format=esm --packages=external --tsconfig=jsconfig.json --outfile=bin/spotify-auth.mjs",
     "prespotify-auth": "npm run build:spotify-auth",
     "spotify-auth": "op run --env-file scripts/spotify/spotify.env -- node bin/spotify-auth.mjs"
@@ -24,6 +26,7 @@
   "dependencies": {
     "@amplitude/analytics-browser": "^2.11.11",
     "@amplitude/analytics-node": "^1.3.6",
+    "@launchdarkly/node-server-sdk": "9.16.4",
     "@next/env": "^15.1.2",
     "@octokit/rest": "^21.1.1",
     "@tailwindcss/typography": "^0.5.16",
@@ -32,6 +35,7 @@
     "@vercel/edge-config": "^1.3.0",
     "@vercel/speed-insights": "^2.1.0",
     "autoprefixer": "10.4.15",
+    "botid": "1.5.13",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "google-map-react": "^2.2.1",
@@ -40,6 +44,7 @@
     "lucide-react": "^0.475.0",
     "next": "16.4.6",
     "octokit": "^4.1.2",
+    "openai": "7.65.0",
     "pg": "^8.23.0",
     "postcss": "^8.5.33",
     "react": "18.2.0",

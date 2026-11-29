@@ -1,10 +1,11 @@
+const { withBotId } = require('botid/next/config');
 const siteConfig = require('./siteconfig.json');
 
 // Post title images live on the Bunny CDN. Next resizes them for each layout and caches the results
 // on Vercel's CDN; lib/images/OptimizedImageHost.js decides which images are sent this way.
 const titleImageHost = new URL(siteConfig.images.postcard).hostname;
 
-module.exports = {
+module.exports = withBotId({
   reactStrictMode: true,
   images: {
     remotePatterns: [{ protocol: 'https', hostname: titleImageHost, pathname: '/**' }],
@@ -28,4 +29,4 @@ module.exports = {
       }
     ]
   }
-}
+});

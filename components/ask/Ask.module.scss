@@ -1,0 +1,181 @@
+// ABOUTME: Styles for the Ask the Archive modal, matching the Search modal's terminal look.
+// ABOUTME: Colours come from the --theme-search-* variables in styles/themes/, so every theme (including high contrast) applies.
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.askInterface {
+    --ask-bg: var(--theme-search-bg);
+    --ask-text-primary: var(--theme-search-text-primary);
+    --ask-text-secondary: var(--theme-search-text-secondary);
+    --ask-text-input: var(--theme-search-text-input);
+    --ask-highlight: var(--theme-search-highlight);
+    --ask-selected-bg: var(--theme-search-selected-bg);
+    --ask-border: var(--theme-search-border);
+
+    animation: fadeIn 150ms ease-in-out;
+    background-color: var(--ask-bg);
+    color: var(--ask-text-primary);
+    border: 1px solid var(--ask-border);
+    font-family: var(--font-monospace);
+    width: 630px;
+    max-width: calc(100vw - 20px);
+    min-height: 90vh;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+
+    .disclosure {
+        display: flex;
+        gap: 0.6em;
+        align-items: baseline;
+        padding: var(--theme-container-padding-s) var(--theme-container-padding-lg);
+        background-color: var(--ask-selected-bg);
+        border-bottom: 1px solid var(--ask-border);
+        color: var(--ask-text-secondary);
+        font-size: 0.8em;
+        line-height: 1.4;
+
+        .mark {
+            color: var(--ask-highlight);
+        }
+    }
+
+    .conversation {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: var(--theme-container-padding-lg);
+        overflow-wrap: anywhere;
+    }
+
+    .intro {
+        color: var(--ask-text-secondary);
+    }
+
+    .turn {
+        margin-bottom: 1.5em;
+    }
+
+    .question {
+        color: var(--ask-text-input);
+        margin-bottom: 0.6em;
+
+        &::before {
+            content: '> ';
+            color: var(--ask-highlight);
+        }
+    }
+
+    .answer {
+        white-space: pre-wrap;
+        line-height: 1.5;
+        padding: var(--theme-container-padding-s) var(--theme-container-padding-lg);
+        border-left: 2px solid var(--ask-highlight);
+    }
+
+    .note, .notice {
+        margin-top: 0.6em;
+        color: var(--ask-text-secondary);
+    }
+
+    .thinking {
+        color: var(--ask-text-secondary);
+    }
+
+    .links {
+        list-style: none;
+        margin: 0.8em 0 0;
+        padding: 0;
+
+        li {
+            border-bottom: 1px solid var(--ask-border);
+
+            &:last-child {
+                border: none;
+            }
+        }
+
+        a {
+            display: flex;
+            justify-content: space-between;
+            gap: 1em;
+            padding: var(--theme-container-padding-s);
+            color: var(--ask-text-primary);
+            text-decoration: none;
+
+            &:hover, &:focus-visible {
+                background-color: var(--ask-selected-bg);
+                outline: var(--theme-search-selected-outline);
+                outline-offset: -2px;
+            }
+        }
+
+        .linkTitle {
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            min-width: 0;
+        }
+
+        .linkDate {
+            color: var(--ask-text-secondary);
+            white-space: nowrap;
+            font-size: 0.85em;
+        }
+    }
+
+    .form {
+        display: flex;
+        border-top: 1px solid var(--ask-border);
+        min-width: 0;
+    }
+
+    .input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--ask-text-input);
+        caret-color: var(--ask-highlight);
+        font-family: var(--font-monospace);
+        font-size: 16px; // 16px stops iOS Safari zooming in on focus
+        padding: var(--theme-container-padding-lg);
+
+        &::placeholder {
+            color: var(--ask-text-secondary);
+            opacity: 1;
+        }
+    }
+
+    .submit {
+        border: none;
+        border-left: 1px solid var(--ask-border);
+        background: transparent;
+        color: var(--ask-highlight);
+        font-family: var(--font-monospace);
+        font-size: 16px;
+        padding: 0 var(--theme-container-padding-lg);
+        cursor: pointer;
+
+        &:disabled {
+            color: var(--ask-text-secondary);
+            cursor: default;
+        }
+
+        &:focus-visible {
+            outline: var(--theme-search-selected-outline);
+            outline-offset: -2px;
+        }
+    }
+
+    .finished {
+        padding: var(--theme-container-padding-lg);
+        border-top: 1px solid var(--ask-border);
+        color: var(--ask-text-secondary);
+    }
+}

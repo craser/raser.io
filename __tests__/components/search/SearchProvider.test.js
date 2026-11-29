@@ -72,6 +72,22 @@ describe('SearchProvider', () => {
         expect(context.isUiVisible()).toBe(true);
     });
 
+    it('does not open search when / is typed into an input', async () => {
+        render(<SearchProvider><ContextProbe/><input data-testid="field"/></SearchProvider>);
+        const field = document.querySelector('[data-testid="field"]');
+        act(() => { field.dispatchEvent(new KeyboardEvent('keyup', { key: '/', bubbles: true })); });
+        await act(async () => {});
+        expect(context.isUiVisible()).toBe(false);
+        expect(mockPostDao.getSearchStubs).not.toHaveBeenCalled();
+    });
+
+    it('opens search when / is typed on the document body', async () => {
+        render(<SearchProvider><ContextProbe/></SearchProvider>);
+        act(() => { document.body.dispatchEvent(new KeyboardEvent('keyup', { key: '/', bubbles: true })); });
+        await act(async () => {});
+        expect(context.isUiVisible()).toBe(true);
+    });
+
     it('loads the search index only once, however often search is opened', async () => {
         await renderProvider();
         act(() => context.showSearchUi(false));

@@ -24,3 +24,8 @@ GRANT SELECT ON TABLE comments TO blog_publisher;
 -- public schema by default. Remove that so blog_publisher holds only the grants above. Admin
 -- users (the app's own user among them) are unaffected.
 REVOKE CREATE ON SCHEMA public FROM public;
+
+-- "Ask the Archive": `npm run` indexing keeps post_chunks in step with the posts, and prunes
+-- old rows from the ask_requests ledger.
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE post_chunks TO blog_publisher;
+GRANT SELECT, DELETE ON TABLE ask_requests TO blog_publisher;

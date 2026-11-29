@@ -6,7 +6,7 @@
  */
 
 import path from 'node:path';
-import { parseArgs, resolvePostDir, relaunchDecision, relaunchCommand, isYes, REQUIRED_ENV, RELAUNCH_MARKER } from '@/lib/publish/cli';
+import { parseArgs, resolvePostDir, relaunchDecision, relaunchCommand, isYes, ledgerCutoff, LEDGER_RETENTION_MS, REQUIRED_ENV, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
 
 describe('parseArgs', () => {
     test('--gen takes a folder name', () => {
@@ -83,6 +83,40 @@ describe('parseArgs --delete', () => {
     });
 });
 
+describe('parseArgs --reindex', () => {
+    test('--reindex alone reindexes everything', () => {
+        expect(parseArgs(['--reindex'])).toEqual({ command: 'reindex', entryId: null });
+    });
+
+    test('--entry narrows the reindex to one entry', () => {
+        expect(parseArgs(['--reindex', '--entry', '3087'])).toEqual({ command: 'reindex', entryId: 3087 });
+    });
+
+    test.each([
+        [['--entry', '3087']],
+        [['--reindex', '--entry']],
+        [['--reindex', '--entry', 'abc']],
+        [['--reindex', '--entry', '--yes']],
+        [['--reindex', 'posts/x']],
+        [['--reindex', '--gen', 'x']]
+    ])('%p is a usage error', (argv) => {
+        const result = parseArgs(argv);
+
+        expect(result.command).toBe('usage');
+        expect(result.error).toEqual(expect.any(String));
+    });
+});
+
+describe('REQUIRED_ENV and USAGE', () => {
+    test('the OpenAI key is required', () => {
+        expect(REQUIRED_ENV).toContain('PUBLISH_OPENAI_API_KEY');
+    });
+
+    test('usage mentions --reindex', () => {
+        expect(USAGE).toContain('--reindex');
+    });
+});
+
 describe('resolvePostDir', () => {
     test('resolves against INIT_CWD, the directory npm was run from', () => {
         expect(resolvePostDir('.', { INIT_CWD: '/work/posts/my-trip' }, '/repo')).toBe(path.resolve('/work/posts/my-trip'));
@@ -145,5 +179,12 @@ describe('isYes', () => {
 
     test.each(['', 'n', 'no', 'yep', 'y es'])('%p is not yes', (answer) => {
         expect(isYes(answer)).toBe(false);
+    });
+});
+
+describe('ledgerCutoff', () => {
+    test('is 90 days before now', () => {
+        expect(LEDGER_RETENTION_MS).toBe(90 * 24 * 60 * 60 * 1000);
+        expect(ledgerCutoff(new Date('2026-11-28T00:00:00Z')).toISOString()).toBe('2026-08-30T00:00:00.000Z');
     });
 });
