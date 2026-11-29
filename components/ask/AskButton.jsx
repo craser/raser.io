@@ -1,7 +1,7 @@
 // ABOUTME: Nav button that opens the Ask the Archive modal.
 // ABOUTME: Sits beside the Search button in the site header.
 
-import { MessageCircle } from 'lucide-react';
+import BrainIcon from "@/components/ask/BrainIcon";
 import { NavButton } from "@/components/navigation/NavButton";
 import { useAskContext } from "@/components/ask/AskProvider";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
@@ -17,7 +17,7 @@ export default function AskButton() {
     };
 
     return (
-        <NavButton data-testid="ask-button" Icon={MessageCircle} onClick={open}>
+        <NavButton data-testid="ask-button" Icon={BrainIcon} onClick={open}>
             Ask
         </NavButton>
     );

@@ -32,7 +32,7 @@
     .disclosure {
         display: flex;
         gap: 0.6em;
-        align-items: baseline;
+        align-items: center;
         padding: var(--theme-container-padding-s) var(--theme-container-padding-lg);
         background-color: var(--ask-selected-bg);
         border-bottom: 1px solid var(--ask-border);
@@ -42,6 +42,9 @@
 
         .mark {
             color: var(--ask-highlight);
+            width: 1.6em;
+            height: 1.6em;
+            flex-shrink: 0;
         }
     }
 
