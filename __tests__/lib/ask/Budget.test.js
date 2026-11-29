@@ -3,6 +3,7 @@
 import { canAnswer, costMicroUsd, dailyAllowanceMicroUsd, visitorRefusal, worstCaseMicroUsd } from '@/lib/ask/Budget';
 
 const BUDGET = 5_000_000;
+const GPT_5_6_LUNA = { input: 0.20, cachedInput: 0.02, output: 1.20 };
 const at = (iso) => new Date(iso);
 
 describe('costMicroUsd', () => {
@@ -25,7 +26,19 @@ describe('costMicroUsd', () => {
     });
 });
 
+describe('costMicroUsd at another model\'s prices', () => {
+    it('prices answer tokens at the given prices and embeddings at the embedding price', () => {
+        // 4000 uncached * 0.20 + 2000 cached * 0.02 + 300 out * 1.20 + 20 embedding * 0.02 = 1200.4
+        expect(costMicroUsd({ inputTokens: 6000, cachedTokens: 2000, outputTokens: 300, embeddingTokens: 20 }, GPT_5_6_LUNA)).toBe(1201);
+    });
+});
+
 describe('worstCaseMicroUsd', () => {
+    it('uses the given prices', () => {
+        // 8000 in * 0.20 + 400 out * 1.20
+        expect(worstCaseMicroUsd(GPT_5_6_LUNA)).toBe(2080);
+    });
+
     it('is the cost of the largest allowed prompt and answer', () => {
         expect(worstCaseMicroUsd()).toBe(1000);
     });
@@ -70,6 +83,11 @@ describe('canAnswer', () => {
 
     it('is false when it would exceed the allowance', () => {
         expect(canAnswer({ ...base, spentTodayMicroUsd: 999_001 })).toBe(false);
+    });
+
+    it('uses the worst case it is given', () => {
+        expect(canAnswer({ ...base, spentTodayMicroUsd: 997_920, worstCaseMicroUsd: 2080 })).toBe(true);
+        expect(canAnswer({ ...base, spentTodayMicroUsd: 997_921, worstCaseMicroUsd: 2080 })).toBe(false);
     });
 });
 
