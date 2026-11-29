@@ -1,10 +1,13 @@
 import styles from './Modal.module.scss'
 import { createPortal } from "react-dom";
+import { useRef } from "react";
 import { useModalContext } from "@/components/modal/ModalProvider";
+import useVisualViewportFit from "@/components/modal/useVisualViewportFit";
 
 /**
  * Creates a modal dialog. Dismisses on ESC, clicking outside backdrop, or the close (X) button.
  * The close button is only shown on small (mobile) screens; see Modal.module.scss.
+ * The backdrop tracks the visual viewport, so the modal stays on screen above the on-screen keyboard.
  * @param onDismiss
  * @param children
  * @returns {JSX.Element}
@@ -12,6 +15,8 @@ import { useModalContext } from "@/components/modal/ModalProvider";
  */
 export default function Modal({ onDismiss, children, ...props }) {
     const modalRoot = useModalContext().getModalRoot();
+    const backdropRef = useRef(null);
+    useVisualViewportFit(backdropRef);
 
     // Stop clicks from propagating to the backdrop - the backdrop will interpret them as dismissal.
     function dialogClicked(e) {
@@ -29,7 +34,7 @@ export default function Modal({ onDismiss, children, ...props }) {
     return (
         <>
             {createPortal(
-                <div data-testid="modal-backdrop" className={styles.backdrop} onClick={onDismiss} onKeyDown={onKeyDown}>
+                <div ref={backdropRef} data-testid="modal-backdrop" className={styles.backdrop} onClick={onDismiss} onKeyDown={onKeyDown}>
                     <div data-testid="modal-content" className={modalClassName} onClick={dialogClicked} onKeyDown={onKeyDown}>
                         <button type="button" aria-label="Close" className={styles.closeButton} onClick={onDismiss}>
                             {/* Inline rather than lucide-react: tests mock lucide per-file, and every modal renders this. */}
