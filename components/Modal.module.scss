@@ -1,3 +1,5 @@
+@import '@/styles/mixins.scss';
+
 .backdrop {
     position: fixed;
     top: 0;
@@ -24,6 +26,32 @@
 
         //drop shadow
         box-shadow: var(--theme-modal-shadow);
+
+        // Mobile-only close button. Desktop users dismiss with ESC or a backdrop click.
+        .closeButton {
+            display: none;
+
+            @include small {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: absolute;
+                top: 0.25rem;
+                right: 0.25rem;
+                z-index: 2;
+                width: 2.75rem; // 44px touch target
+                height: 2.75rem;
+                padding: 0;
+                border: none;
+                background: transparent;
+                color: var(--theme-search-text-secondary);
+                cursor: pointer;
+
+                &:hover, &:focus-visible {
+                    color: var(--theme-search-highlight);
+                }
+            }
+        }
 
         &::backdrop {
             background-color: #222;
