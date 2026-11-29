@@ -8,6 +8,7 @@ import { useAskContext } from "@/components/ask/AskProvider";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import { ask } from "@/lib/ask/askClient";
 import { getPostLink } from "@/lib/util/Links";
+import BrainIcon from "@/components/ask/BrainIcon";
 import styles from "./Ask.module.scss";
 
 export const DISCLOSURE = 'An AI answering as Chris, from his blog posts. It can be wrong — check the links.';
@@ -143,7 +144,7 @@ function AskPanel() {
     return (
         <div data-testid="ask-ui" className={styles.askInterface}>
             <div className={styles.disclosure} data-testid="ask-disclosure">
-                <span className={styles.mark} aria-hidden="true">✦</span>
+                <BrainIcon className={styles.mark}/>
                 <span>{DISCLOSURE}</span>
             </div>
             <div className={styles.conversation} aria-live="polite" data-testid="ask-conversation">

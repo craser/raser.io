@@ -1,5 +1,5 @@
 // ABOUTME: Tests AskButton, the nav button that opens the Ask modal.
-// ABOUTME: It is a labeled NavButton with the MessageCircle icon; clicking opens the UI and records the engagement.
+// ABOUTME: It is a labeled NavButton with the brain icon; clicking opens the UI and records the engagement.
 
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -10,7 +10,7 @@ import { useAnalytics } from '@/components/analytics/AnalyticsProvider';
 jest.mock('@/components/ask/AskProvider', () => ({ useAskContext: jest.fn() }));
 jest.mock('@/components/analytics/AnalyticsProvider', () => ({ useAnalytics: jest.fn() }));
 jest.mock('@/components/navigation/NavButton.module.scss', () => ({}));
-jest.mock('lucide-react', () => ({ MessageCircle: () => <b data-testid="message-circle-icon"/> }));
+jest.mock('@/components/ask/BrainIcon', () => () => <b data-testid="brain-icon"/>);
 
 describe('AskButton', () => {
     let askContext, analytics;
@@ -22,11 +22,11 @@ describe('AskButton', () => {
         useAnalytics.mockReturnValue(analytics);
     });
 
-    it('renders a button labeled Ask with the message icon', () => {
+    it('renders a button labeled Ask with the brain icon', () => {
         const { getByTestId } = render(<AskButton/>);
         const button = getByTestId('ask-button');
         expect(button).toHaveTextContent('Ask');
-        expect(button).toContainElement(getByTestId('message-circle-icon'));
+        expect(button).toContainElement(getByTestId('brain-icon'));
     });
 
     it('opens the Ask UI and records the engagement when clicked', () => {
