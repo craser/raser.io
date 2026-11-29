@@ -29,10 +29,10 @@ function request(url = 'http://localhost/api/entries') {
     return new Request(url);
 }
 
-// Found responses live as long as the hourly ISR interval; misses expire within a minute,
+// Found responses live as long as the hourly ISR interval; misses go stale within a minute,
 // so a newly published post isn't hidden behind a cached 404.
 const CACHED = 'public, s-maxage=3600, stale-while-revalidate=86400';
-const NOT_FOUND = 'public, s-maxage=60';
+const NOT_FOUND = 'public, s-maxage=60, stale-while-revalidate=86400';
 
 afterAll(async () => {
     await Database.getInstance().close();
