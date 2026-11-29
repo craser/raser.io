@@ -175,7 +175,15 @@
         caret-color: var(--ask-highlight);
         font-family: var(--font-monospace);
         font-size: 16px; // 16px stops iOS Safari zooming in on focus
+        line-height: 1.4;
         padding: var(--theme-container-padding-lg);
+        box-sizing: border-box;
+        resize: none;
+        // Two lines of text plus the padding; longer questions scroll inside the box.
+        max-height: calc(2 * 1.4em + 2 * var(--theme-container-padding-lg));
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ask-border) transparent;
 
         &::placeholder {
             color: var(--ask-text-secondary);

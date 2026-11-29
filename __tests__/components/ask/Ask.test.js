@@ -2,7 +2,7 @@
 // ABOUTME: and a conversation that persists in sessionStorage across closing, reopening and page loads.
 
 import { useState } from 'react';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import Ask from '@/components/ask/Ask';
@@ -358,5 +358,65 @@ describe('Ask', () => {
             getItem.mockRestore();
             setItem.mockRestore();
         }
+    });
+    describe('the question box', () => {
+        let scrollHeight;
+
+        beforeEach(() => {
+            scrollHeight = jest.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockReturnValue(24);
+        });
+
+        afterEach(() => scrollHeight.mockRestore());
+
+        it('starts as a one-line text area', async () => {
+            renderAsk();
+            const input = await screen.findByTestId('ask-input');
+            expect(input.tagName).toBe('TEXTAREA');
+            expect(input).toHaveAttribute('rows', '1');
+        });
+
+        it('grows to fit what has been typed', async () => {
+            renderAsk();
+            const input = await screen.findByTestId('ask-input');
+            scrollHeight.mockReturnValue(48);
+            await userEvent.type(input, 'a question long enough to wrap');
+            expect(input.style.height).toBe('48px');
+        });
+
+        it('submits on Enter', async () => {
+            ask.mockReturnValue(answered('ok'));
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            await submit('hi');
+            expect(ask).toHaveBeenCalledWith(expect.objectContaining({ question: 'hi' }));
+        });
+
+        it('adds a line break on Shift+Enter instead of submitting', async () => {
+            renderAsk();
+            const input = await screen.findByTestId('ask-input');
+            await userEvent.type(input, 'one{Shift>}{Enter}{/Shift}two');
+            expect(ask).not.toHaveBeenCalled();
+            expect(input).toHaveValue('one\ntwo');
+        });
+
+        it('does not submit on Enter while an input method is composing', async () => {
+            renderAsk();
+            const input = await screen.findByTestId('ask-input');
+            await userEvent.type(input, 'ni');
+            fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+            expect(ask).not.toHaveBeenCalled();
+        });
+
+        it('shrinks back to one line after a question is sent', async () => {
+            ask.mockReturnValue(answered('ok'));
+            renderAsk();
+            const input = await screen.findByTestId('ask-input');
+            scrollHeight.mockReturnValue(48);
+            await userEvent.type(input, 'a question long enough to wrap');
+            scrollHeight.mockReturnValue(24);
+            await userEvent.keyboard('{Enter}');
+            expect(input).toHaveValue('');
+            expect(input.style.height).toBe('24px');
+        });
     });
 });

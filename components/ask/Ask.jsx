@@ -116,6 +116,7 @@ function AskPanel() {
         const controller = new AbortController();
         controllerRef.current = controller;
         inputRef.current.value = '';
+        fitToContent();
         analytics.fireUiEngagement('ask', 'question');
         setTurns(current => [...current, { question, answer: '', links: [], message: null, notice: null, pending: true, interrupted: false }]);
         setBusy(true);
@@ -154,6 +155,21 @@ function AskPanel() {
         }
     }
 
+    // Sized to its text; the stylesheet caps it at two lines, and it grows upward because the form sits at the bottom.
+    function fitToContent() {
+        const input = inputRef.current;
+        if (!input) return;
+        input.style.height = 'auto';
+        input.style.height = `${input.scrollHeight}px`;
+    }
+
+    // Enter asks; Shift+Enter adds a line. An input method's Enter only confirms what it is composing.
+    function submitOnEnter(e) {
+        if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
+        e.preventDefault();
+        e.currentTarget.form.requestSubmit();
+    }
+
     const selectLink = (link) => {
         analytics.fireUiEngagement('ask', 'select result', { entryId: link.entryId });
         askContext.showAskUi(false);
@@ -188,10 +204,12 @@ function AskPanel() {
                 <div className={styles.finished} data-testid="ask-finished">{COPY.finished}</div>
             ) : (
                 <form className={styles.form} onSubmit={submit}>
-                    <input
+                    <textarea
                         ref={inputRef}
-                        type="text"
+                        rows={1}
                         className={styles.input}
+                        onInput={fitToContent}
+                        onKeyDown={submitOnEnter}
                         data-testid="ask-input"
                         aria-label="Your question"
                         placeholder="Ask a question_"
