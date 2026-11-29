@@ -1,5 +1,5 @@
-// ABOUTME: Tests the Ask modal: disclosure, streaming answers, source links, refusals, history and the 6-question cap.
-// ABOUTME: askClient is mocked with scripted event streams; Modal is real, inside a ModalProvider.
+// ABOUTME: Tests the Ask modal: disclosure, streaming answers, source links, refusals, history, the 6-question cap,
+// ABOUTME: and a conversation that persists in sessionStorage across closing, reopening and page loads.
 
 import { useState } from 'react';
 import { render, screen, waitFor, act } from '@testing-library/react';
@@ -56,6 +56,7 @@ describe('Ask', () => {
         analytics = { fireUiEngagement: jest.fn() };
         useAnalytics.mockReturnValue(analytics);
         ask.mockReset();
+        window.sessionStorage.clear();
     });
 
     it('renders nothing when not visible', () => {
@@ -182,7 +183,7 @@ describe('Ask', () => {
             await submit(`q${i}`);
             await screen.findByText(`answer to q${i}`);
         }
-        expect(await screen.findByText("That's as far as this conversation goes. Close and start a new one.")).toBeInTheDocument();
+        expect(await screen.findByText("That's as far as this conversation goes. Start over to ask more.")).toBeInTheDocument();
         expect(screen.queryByTestId('ask-input')).toBeNull();
     });
 
@@ -219,7 +220,7 @@ describe('Ask', () => {
         expect(showAskUi).toHaveBeenCalledWith(false);
     });
 
-    it('starts with a clean conversation when reopened', async () => {
+    it('keeps the conversation when closed and reopened', async () => {
         ask.mockReturnValue(answered('first answer'));
         const showAskUi = jest.fn();
         const { rerender } = render(<Harness visible showAskUi={showAskUi}/>);
@@ -229,7 +230,133 @@ describe('Ask', () => {
         rerender(<Harness visible={false} showAskUi={showAskUi}/>);
         expect(screen.queryByTestId('ask-ui')).toBeNull();
         rerender(<Harness visible showAskUi={showAskUi}/>);
+        expect(await screen.findByText('first answer')).toBeInTheDocument();
+        expect(screen.getByTestId('ask-question')).toHaveTextContent('hi');
+    });
+
+    it('restores the conversation after a page load in the same browser session', async () => {
+        ask.mockReturnValue(answered('first answer', [{ entryId: 42, title: 'Bike Day', datePosted: '2021-05-04 10:11:12.123456' }]));
+        const first = renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        await screen.findByText('first answer');
+        first.unmount();
+
+        renderAsk();
+        expect(await screen.findByText('first answer')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Bike Day/ })).toHaveAttribute('href', '/archive/42');
+    });
+
+    it('sends restored exchanges as history', async () => {
+        ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
+        const first = renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('q1');
+        await screen.findByText('answer to q1');
+        first.unmount();
+
+        renderAsk();
+        await screen.findByText('answer to q1');
+        await submit('q2');
+        await screen.findByText('answer to q2');
+        expect(ask.mock.calls[1][0].history).toEqual([{ question: 'q1', answer: 'answer to q1' }]);
+    });
+
+    it('marks an answer cut off by closing, and leaves it out of the history', async () => {
+        ask.mockImplementationOnce(async function* () {
+            yield { type: 'delta', text: 'partial' };
+            await new Promise(() => {});
+        });
+        const first = renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        await screen.findByText('partial');
+        first.unmount();
+
+        renderAsk();
+        expect(await screen.findByText('partial')).toBeInTheDocument();
+        expect(screen.getByTestId('ask-notice')).toHaveTextContent('This answer was cut off when Ask closed.');
+        expect(screen.queryByTestId('ask-busy')).toBeNull();
+        expect(screen.getByTestId('ask-submit')).toBeEnabled();
+
+        ask.mockReturnValue(answered('fresh'));
+        await submit('again');
+        await screen.findByText('fresh');
+        expect(ask.mock.calls[1][0].history).toEqual([]);
+    });
+
+    it('starts over: clears the conversation, here and in storage', async () => {
+        ask.mockReturnValue(answered('first answer'));
+        const first = renderAsk();
+        await screen.findByTestId('ask-input');
+        await submit('hi');
+        await screen.findByText('first answer');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+        expect(screen.queryByText('first answer')).toBeNull();
+        expect(screen.getByText('Ask about anything Chris has written about.')).toBeInTheDocument();
+        expect(screen.getByTestId('ask-input')).toHaveFocus();
+        first.unmount();
+
+        renderAsk();
         await screen.findByTestId('ask-input');
         expect(screen.queryByText('first answer')).toBeNull();
+    });
+
+    it('offers Start over only when there is something to clear and nothing streaming', async () => {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        ask.mockImplementation(async function* () {
+            yield { type: 'delta', text: 'thinking' };
+            await gate;
+            yield { type: 'done', mode: 'answered', links: [] };
+        });
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        expect(screen.queryByRole('button', { name: 'Start over' })).toBeNull();
+        await submit('hi');
+        await screen.findByText('thinking');
+        expect(screen.queryByRole('button', { name: 'Start over' })).toBeNull();
+        await act(async () => release());
+        expect(await screen.findByRole('button', { name: 'Start over' })).toBeInTheDocument();
+    });
+
+    it('lets a finished conversation start over', async () => {
+        ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        for (let i = 1; i <= 6; i++) {
+            await submit(`q${i}`);
+            await screen.findByText(`answer to q${i}`);
+        }
+        await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+        expect(await screen.findByTestId('ask-input')).toBeInTheDocument();
+        expect(screen.queryByTestId('ask-finished')).toBeNull();
+    });
+
+    it.each([
+        ['not JSON', '{nope'],
+        ['not a list', '{"question":"hi"}'],
+        ['malformed turns', '[{"question":42},null,"x"]'],
+    ])('starts fresh when the stored conversation is %s', async (_name, stored) => {
+        window.sessionStorage.setItem('raser.io.ask.conversation', stored);
+        renderAsk();
+        expect(await screen.findByText('Ask about anything Chris has written about.')).toBeInTheDocument();
+        expect(screen.queryByTestId('ask-turn')).toBeNull();
+    });
+
+    it('still works when sessionStorage is unavailable', async () => {
+        const getItem = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+        const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+        try {
+            ask.mockReturnValue(answered('still answers'));
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            await submit('hi');
+            expect(await screen.findByText('still answers')).toBeInTheDocument();
+        } finally {
+            getItem.mockRestore();
+            setItem.mockRestore();
+        }
     });
 });

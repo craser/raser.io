@@ -1,5 +1,5 @@
 // ABOUTME: Context holding whether the Ask modal is open.
-// ABOUTME: The conversation itself lives inside the modal, so closing it starts fresh.
+// ABOUTME: The conversation itself is kept by the modal, in sessionStorage; see Ask.jsx.
 
 import { createContext, useContext, useState } from "react";
 

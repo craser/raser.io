@@ -159,7 +159,11 @@ Chris picked **A**.
     check the links."*
   - Question input; streamed answer; follow-up input underneath; source links (title + date) under each answer.
   - States: thinking, answering, links-only (budget used up), rate-limited, nothing found, error.
-- Conversation lives in component state only; closing the modal clears it.
+- The conversation is kept in `sessionStorage` for the browser session: closing the modal or loading
+  another page keeps it. Closing aborts an answer that is still streaming; when Ask reopens, that
+  answer shows as cut off and is left out of the history sent with follow-ups. A **Start over**
+  button (shown when there is a conversation and nothing is streaming) clears it; after 6 questions
+  the input is replaced by a prompt to start over.
 - **Endpoints:** all of this feature's endpoints live under `/api/rag/` (Chris's call). The ask endpoint is `POST /api/rag/ask` in `app/api/rag/ask/route.js`, Node runtime.
 - **Analytics:** fire the existing Amplitude events for open, question asked, link clicked (no question text).
 

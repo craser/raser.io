@@ -98,6 +98,26 @@
         color: var(--ask-text-secondary);
     }
 
+    .startOver {
+        border: none;
+        background: transparent;
+        padding: var(--theme-container-padding-s) 0;
+        color: var(--ask-text-secondary);
+        font-family: var(--font-monospace);
+        font-size: 0.85em;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+            color: var(--ask-highlight);
+        }
+
+        &:focus-visible {
+            outline: var(--theme-search-selected-outline);
+            outline-offset: 2px;
+        }
+    }
+
     .links {
         list-style: none;
         margin: 0.8em 0 0;

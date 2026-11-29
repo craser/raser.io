@@ -1,5 +1,6 @@
 // ABOUTME: The Ask the Archive modal: a question box, a streamed AI answer labeled as such, and links to the source posts.
-// ABOUTME: The conversation (up to 6 questions) lives in AskPanel, so closing the modal aborts any request and clears it.
+// ABOUTME: The conversation (up to 6 questions) is kept in sessionStorage, so it survives closing and page loads;
+// ABOUTME: closing still aborts a streaming answer, which is shown as cut off when Ask reopens.
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -7,6 +8,7 @@ import Modal from "@/components/Modal";
 import { useAskContext } from "@/components/ask/AskProvider";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import { ask } from "@/lib/ask/askClient";
+import { loadConversation, saveConversation } from "@/lib/ask/conversationStore";
 import { getPostLink } from "@/lib/util/Links";
 import BrainIcon from "@/components/ask/BrainIcon";
 import styles from "./Ask.module.scss";
@@ -21,7 +23,8 @@ const COPY = {
     day: "That's the limit for today. Come back tomorrow, or try Search.",
     disabled: "Ask is switched off right now.",
     failed: "Something went wrong. Try again in a bit.",
-    finished: "That's as far as this conversation goes. Close and start a new one.",
+    finished: "That's as far as this conversation goes. Start over to ask more.",
+    interrupted: "This answer was cut off when Ask closed.",
 };
 
 function refusalMessage({ status, error }) {
@@ -37,7 +40,7 @@ function formatDate(datePosted) {
 
 function historyFrom(turns) {
     return turns
-        .filter(turn => turn.answer)
+        .filter(turn => turn.answer && !turn.pending && !turn.interrupted)
         .slice(-MAX_HISTORY)
         .map(({ question, answer }) => ({ question, answer: answer.slice(0, MAX_ANSWER_CHARS) }));
 }
@@ -65,10 +68,21 @@ function Turn({ turn, onSelectLink }) {
     );
 }
 
+/**
+ * A turn still marked pending was streaming when Ask closed or the page changed, and that request
+ * was aborted; show what arrived as cut off.
+ */
+function restoreTurns() {
+    return loadConversation().map(turn => (turn.pending
+        ? { ...turn, pending: false, interrupted: true, notice: COPY.interrupted }
+        : turn));
+}
+
 function AskPanel() {
     const askContext = useAskContext();
     const analytics = useAnalytics();
-    const [turns, setTurns] = useState([]);
+    const [turns, setTurns] = useState(restoreTurns);
+    const [startedOver, setStartedOver] = useState(0);
     const [busy, setBusy] = useState(false);
     const inputRef = useRef(null);
     const endRef = useRef(null);
@@ -81,7 +95,12 @@ function AskPanel() {
 
     useEffect(() => {
         endRef.current?.scrollIntoView?.({ block: 'end' });
+        saveConversation(turns);
     }, [turns]);
+
+    useEffect(() => {
+        if (startedOver) inputRef.current?.focus();
+    }, [startedOver]);
 
     const update = (index, changes) => setTurns(current => current.map((turn, i) => (
         i === index ? { ...turn, ...(typeof changes === 'function' ? changes(turn) : changes) } : turn
@@ -98,7 +117,7 @@ function AskPanel() {
         controllerRef.current = controller;
         inputRef.current.value = '';
         analytics.fireUiEngagement('ask', 'question');
-        setTurns(current => [...current, { question, answer: '', links: [], message: null, notice: null }]);
+        setTurns(current => [...current, { question, answer: '', links: [], message: null, notice: null, pending: true, interrupted: false }]);
         setBusy(true);
 
         try {
@@ -128,6 +147,7 @@ function AskPanel() {
             }
         } finally {
             if (!controller.signal.aborted) {
+                update(index, { pending: false });
                 setBusy(false);
                 inputRef.current?.focus();
             }
@@ -137,6 +157,12 @@ function AskPanel() {
     const selectLink = (link) => {
         analytics.fireUiEngagement('ask', 'select result', { entryId: link.entryId });
         askContext.showAskUi(false);
+    };
+
+    const startOver = () => {
+        analytics.fireUiEngagement('ask', 'start over');
+        setTurns([]);
+        setStartedOver(count => count + 1);
     };
 
     const finished = turns.length >= MAX_QUESTIONS;
@@ -153,6 +179,9 @@ function AskPanel() {
                 )}
                 {turns.map((turn, i) => <Turn key={i} turn={turn} onSelectLink={selectLink}/>)}
                 {busy && <div className={styles.thinking} data-testid="ask-busy">…</div>}
+                {!busy && turns.length > 0 && (
+                    <button type="button" className={styles.startOver} onClick={startOver}>Start over</button>
+                )}
                 <div ref={endRef}/>
             </div>
             {finished ? (
