@@ -9,10 +9,14 @@ const mockAsk = jest.fn();
 const mockServiceCtor = jest.fn();
 const mockCheckBotId = jest.fn();
 const mockIsFlagOn = jest.fn();
+const mockFlagValue = jest.fn();
 const GOOD_CONFIG = { 'launchdarkly.sdkKey': 'sdk-test-key', 'ask.monthlyBudgetUsd': '5', 'ask.visitorSalt': 'a-long-enough-salt-value', 'ask.openaiApiKey': 'key' };
 const mockConfig = { ...GOOD_CONFIG };
 
-jest.mock('@/lib/flags/serverFlags', () => ({ isFlagOn: (...args) => mockIsFlagOn(...args) }));
+jest.mock('@/lib/flags/serverFlags', () => ({
+    isFlagOn: (...args) => mockIsFlagOn(...args),
+    flagValue: (...args) => mockFlagValue(...args)
+}));
 jest.mock('botid/server', () => ({ checkBotId: (...args) => mockCheckBotId(...args) }));
 jest.mock('@/lib/SiteConfig', () => jest.fn().mockImplementation(() => ({ getValue: (name) => mockConfig[name] })));
 jest.mock('@/lib/ask/AskService', () => jest.fn().mockImplementation((options) => {
@@ -27,6 +31,8 @@ jest.mock('@/lib/ask/Ledger', () => ({ Ledger: jest.fn() }));
 jest.mock('openai', () => jest.fn());
 
 import { POST, dynamic } from '@/app/api/rag/ask/route';
+import Answerer from '@/lib/ask/Answerer';
+import { Ledger } from '@/lib/ask/Ledger';
 
 function request(body, headers = {}) {
     return new Request('https://raser.io/api/rag/ask', {
@@ -55,6 +61,7 @@ describe('POST /api/rag/ask', () => {
         Object.assign(mockConfig, GOOD_CONFIG);
         mockCheckBotId.mockResolvedValue({ isBot: false });
         mockIsFlagOn.mockResolvedValue(true);
+        mockFlagValue.mockImplementation(async (key, defaultValue) => defaultValue);
         consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
     });
 
@@ -78,6 +85,30 @@ describe('POST /api/rag/ask', () => {
         mockAsk.mockResolvedValue({ status: 200, events: events([]) });
         await POST(request({ question: 'hi' }));
         expect(mockIsFlagOn).toHaveBeenCalledWith('web-rag-chat', { sdkKey: 'sdk-test-key' });
+    });
+
+    test('answers with the model web-rag-chat-model serves, priced for the ledger', async () => {
+        mockFlagValue.mockResolvedValue('gpt-5.6-luna');
+        mockAsk.mockResolvedValue({ status: 200, events: events([]) });
+        await POST(request({ question: 'hi' }));
+        expect(mockFlagValue).toHaveBeenCalledWith('web-rag-chat-model', 'gpt-6-luna', { sdkKey: 'sdk-test-key' });
+        expect(Answerer).toHaveBeenCalledWith(expect.objectContaining({ model: 'gpt-5.6-luna' }));
+        expect(Ledger).toHaveBeenCalledWith(expect.objectContaining({ prices: { input: 0.20, cachedInput: 0.02, output: 1.20 } }));
+    });
+
+    test('falls back to gpt-6-luna when web-rag-chat-model serves an unpriced model', async () => {
+        mockFlagValue.mockResolvedValue('gpt-7-ultra');
+        mockAsk.mockResolvedValue({ status: 200, events: events([]) });
+        await POST(request({ question: 'hi' }));
+        expect(Answerer).toHaveBeenCalledWith(expect.objectContaining({ model: 'gpt-6-luna' }));
+        expect(Ledger).toHaveBeenCalledWith(expect.objectContaining({ prices: { input: 0.10, cachedInput: 0.01, output: 0.50 } }));
+        expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('gpt-7-ultra'));
+    });
+
+    test('does not ask for the model when the request is refused', async () => {
+        const response = await POST(request({ question: 'hi' }, { origin: 'https://evil.example' }));
+        expect(response.status).toBe(403);
+        expect(mockFlagValue).not.toHaveBeenCalled();
     });
 
     test.each([

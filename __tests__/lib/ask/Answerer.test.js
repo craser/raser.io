@@ -36,6 +36,20 @@ const completed = {
     response: { usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 40 }, output_tokens: 20 } },
 };
 
+describe('Answerer model', () => {
+    it('asks for the model it was given', async () => {
+        const openai = fakeOpenai([completed]);
+        await run(new Answerer({ openai, model: 'gpt-5.6-luna' }).answer({ passages, history: [], question: 'q' }));
+        expect(openai.responses.create).toHaveBeenCalledWith(expect.objectContaining({ model: 'gpt-5.6-luna' }));
+    });
+
+    it('defaults to gpt-6-luna', async () => {
+        const openai = fakeOpenai([completed]);
+        await run(new Answerer({ openai }).answer({ passages, history: [], question: 'q' }));
+        expect(openai.responses.create).toHaveBeenCalledWith(expect.objectContaining({ model: 'gpt-6-luna' }));
+    });
+});
+
 describe('Answerer', () => {
     it('yields filtered deltas and returns citations and usage', async () => {
         const openai = fakeOpenai([delta('I rode '), delta('a lot. [[sour'), delta('ces: 1]]'), completed]);

@@ -6,11 +6,30 @@ import { fakeDatabase } from '../publish/support/fakeDatabase';
 
 const now = new Date('2026-11-28T15:30:45.000Z');
 
-function setup(responses = []) {
+const GPT_5_6_LUNA = { input: 0.20, cachedInput: 0.02, output: 1.20 };
+
+function setup(responses = [], { prices } = {}) {
     const fake = fakeDatabase({ responses });
     const database = { query: async (sql, params) => (await fake.pool.query(sql, params)).rows };
-    return { fake, ledger: new Ledger({ database, environment: 'production' }) };
+    return { fake, ledger: new Ledger({ database, environment: 'production', prices }) };
 }
+
+describe('Ledger prices', () => {
+    it('reserves and settles at the answer model\'s prices', async () => {
+        const { fake, ledger } = setup([{ match: /^INSERT INTO ask_requests/, rows: [{ id: 'row-1' }] }], { prices: GPT_5_6_LUNA });
+
+        expect(ledger.worstCaseMicroUsd()).toBe(2080);
+        await ledger.reserve({ visitorHash: 'abc' });
+        await ledger.settle('row-1', { outcome: 'answered', inputTokens: 6000, cachedTokens: 2000, outputTokens: 300, embeddingTokens: 20 });
+
+        expect(fake.statements[0].params).toEqual(['production', 'abc', 2080]);
+        expect(fake.statements[1].params.at(-1)).toBe(1201);
+    });
+
+    it('defaults to gpt-6-luna prices', () => {
+        expect(setup().ledger.worstCaseMicroUsd()).toBe(1000);
+    });
+});
 
 describe('Ledger.spend', () => {
     it('sums over the month so far and today, with no environment filter, using UTC boundaries', async () => {

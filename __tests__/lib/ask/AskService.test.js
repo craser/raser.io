@@ -16,6 +16,7 @@ function fakeLedger({ priorRows = 0, priorSpend = 0 } = {}) {
     return {
         rows,
         settleCalls: [],
+        worstCaseMicroUsd: () => worst,
         async reserve({ visitorHash }) {
             rows.push({ visitorHash, settled: false, cost: worst });
             return rows.length - 1;

@@ -1,5 +1,6 @@
-// ABOUTME: POST /api/rag/ask: "Ask the Archive". Checks the web-rag-chat flag, origin and BotID, validates, then streams NDJSON events.
-// ABOUTME: Always drains the service's events (which settles the spend ledger), and closes them if the client goes away.
+// ABOUTME: POST /api/rag/ask: "Ask the Archive". Checks the web-rag-chat flag, origin and BotID, validates, picks the
+// ABOUTME: model from web-rag-chat-model, then streams NDJSON events. Always drains the service's events (which settles
+// ABOUTME: the spend ledger), and closes them if the client goes away.
 
 import OpenAI from 'openai';
 import { checkBotId } from 'botid/server';
@@ -12,8 +13,9 @@ import Answerer from '@/lib/ask/Answerer';
 import { Ledger } from '@/lib/ask/Ledger';
 import { validateRequest } from '@/lib/ask/validateRequest';
 import { visitorHash } from '@/lib/ask/visitor';
-import { ASK_FLAG_KEY } from '@/lib/ask/config';
-import { isFlagOn } from '@/lib/flags/serverFlags';
+import { ANSWER_MODEL_FLAG_KEY, ASK_FLAG_KEY, DEFAULT_ANSWER_MODEL } from '@/lib/ask/config';
+import { resolveAnswerModel } from '@/lib/ask/answerModel';
+import { flagValue, isFlagOn } from '@/lib/flags/serverFlags';
 
 const DEFAULT_BUDGET_USD = 5;
 
@@ -63,13 +65,16 @@ function budgetMicroUsd(config) {
     return Math.round((isMissing(budget) ? DEFAULT_BUDGET_USD : Number(budget)) * 1_000_000);
 }
 
-function buildService(config) {
+/**
+ * @param model {{id: string, prices: object}} the answer model, from resolveAnswerModel
+ */
+function buildService(config, model) {
     const database = Database.getInstance();
     const openai = new OpenAI({ apiKey: config.getValue('ask.openaiApiKey') });
     return new AskService({
         retriever: new Retriever({ database, embedder: new Embedder({ openai }) }),
-        answerer: new Answerer({ openai }),
-        ledger: new Ledger({ database, environment: process.env.VERCEL_ENV ?? 'development' }),
+        answerer: new Answerer({ openai, model: model.id }),
+        ledger: new Ledger({ database, environment: process.env.VERCEL_ENV ?? 'development', prices: model.prices }),
         budgetMicroUsd: budgetMicroUsd(config)
     });
 }
@@ -106,7 +111,8 @@ function ndjsonStream(events) {
 
 export async function POST(request) {
     const config = new SiteConfig();
-    if (!(await isFlagOn(ASK_FLAG_KEY, { sdkKey: config.getValue('launchdarkly.sdkKey') }))) {
+    const sdkKey = config.getValue('launchdarkly.sdkKey');
+    if (!(await isFlagOn(ASK_FLAG_KEY, { sdkKey }))) {
         return json(503, { error: 'disabled' });
     }
     const problem = configurationProblem(config);
@@ -128,9 +134,11 @@ export async function POST(request) {
     const validated = validateRequest(body);
     if (!validated.ok) return json(400, { error: validated.error });
 
+    const model = resolveAnswerModel(await flagValue(ANSWER_MODEL_FLAG_KEY, DEFAULT_ANSWER_MODEL, { sdkKey }));
+
     let result;
     try {
-        result = await buildService(config).ask({
+        result = await buildService(config, model).ask({
             question: validated.question,
             history: validated.history,
             visitorHash: visitorHash(request.headers, config.getValue('ask.visitorSalt'))
