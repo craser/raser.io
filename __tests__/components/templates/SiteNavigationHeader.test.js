@@ -33,7 +33,7 @@ describe('SiteNavigationHeader', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         // userLogin deliberately ON. The nav must stay free of login controls regardless.
-        useFlags.mockReturnValue({ navSearch: true, navAsk: true, userLogin: true });
+        useFlags.mockReturnValue({ navSearch: true, webRagChat: true, userLogin: true });
     });
 
     it('renders the search control', () => {
@@ -48,14 +48,14 @@ describe('SiteNavigationHeader', () => {
         expect(items[0]).toContainElement(getByTestId('mock-search-button'));
     });
 
-    it('renders the Ask button after search when navAsk is on', () => {
+    it('renders the Ask button after search when webRagChat is on', () => {
         const { getByTestId } = render(<SiteNavigationHeader/>);
         const items = Array.from(getByTestId('site-nav').children);
         expect(items[1]).toContainElement(getByTestId('mock-ask-button'));
     });
 
-    it('renders no Ask button when navAsk is off', () => {
-        useFlags.mockReturnValue({ navSearch: true, navAsk: false });
+    it('renders no Ask button when webRagChat is off', () => {
+        useFlags.mockReturnValue({ navSearch: true, webRagChat: false });
         const { queryByTestId } = render(<SiteNavigationHeader/>);
         expect(queryByTestId('mock-ask-button')).toBeNull();
     });

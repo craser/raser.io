@@ -1,4 +1,4 @@
-// ABOUTME: POST /api/rag/ask: "Ask the Archive". Checks the switch, origin and BotID, validates, then streams NDJSON events.
+// ABOUTME: POST /api/rag/ask: "Ask the Archive". Checks the web-rag-chat flag, origin and BotID, validates, then streams NDJSON events.
 // ABOUTME: Always drains the service's events (which settles the spend ledger), and closes them if the client goes away.
 
 import OpenAI from 'openai';
@@ -12,6 +12,8 @@ import Answerer from '@/lib/ask/Answerer';
 import { Ledger } from '@/lib/ask/Ledger';
 import { validateRequest } from '@/lib/ask/validateRequest';
 import { visitorHash } from '@/lib/ask/visitor';
+import { ASK_FLAG_KEY } from '@/lib/ask/config';
+import { isFlagOn } from '@/lib/flags/serverFlags';
 
 const DEFAULT_BUDGET_USD = 5;
 
@@ -104,7 +106,9 @@ function ndjsonStream(events) {
 
 export async function POST(request) {
     const config = new SiteConfig();
-    if (config.getValue('ask.enabled') !== 'true') return json(503, { error: 'disabled' });
+    if (!(await isFlagOn(ASK_FLAG_KEY, { sdkKey: config.getValue('launchdarkly.sdkKey') }))) {
+        return json(503, { error: 'disabled' });
+    }
     const problem = configurationProblem(config);
     if (problem) {
         console.error(problem);

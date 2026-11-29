@@ -1,5 +1,6 @@
 import { useFlags, withLDProvider } from "launchdarkly-react-client-sdk";
 import SiteConfig from "@/lib/SiteConfig";
+import { FLAG_CONTEXT } from "@/lib/flags/flagContext";
 
 export function useFeatureFlags() {
     return useFlags();
@@ -15,11 +16,7 @@ export function useFeatureEnabled(feature) {
 const siteConfig = new SiteConfig();
 const config = {
     clientSideID: siteConfig.getValue('launchdarkly.clientSideId'),
-    context: {
-        kind: 'user',
-        key: 'example-user-key',
-        name: 'Sandy'
-    }
+    context: FLAG_CONTEXT
 };
 
 function FeatureFlagProvider({ children }) {

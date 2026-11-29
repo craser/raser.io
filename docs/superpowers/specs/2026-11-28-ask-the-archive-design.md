@@ -122,11 +122,16 @@ Chris picked **A**.
   (≈ 0.2¢), so concurrent requests can overshoot the day by at most a few cents.
 - **Backstop:** a dedicated OpenAI project with a **$5 hard spend limit** (OpenAI returns 429 past it).
   On a 429 or other OpenAI error, the endpoint degrades to links only.
-- **Config (env):** `ASK_MONTHLY_BUDGET_USD=5`, `ASK_ENABLED` (server-side kill switch).
+- **Config (env):** `ASK_MONTHLY_BUDGET_USD=5`, `LAUNCHDARKLY_SDK_KEY` (server-side SDK key).
+- **The one switch (Chris's call):** the LaunchDarkly flag `web-rag-chat` both shows the header button
+  (the browser SDK reads it as `webRagChat`) and opens the endpoint. The route evaluates it server-side with
+  `@launchdarkly/node-server-sdk`, for the same fixed context the browser uses, so the two never disagree,
+  and flipping it takes effect without a redeploy. A missing SDK key, an unreachable LaunchDarkly, or any
+  evaluation error reads as off (503).
 - **Environments (Claude's call):** every ledger row records `environment` (`VERCEL_ENV`, or
   `development` locally). The budget sums **all** environments, because they share one OpenAI project
-  and therefore one real $5. Visitor limits are per environment. `ASK_ENABLED` defaults to **off**
-  unless set, so previews and local dev stay off until switched on deliberately. Automated tests use
+  and therefore one real $5. Visitor limits are per environment. Previews and local dev use LaunchDarkly's Test
+  environment's SDK key, so they stay off until the flag is turned on there. Automated tests use
   fakes for both OpenAI and the database; nothing in the test suite writes to the ledger.
 
 ### 5. Abuse protection
@@ -144,8 +149,8 @@ Chris picked **A**.
 
 ### 6. The UI
 
-- **`AskButton`** in `SiteNavigationHeader`, beside Search, wrapped in `<FeatureEnabled feature="navAsk">`
-  (LaunchDarkly), same `NavButton` pattern.
+- **`AskButton`** in `SiteNavigationHeader`, beside Search, wrapped in `<FeatureEnabled feature="webRagChat">`
+  (the `web-rag-chat` flag), same `NavButton` pattern.
 - **`Ask` modal** reusing `Modal`, styled like `Search`:
   - A persistent disclosure strip: *"An AI answering as Chris, from his blog posts. It can be wrong —
     check the links."*
@@ -169,7 +174,9 @@ Chris picked **A**.
 2. Create an OpenAI project for the site with a **$5/month hard spend limit**; put its key in
    Vercel env as `OPENAI_API_KEY`, and in the 1Password publisher item for `PUBLISH_OPENAI_API_KEY`.
 3. Check whether the Vercel plan includes Firewall rate-limit rules.
-4. Create the `navAsk` flag in LaunchDarkly (off by default).
+4. Create the `web-rag-chat` flag in LaunchDarkly (off by default, available to client-side SDKs), and set
+   `LAUNCHDARKLY_SDK_KEY` in Vercel: the Production environment's server SDK key for Production, the Test
+   environment's for Preview.
 
 ## Calls made during review (Claude's, for Chris to check)
 

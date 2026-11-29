@@ -14,7 +14,7 @@
 
 - Answer model `gpt-6-luna`: $0.10 input / $0.01 cached input / $0.50 output per 1M tokens. Embedding model `text-embedding-3-small`: 1536 dims, $0.02 per 1M. These ids and prices live only in `lib/ask/config.js`.
 - Monthly budget comes from `ASK_MONTHLY_BUDGET_USD` (default `5`). It is summed across **all** environments, and months run on UTC calendar months.
-- `ASK_ENABLED` must equal `'true'` or the endpoint answers 503. When the variable is unset, the endpoint is off.
+- The LaunchDarkly flag `web-rag-chat` is the feature's only switch: it shows the button (read in the browser as `webRagChat`) and opens the endpoint (evaluated server-side; anything but a clear "on" answers 503). *(Changed after Task 9: this replaced an `ASK_ENABLED` env var and a separate `navAsk` flag.)*
 - Visitor key = HMAC-SHA256(`ASK_VISITOR_SALT`, client IP), hex. Never store or log a raw IP.
 - Per-visitor limits are 5 per minute and 30 per UTC day, per environment. Refused requests count toward both.
 - Request limits: question 1–500 chars after trim; `history` ≤ 2 items of `{question ≤ 500, answer ≤ 2000}`; `max_output_tokens` 400. The UI caps a conversation at 6 questions.
@@ -325,7 +325,7 @@
 
 **Files:**
 - Create: `app/api/rag/ask/route.js`, `lib/ask/visitor.js`, `lib/ask/validateRequest.js`, `instrumentation-client.js`
-- Modify: `next.config.js` (wrap the export with `withBotId` from `botid/next/config`), `siteconfig.json` (add an `ask` section: `enabled`, `monthlyBudgetUsd`, `visitorSalt`, `openaiApiKey`, plus `endpoints.ask: "/api/rag/ask"`), `lib/SiteConfig.js` (map `ASK_ENABLED`, `ASK_MONTHLY_BUDGET_USD`, `ASK_VISITOR_SALT`, `OPENAI_API_KEY`), `package.json` (add `botid`)
+- Modify: `next.config.js` (wrap the export with `withBotId` from `botid/next/config`), `siteconfig.json` (add an `ask` section: `monthlyBudgetUsd`, `visitorSalt`, `openaiApiKey`, plus `endpoints.ask: "/api/rag/ask"`), `lib/SiteConfig.js` (map `ASK_MONTHLY_BUDGET_USD`, `ASK_VISITOR_SALT`, `OPENAI_API_KEY`), `package.json` (add `botid`)
 - Test: `__tests__/app/api/rag/ask/route.test.js`, `__tests__/lib/ask/visitor.test.js`, `__tests__/lib/ask/validateRequest.test.js`
 
 **Interfaces:**
@@ -346,7 +346,7 @@
     - Rejects an empty or whitespace question, one of 501 chars, history that isn't an array, more than 2 history items, and an over-length history answer.
     - Trims the question.
   - Route (`checkBotId` mocked via `jest.mock('botid/server')`, `AskService` mocked):
-    - `ASK_ENABLED` unset → 503.
+    - `web-rag-chat` off (or LaunchDarkly unavailable) → 503.
     - `isBot: true` → 403, and `AskService` is never constructed.
     - An `Origin` header whose host ≠ the request host → 403.
     - A missing `Origin` → 403.
@@ -371,7 +371,7 @@
 
 **Files:**
 - Create: `lib/ask/askClient.js`, `components/ask/AskProvider.jsx`, `components/ask/AskButton.jsx`, `components/ask/Ask.jsx`, `components/ask/Ask.module.scss`
-- Modify: `pages/_app.js` (wrap with `<AskProvider>` inside `<SearchProvider>`), `components/templates/SiteNavigationHeader.jsx` (add `<FeatureEnabled feature="navAsk">` with `<AskButton/>` after Search), `components/templates/StandardLayout.jsx` (render `<Ask/>` beside `<Search/>`)
+- Modify: `pages/_app.js` (wrap with `<AskProvider>` inside `<SearchProvider>`), `components/templates/SiteNavigationHeader.jsx` (add `<FeatureEnabled feature="webRagChat">` with `<AskButton/>` after Search), `components/templates/StandardLayout.jsx` (render `<Ask/>` beside `<Search/>`)
 - Test: `__tests__/lib/ask/askClient.test.js`, `__tests__/components/ask/AskButton.test.js`, `__tests__/components/ask/Ask.test.js`, `__tests__/components/templates/SiteNavigationHeader.test.js` (extend)
 
 **Interfaces:**
@@ -386,7 +386,7 @@
     - A 429 yields one `refused` event.
     - An abort stops the generator.
   - `AskButton` renders a `NavButton` labeled `Ask`, with the lucide `MessageCircle` icon, `data-testid="ask-button"`. A click calls `showAskUi(true)` and fires `fireUiEngagement('ask', 'open')`.
-  - `SiteNavigationHeader` renders `ask-button` only when the `navAsk` flag is on.
+  - `SiteNavigationHeader` renders `ask-button` only when the `webRagChat` flag is on.
   - `Ask` (with `askClient` mocked):
     - Hidden when not visible.
     - Shows the disclosure strip with the exact copy.
@@ -420,9 +420,9 @@ Chris runs the steps marked (Chris): they need production credentials and the 1P
 - [ ] **Step 2 (Chris):** Set up OpenAI and secrets:
   - Create an OpenAI project with a $5/month **hard** spend limit.
   - Add `openai_api_key` to the 1Password publisher item.
-  - In Vercel, set `OPENAI_API_KEY`, `ASK_VISITOR_SALT` (random 32 bytes) and `ASK_MONTHLY_BUDGET_USD=5` for Production and Preview, plus `ASK_ENABLED=true` for Preview only.
+  - In Vercel, set `OPENAI_API_KEY`, `ASK_VISITOR_SALT` (random 32 bytes) and `ASK_MONTHLY_BUDGET_USD=5` for Production and Preview, plus `LAUNCHDARKLY_SDK_KEY` (LaunchDarkly's Production server SDK key for Production, its Test key for Preview).
 - [ ] **Step 3 (Chris):** Run `npm run blog-index`. Expected: about 3,200 posts checked and all reindexed, with embedding tokens around 750k (≈ 2¢).
-- [ ] **Step 4:** Tune on a preview deployment with `navAsk` on for Chris.
+- [ ] **Step 4:** Tune on a preview deployment with `web-rag-chat` on in LaunchDarkly's Test environment.
   - Ask the SMMT question from the spec, plus 4–5 more questions Chris supplies.
   - Check that the 2014 SMMT posts are linked, that the answer is in the first person, and that it's short.
   - Confirm `max_output_tokens: 400` isn't consumed by reasoning tokens. If answers come back empty or truncated, set the model's lowest reasoning effort in `Answerer`.
@@ -431,4 +431,4 @@ Chris runs the steps marked (Chris): they need production credentials and the 1P
   - The 6th question within a minute shows the minute-limit message.
   - The `ask_requests` rows carry `environment = 'preview'` and plausible costs.
 - [ ] **Step 6 (Chris):** If the Vercel plan includes Firewall rate-limit rules, add one for `POST /api/rag/ask`: 10 requests/min per IP.
-- [ ] **Step 7 (Chris):** Go live by setting `ASK_ENABLED=true` in Production, then turning on `navAsk` in LaunchDarkly.
+- [ ] **Step 7 (Chris):** Go live by turning on `web-rag-chat` in LaunchDarkly's Production environment.

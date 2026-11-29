@@ -1,5 +1,5 @@
 /**
- * ABOUTME: Tests for POST /api/rag/ask: the enabled switch, BotID, origin check, validation, and NDJSON streaming.
+ * ABOUTME: Tests for POST /api/rag/ask: the web-rag-chat flag, BotID, origin check, validation, and NDJSON streaming.
  * ABOUTME: BotID, AskService and the database/OpenAI constructors are mocked; the stream and its settling run for real.
  *
  * @jest-environment node
@@ -8,9 +8,11 @@
 const mockAsk = jest.fn();
 const mockServiceCtor = jest.fn();
 const mockCheckBotId = jest.fn();
-const GOOD_CONFIG = { 'ask.enabled': 'true', 'ask.monthlyBudgetUsd': '5', 'ask.visitorSalt': 'a-long-enough-salt-value', 'ask.openaiApiKey': 'key' };
+const mockIsFlagOn = jest.fn();
+const GOOD_CONFIG = { 'launchdarkly.sdkKey': 'sdk-test-key', 'ask.monthlyBudgetUsd': '5', 'ask.visitorSalt': 'a-long-enough-salt-value', 'ask.openaiApiKey': 'key' };
 const mockConfig = { ...GOOD_CONFIG };
 
+jest.mock('@/lib/flags/serverFlags', () => ({ isFlagOn: (...args) => mockIsFlagOn(...args) }));
 jest.mock('botid/server', () => ({ checkBotId: (...args) => mockCheckBotId(...args) }));
 jest.mock('@/lib/SiteConfig', () => jest.fn().mockImplementation(() => ({ getValue: (name) => mockConfig[name] })));
 jest.mock('@/lib/ask/AskService', () => jest.fn().mockImplementation((options) => {
@@ -52,6 +54,7 @@ describe('POST /api/rag/ask', () => {
         jest.clearAllMocks();
         Object.assign(mockConfig, GOOD_CONFIG);
         mockCheckBotId.mockResolvedValue({ isBot: false });
+        mockIsFlagOn.mockResolvedValue(true);
         consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
     });
 
@@ -61,12 +64,20 @@ describe('POST /api/rag/ask', () => {
         expect(dynamic).toBe('force-dynamic');
     });
 
-    test.each([undefined, 'undefined', 'false', 'TRUE'])('answers 503 when ASK_ENABLED is %p', async (value) => {
-        mockConfig['ask.enabled'] = value;
+    test('answers 503 when the web-rag-chat flag is off', async () => {
+        mockIsFlagOn.mockResolvedValue(false);
         const response = await POST(request({ question: 'hi' }));
         expect(response.status).toBe(503);
+        expect(response.headers.get('cache-control')).toBe('no-store');
         expect(await response.json()).toEqual({ error: 'disabled' });
         expect(mockServiceCtor).not.toHaveBeenCalled();
+        expect(mockCheckBotId).not.toHaveBeenCalled();
+    });
+
+    test('asks LaunchDarkly about web-rag-chat with the configured SDK key', async () => {
+        mockAsk.mockResolvedValue({ status: 200, events: events([]) });
+        await POST(request({ question: 'hi' }));
+        expect(mockIsFlagOn).toHaveBeenCalledWith('web-rag-chat', { sdkKey: 'sdk-test-key' });
     });
 
     test.each([
@@ -92,7 +103,7 @@ describe('POST /api/rag/ask', () => {
     });
 
     test('disabled is reported before misconfiguration', async () => {
-        mockConfig['ask.enabled'] = 'false';
+        mockIsFlagOn.mockResolvedValue(false);
         mockConfig['ask.visitorSalt'] = undefined;
         expect(await (await POST(request({ question: 'hi' }))).json()).toEqual({ error: 'disabled' });
     });
