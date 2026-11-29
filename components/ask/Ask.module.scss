@@ -1,6 +1,8 @@
 // ABOUTME: Styles for the Ask the Archive modal, matching the Search modal's terminal look.
 // ABOUTME: Colours come from the --theme-search-* variables in styles/themes/, so every theme (including high contrast) applies.
 
+@import '@/styles/mixins.scss';
+
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -39,6 +41,11 @@
         color: var(--ask-text-secondary);
         font-size: 0.8em;
         line-height: 1.4;
+
+        // Leave room for the Modal's mobile-only close button in the top-right corner.
+        @include small {
+            padding-right: 2.75rem;
+        }
 
         .mark {
             color: var(--ask-highlight);

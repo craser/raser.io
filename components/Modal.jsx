@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { useModalContext } from "@/components/modal/ModalProvider";
 
 /**
- * Creates a modal dialog. Dismisses on ESC or clicking outside backdrop.
+ * Creates a modal dialog. Dismisses on ESC, clicking outside backdrop, or the close (X) button.
+ * The close button is only shown on small (mobile) screens; see Modal.module.scss.
  * @param onDismiss
  * @param children
  * @returns {JSX.Element}
@@ -30,6 +31,13 @@ export default function Modal({ onDismiss, children, ...props }) {
             {createPortal(
                 <div data-testid="modal-backdrop" className={styles.backdrop} onClick={onDismiss} onKeyDown={onKeyDown}>
                     <div data-testid="modal-content" className={modalClassName} onClick={dialogClicked} onKeyDown={onKeyDown}>
+                        <button type="button" aria-label="Close" className={styles.closeButton} onClick={onDismiss}>
+                            {/* Inline rather than lucide-react: tests mock lucide per-file, and every modal renders this. */}
+                            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M18 6 6 18M6 6l12 12"/>
+                            </svg>
+                        </button>
                         {children}
                     </div>
                 </div>,

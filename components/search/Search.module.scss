@@ -1,6 +1,8 @@
 // ABOUTME: Styles for the Search modal UI with a retro terminal aesthetic.
 // ABOUTME: Colours come from the --theme-search-* variables in styles/themes/.
 
+@import '@/styles/mixins.scss';
+
 /* Used to create a fade-in effect for the search interface */
 @keyframes fadeIn {
     from {
@@ -56,6 +58,11 @@
         background: var(--search-bg);
         border-bottom: 1px solid var(--search-border);
         position: relative;
+
+        // Leave room for the Modal's mobile-only close button in the top-right corner.
+        @include small {
+            padding-right: 2.75rem;
+        }
 
         input, .typeAhead {
             font-size: inherit;

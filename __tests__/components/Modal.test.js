@@ -54,4 +54,10 @@ describe('Modal', () => {
         expect(onDismiss).not.toHaveBeenCalled();
     });
 
+    it('renders a close button that dismisses the modal', async () => {
+        const onDismiss = jest.fn();
+        const { getByRole } = renderScaffold({ onDismiss });
+        await userEvent.click(getByRole('button', { name: 'Close' }));
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
 })
