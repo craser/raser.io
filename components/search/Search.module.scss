@@ -39,8 +39,9 @@
     background-color: var(--search-bg);
     height: fit-content;
     max-width: calc(100vw - 20px);
-    min-height: 90vh;
-    max-height: 90vh;
+    // Fits what is on screen, above the on-screen keyboard; see Modal.module.scss.
+    min-height: var(--modal-fit-height, 90vh);
+    max-height: var(--modal-fit-height, 90vh);
     width: 630px;
     z-index: 1;
     border: 1px solid var(--search-border);

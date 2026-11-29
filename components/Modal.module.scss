@@ -1,10 +1,16 @@
 @import '@/styles/mixins.scss';
 
+// --modal-viewport-height and --modal-viewport-top are set from window.visualViewport by
+// useVisualViewportFit, so the backdrop covers only what is on screen: above the on-screen keyboard,
+// and following the scroll the browser makes to the focused field. 100dvh is the fallback.
 .backdrop {
+    // What a full-height modal panel (Search, Ask) should use instead of 90vh.
+    --modal-fit-height: calc(var(--modal-viewport-height, 100dvh) * 0.9);
+
     position: fixed;
-    top: 0;
+    top: var(--modal-viewport-top, 0px);
     left: 0;
-    height: 100vh;
+    height: var(--modal-viewport-height, 100dvh);
     width: 100vw;
     background-color: var(--theme-modal-backdrop);
     z-index: 10;
@@ -19,7 +25,7 @@
         left: 50%;
         transform: translate(-50%, -50%);
         border-radius: var(--theme-radius);
-        max-height: 96vh;
+        max-height: 96%; // of the backdrop, i.e. of the visible viewport
         max-width: 96vw;
         overflow-y: hidden;
         overflow-x: hidden;
