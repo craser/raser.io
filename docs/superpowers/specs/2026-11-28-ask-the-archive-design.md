@@ -155,8 +155,7 @@ Chris picked **A**.
 - **`AskButton`** in `SiteNavigationHeader`, beside Search, wrapped in `<FeatureEnabled feature="webRagChat">`
   (the `web-rag-chat` flag), same `NavButton` pattern.
 - **`Ask` modal** reusing `Modal`, styled like `Search`:
-  - A persistent disclosure strip, beside the brain icon: *"I put my brain in a jar and plugged in a
-    USB cable, which is about as reliable as it sounds."*
+  - A persistent disclosure strip, beside the brain icon: *"My brain in a jar."*
   - Question input; streamed answer; follow-up input underneath; source links (title + date) under each answer.
   - States: thinking, answering, links-only (budget used up), rate-limited, nothing found, error.
 - The conversation is kept in `sessionStorage` for the browser session: closing the modal or loading

@@ -16,7 +16,7 @@ jest.mock('@/components/ask/AskProvider', () => ({ useAskContext: jest.fn() }));
 jest.mock('@/components/analytics/AnalyticsProvider', () => ({ useAnalytics: jest.fn() }));
 jest.mock('next/link', () => ({ __esModule: true, default: ({ href, children, onClick }) => <a href={href} onClick={(e) => { e.preventDefault(); onClick?.(e); }}>{children}</a> }));
 
-const DISCLOSURE = 'I put my brain in a jar and plugged in a USB cable, which is about as reliable as it sounds.';
+const DISCLOSURE = 'My brain in a jar.';
 
 async function* events(...list) {
     for (const event of list) yield event;
