@@ -24,9 +24,12 @@ button.toggle {
         background-color: var(--theme-toggle-fg);
     }
 
-    /* Hover can't use colour; colour is the on/off state. */
-    &:hover {
-        transform: scale(1.1);
+    /* Hover can't use colour; colour is the on/off state.
+     * Only where hover is real: touch screens keep :hover after a tap, leaving the toggle stuck bigger than its neighbours. */
+    @media (hover: hover) {
+        &:hover {
+            transform: scale(1.1);
+        }
     }
 
     &:focus-visible {

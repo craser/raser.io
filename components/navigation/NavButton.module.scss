@@ -10,10 +10,13 @@ button.navButton {
     border: var(--theme-nav-button-border);
     cursor: pointer;
 
-    &:hover {
-        color: var(--theme-nav-button-hover-text);
-        background: var(--theme-nav-button-hover-bg);
-        transform: scale(1.1);
+    /* Only where hover is real: touch screens keep :hover after a tap, leaving the button stuck enlarged. */
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-nav-button-hover-text);
+            background: var(--theme-nav-button-hover-bg);
+            transform: scale(1.1);
+        }
     }
 
     &:focus-visible {
