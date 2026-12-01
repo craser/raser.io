@@ -36,4 +36,11 @@ describe('Links page', () => {
         icons.forEach(icon => expect(icon).toHaveAttribute('aria-hidden', 'true'));
         expect(screen.getByRole('link', { name: 'Resume' })).toBeInTheDocument();
     });
+
+    it('names each link by its text alone: the site logos beside it have empty alt text (#129)', () => {
+        render(<LinkTree/>);
+        expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Threads' })).toBeInTheDocument();
+        document.querySelectorAll('img').forEach(img => expect(img).toHaveAttribute('alt', ''));
+    });
 });

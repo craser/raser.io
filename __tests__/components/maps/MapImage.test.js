@@ -82,3 +82,10 @@ test('reports an image that fails to load', async () => {
 
     expect(onError).toHaveBeenCalled();
 });
+
+test('is decorative, with empty alt text rather than the GPX file name, since it sits beside the post title (#129)', async () => {
+    render(<MapImage fileName="20140102-woodridge.gpx"/>);
+    expect(screen.getByTestId('map-image')).toHaveAttribute('alt', '');
+    await waitFor(() => expect(screen.getByTestId('map-image').getAttribute('src')).toBeTruthy());
+    expect(screen.getByTestId('map-image')).toHaveAttribute('alt', '');
+});

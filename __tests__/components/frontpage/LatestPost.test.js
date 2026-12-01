@@ -106,4 +106,10 @@ describe('LatestPostSection', () => {
         expect(screen.getByRole('heading', { level: 2 })).toContainElement(link);
         expect(link).toHaveClass('titleLink'); // stretched over the whole hero, so all of it is clickable
     });
+
+    it('leaves the byline avatar unnamed, since the name is written beside it (#129)', () => {
+        render(<LatestPostSection initialPost={{ entryId: 1, title: 'Hello' }}/>);
+        const avatar = document.querySelector('img[src="/img/chris-social-avatar.png"]');
+        expect(avatar).toHaveAttribute('alt', '');
+    });
 });
