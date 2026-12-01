@@ -185,7 +185,6 @@
         flex: 1;
         min-width: 0;
         border: none;
-        outline: none;
         background: transparent;
         color: var(--ask-text-input);
         caret-color: var(--ask-highlight);
@@ -204,6 +203,11 @@
         &::placeholder {
             color: var(--ask-text-secondary);
             opacity: 1;
+        }
+
+        &:focus-visible {
+            outline: var(--theme-search-selected-outline);
+            outline-offset: -2px;
         }
     }
 

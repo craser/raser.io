@@ -43,3 +43,20 @@ describe('default theme contrast', () => {
         });
     });
 });
+
+// Search and Ask outline the selected result and every focused control with --theme-search-selected-outline (#130).
+describe('default theme focus outline', () => {
+    const outline = THEME.match(/--theme-search-selected-outline:\s*([^;]+);/)[1].trim();
+
+    it('is a solid line at least 2px wide', () => {
+        const match = outline.match(/^(\d+)px solid (#[0-9a-fA-F]{3,6})$/);
+        expect(match).not.toBeNull();
+        expect(Number(match[1])).toBeGreaterThanOrEqual(2);
+    });
+
+    it.each(['--theme-search-bg', '--theme-search-selected-bg', '--theme-search-border'])(
+        'is at least 3:1 against %s', (background) => {
+            const colour = outline.match(/#[0-9a-fA-F]{3,6}/)[0];
+            expect(contrast(colour, themeColor(background))).toBeGreaterThanOrEqual(3);
+        });
+});
