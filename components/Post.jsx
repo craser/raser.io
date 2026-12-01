@@ -1,4 +1,4 @@
-// ABOUTME: Renders one post: title, meta info, title image, intro and (optionally) body.
+// ABOUTME: Renders one post: title, meta info, title image, intro and either the body or a "continue" link to it.
 // ABOUTME: Video thumbnails in the post HTML start their video when clicked.
 
 import styles from './Post.module.scss';
@@ -9,6 +9,8 @@ import PostTitle from "@/components/PostTitle";
 import PostToHtml from "@/model/PostToHtml";
 import { useEffect, useRef } from "react";
 import { YouTubeFacade } from "@/lib/html/YouTubeFacade";
+import { hasBody } from "@/lib/data/PostListings";
+import { ChevronRight } from "lucide-react";
 
 export const Post = ({ post, showBody, prioritizeTitleImage }) => {
     const topRef = useRef(null);
@@ -39,6 +41,12 @@ export const Post = ({ post, showBody, prioritizeTitleImage }) => {
             <div dangerouslySetInnerHTML={{ __html: postHtml.getIntro() }}/>
             {(showBody)
                 ? <div dangerouslySetInnerHTML={{ __html: postHtml.getBody() }}/>
+                : null
+            }
+            {(!showBody && hasBody(post))
+                ? <PostLink post={post} className={styles.continueLink} data-testid="post-continue">
+                    continue <ChevronRight className={styles.continueIcon} aria-hidden="true"/>
+                </PostLink>
                 : null
             }
             <div className={styles.entryfooter}>
