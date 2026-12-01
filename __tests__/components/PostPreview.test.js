@@ -35,4 +35,9 @@ describe('PostPreview', () => {
         expect(results.getByRole('heading', { level: 3 })).toContainElement(link);
         expect(link).not.toHaveAttribute('aria-labelledby');
     });
+
+    it('hides the bullet between the date and the read time from screen readers (#128)', () => {
+        const results = render(<PostPreview post={mockPost} />);
+        expect(results.getByText('•').closest('[aria-hidden="true"]')).not.toBeNull();
+    });
 });

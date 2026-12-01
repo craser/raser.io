@@ -150,4 +150,19 @@ describe('LogEntries', () => {
         expect(mockPostDao.getEntriesByTag).toHaveBeenCalledWith('DUMMY_TAG', 0, 30);
         expect(mockPostDao.getEntries).not.toHaveBeenCalled();
     });
+
+    describe('the bottom of the listing', () => {
+        it('hides its decorative "• • •" from screen readers (#128)', async () => {
+            const { findByText } = render(<LogEntries initialPage={0} pageSize={30}/>);
+            expect((await findByText('• • •')).closest('[aria-hidden="true"]')).not.toBeNull();
+        });
+
+        it('still tells screen readers when the next page is loading', async () => {
+            mockPostDao.getEntries.mockReturnValue(new Promise(() => {}));
+            scrollToBottomOnObserve();
+            const { findByRole } = render(<LogEntries initialPage={0} pageSize={30}/>);
+            const spinner = await findByRole('status', { name: 'Loading' });
+            expect(spinner.closest('[aria-hidden="true"]')).toBeNull();
+        });
+    });
 });

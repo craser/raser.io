@@ -52,7 +52,8 @@ export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2' }) =
                 </PostLink>
                 : null
             }
-            <div className={styles.entryfooter}>
+            {/* A decorative end mark; screen readers would read it as "bullet bullet bullet". */}
+            <div className={styles.entryfooter} aria-hidden="true">
                 • • •
             </div>
         </div>
