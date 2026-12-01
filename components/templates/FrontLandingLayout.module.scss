@@ -224,3 +224,8 @@
         }
     }
 }
+
+// <main> takes focus only from the skip link. It isn't a control, so no focus ring around the whole page.
+.content:focus {
+    outline: none;
+}

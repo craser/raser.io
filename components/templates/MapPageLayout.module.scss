@@ -62,3 +62,8 @@
     height: calc(100vh - 125px - 2.5em);
     z-index: 0;
 }
+
+// <main> takes focus only from the skip link. It isn't a control, so no focus ring around the whole page.
+.content:focus {
+    outline: none;
+}

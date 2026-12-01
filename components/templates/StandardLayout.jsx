@@ -3,6 +3,7 @@ import styles from './FrontLandingLayout.module.scss'
 import SiteNavigationHeader from "@/components/templates/SiteNavigationHeader";
 import Search from "@/components/search/Search";
 import Ask from "@/components/ask/Ask";
+import SkipLink, { CONTENT_ID } from "@/components/navigation/SkipLink";
 import { useEffect, useRef } from "react";
 import { debounce, inIdle } from "@/lib/util/wrappers";
 
@@ -40,6 +41,7 @@ export default function StandardLayout({ content, siteTitleIsHeading = true }) {
     
     return (
         <div className={styles.frontpage}>
+            <SkipLink/>
             <header ref={headerRef} className={styles.header}>
                 <Banner className={styles.titleBanner}>
                     <Link href={'/'}>DeathB4Decaf</Link>
@@ -48,7 +50,8 @@ export default function StandardLayout({ content, siteTitleIsHeading = true }) {
             </header>
             <Search/>
             <Ask/>
-            <main className={styles.content}>
+            {/* tabIndex -1: the skip link can move focus here, but Tab doesn't stop on it. */}
+            <main id={CONTENT_ID} tabIndex={-1} className={styles.content}>
                 {content}
             </main>
         </div>
