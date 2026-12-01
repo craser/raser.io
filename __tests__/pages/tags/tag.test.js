@@ -19,7 +19,10 @@ jest.mock('@/lib/data/PostRepository', () => {
 
 jest.mock('@/components/templates/StandardLayout', () => ({
     __esModule: true,
-    default: ({ content }) => <div data-testid="standard-layout">{content}</div>
+    default: (props) => {
+        captured.standardLayout = props;
+        return <div data-testid="standard-layout">{props.content}</div>;
+    }
 }));
 
 jest.mock('@/components/templates/SingleSectionContent', () => ({
@@ -71,6 +74,12 @@ describe('Tag listing page', () => {
         it('names the tag in a heading above the list', () => {
             const { getByRole } = render(<TagPage tag="joshuatree" initialEntries={[]}/>);
             expect(getByRole('heading', { name: 'Posts tagged joshuatree' })).toBeInTheDocument();
+        });
+
+        it('makes "Posts tagged <tag>" the page\'s h1, and the site banner a plain link', () => {
+            const { getByRole } = render(<TagPage tag="joshuatree" initialEntries={[]}/>);
+            expect(getByRole('heading', { level: 1 })).toHaveTextContent('Posts tagged joshuatree');
+            expect(captured.standardLayout.siteTitleIsHeading).toBe(false);
         });
 
         it('names the tag in the page title', () => {

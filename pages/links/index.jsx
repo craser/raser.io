@@ -57,7 +57,8 @@ export default memo(function LinkTree() {
     return (
         <>
             <PageTitle name="Links"/>
-            <div className={styles.linkTree}>
+            <main className={styles.linkTree}>
+                <h1 className={styles.heading}>Links</h1>
                 {links.map((link, index) => (
                     <a key={index} href={link.href} className={styles.roundrect} onClick={(e) => onClick(e, link)}>
                         {link.icon && <LinkIcon link={link}/>}
@@ -65,7 +66,7 @@ export default memo(function LinkTree() {
                         <span className={styles.linkTitle}>{link.title}</span>
                     </a>
                 ))}
-            </div>
+            </main>
         </>
     );
 });

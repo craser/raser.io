@@ -15,7 +15,7 @@ jest.mock('@/components/PostLink', () => ({
 
 jest.mock('@/components/PostTitle', () => ({
     __esModule: true,
-    default: ({ post }) => <h3>{post.title}</h3>
+    default: ({ post, as: As = 'h1' }) => <As>{post.title}</As>
 }));
 
 jest.mock('@/components/frontpage/PostedDate', () => ({ PostedDate: () => <span>date</span> }));
@@ -91,5 +91,10 @@ describe('LatestPostSection', () => {
         mockHeroUrl.mockReturnValue(src);
         render(<LatestPostSection initialPost={{ entryId: 1, title: 'Hello' }}/>);
         expect(screen.queryByTestId('hero-image')).toBeNull();
+    });
+
+    it('titles the hero post with an h2, at the same level as the page\'s other sections', async () => {
+        render(<LatestPostSection initialPost={{ entryId: 1, title: 'DUMMY_HERO' }}/>);
+        expect(await screen.findByRole('heading', { level: 2, name: 'DUMMY_HERO' })).toBeInTheDocument();
     });
 });

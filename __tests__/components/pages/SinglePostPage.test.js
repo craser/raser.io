@@ -13,9 +13,12 @@ jest.mock('@/components/ReadPostView', () => {
     };
 });
 
+const mockStandardLayoutProps = [];
+
 jest.mock('@/components/templates/StandardLayout', () => {
-    return function MockStandardLayout({ content }) {
-        return <div data-testid="mock-standard-layout">{content}</div>;
+    return function MockStandardLayout(props) {
+        mockStandardLayoutProps.push(props);
+        return <div data-testid="mock-standard-layout">{props.content}</div>;
     };
 });
 
@@ -94,6 +97,13 @@ describe('SinglePostPage', () => {
         render(<SinglePostPage post={POST}/>);
         expect(mockReadPostViewProps[0].showBody).toBe(true);
         expect(mockReadPostViewProps[0].showNextPrev).toBe(true);
+    });
+
+    it('makes the post title the page\'s h1, and the site banner a plain link', () => {
+        mockStandardLayoutProps.length = 0;
+        render(<SinglePostPage post={POST}/>);
+        expect(mockReadPostViewProps[0].titleAs).toBe('h1');
+        expect(mockStandardLayoutProps[0].siteTitleIsHeading).toBe(false);
     });
 
     it('fetches the title image first, since it is the largest thing on the page', () => {

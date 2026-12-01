@@ -42,9 +42,10 @@ export default function SinglePostPage({ post }) {
         <>
             <PageTitle name={post.title}/>
             <PostBackground post={post}/>
-            <StandardLayout content={
+            {/* The post's title is the page's h1, so the site banner is a plain link. */}
+            <StandardLayout siteTitleIsHeading={false} content={
                 <SingleSectionContent content={
-                    <ReadPostView post={post} showBody={true} next={next} prev={prev} showNextPrev={true}
+                    <ReadPostView post={post} showBody={true} next={next} prev={prev} showNextPrev={true} titleAs="h1"
                                   prioritizeTitleImage={true}/>
                 }/>
             }/>

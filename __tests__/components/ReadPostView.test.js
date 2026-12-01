@@ -40,3 +40,8 @@ test('shows next/prev navigation only when asked to', () => {
     rerender(<ReadPostView post={POST} showNextPrev={true}/>);
     expect(queryByTestId('mock-next-prev')).not.toBeNull();
 });
+
+test('passes the title heading level through to the post', () => {
+    render(<ReadPostView post={POST} titleAs="h1"/>);
+    expect(mockPostProps[0].titleAs).toBe('h1');
+});

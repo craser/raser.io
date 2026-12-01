@@ -8,16 +8,19 @@ import ShowMore from "@/components/ui/ShowMore";
 
 function RepoActivity({ repo, reposWithoutReadmes, onClick }) {
     return <div className={styles.repo}>
-        <h2 className={styles.header}>
-            <Github className={styles.inlineIcon}/>
-             <a className={styles.repoLink} href={repo.url}>{repo.name}</a>
+        {/* Each repo is an h3 under the section's h2; the readme button sits beside the heading, not in it. */}
+        <div className={styles.header}>
+            <h3 className={styles.repoName}>
+                <Github className={styles.inlineIcon} aria-hidden="true"/>
+                <a className={styles.repoLink} href={repo.url}>{repo.name}</a>
+            </h3>
             {!reposWithoutReadmes[repo.name] &&
-                <button className={styles.readmeButton} onClick={onClick}>
+                <button type="button" className={styles.readmeButton} onClick={onClick}>
                     <span>readme</span>
-                    <File className={styles.inlineIcon}/>
+                    <File className={styles.inlineIcon} aria-hidden="true"/>
                 </button>
             }
-        </h2>
+        </div>
         {repo.commits.slice(0, 3).map((commit, i) => <Commit key={`commit_${repo.name}_${i}`} event={commit}/>)}
     </div>;
 }

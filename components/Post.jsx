@@ -12,7 +12,10 @@ import { YouTubeFacade } from "@/lib/html/YouTubeFacade";
 import { hasBody } from "@/lib/data/PostListings";
 import { ChevronRight } from "lucide-react";
 
-export const Post = ({ post, showBody, prioritizeTitleImage }) => {
+/**
+ * @param titleAs the title's heading element: 'h2' in listings, 'h1' where the post is the page
+ */
+export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2' }) => {
     const topRef = useRef(null);
     const postHtml = new PostToHtml(post);
 
@@ -35,7 +38,7 @@ export const Post = ({ post, showBody, prioritizeTitleImage }) => {
 
     return (
         <div ref={topRef} className={styles.entry} onClick={YouTubeFacade.playClicked}>
-            <PostLink post={post}><PostTitle post={post} as="h2" className={styles.title}/></PostLink>
+            <PostLink post={post}><PostTitle post={post} as={titleAs} className={styles.title}/></PostLink>
             <PostMetaInfo post={post}/>
             <PostTitleImage post={post} prioritize={prioritizeTitleImage}/>
             <div dangerouslySetInnerHTML={{ __html: postHtml.getIntro() }}/>

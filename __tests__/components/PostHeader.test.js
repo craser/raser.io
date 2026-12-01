@@ -21,4 +21,10 @@ describe('PostHeader', () => {
         const img = results.getByTestId('youtube-title-image');
         expect(img.getAttribute('src')).toBe('https://i.ytimg.com/vi/abc123XYZ/hqdefault.jpg');
     });
+
+    it('titles the post with an h3, under its section heading', () => {
+        const results = render(<PostHeader post={mockYouTubePost} />);
+        expect(results.getByRole('heading', { level: 3, name: 'DUMMY_TITLE' })).toBeTruthy();
+        expect(results.queryByRole('heading', { level: 1 })).toBeNull();
+    });
 });

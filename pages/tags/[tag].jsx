@@ -20,10 +20,11 @@ export default function TagPage({ tag, initialEntries }) {
     return (
         <>
             <PageTitle name={`Posts tagged ${tag}`}/>
-            <StandardLayout content={
+            {/* "Posts tagged ..." is the page's h1, so the site banner is a plain link. */}
+            <StandardLayout siteTitleIsHeading={false} content={
                 <SingleSectionContent content={
                     <>
-                        <h2 className={styles.heading}>Posts tagged <span className={styles.tag}>{tag}</span></h2>
+                        <h1 className={styles.heading}>Posts tagged <span className={styles.tag}>{tag}</span></h1>
                         <LogEntries key={tag} tag={tag} initialEntries={initialEntries} initialPage={1} pageSize={pageSize}/>
                     </>
                 }/>

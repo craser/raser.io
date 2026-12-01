@@ -92,3 +92,16 @@ describe('Post', () => {
         remove.mockRestore();
     });
 });
+
+describe('Post title heading', () => {
+    it('is an h2 by default, as in the archive and tag listings', () => {
+        const { getByRole } = render(<Post post={mockPost} showBody={false}/>);
+        expect(getByRole('heading', { level: 2, name: mockPost.title })).toBeTruthy();
+    });
+
+    it('is an h1 when the post is the page, as on its own page', () => {
+        const { getByRole, queryByRole } = render(<Post post={mockPost} showBody={true} titleAs="h1"/>);
+        expect(getByRole('heading', { level: 1, name: mockPost.title })).toBeTruthy();
+        expect(queryByRole('heading', { level: 2 })).toBeNull();
+    });
+});
