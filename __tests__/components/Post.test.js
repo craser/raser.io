@@ -105,3 +105,10 @@ describe('Post title heading', () => {
         expect(queryByRole('heading', { level: 2 })).toBeNull();
     });
 });
+
+describe('Post footer', () => {
+    it('hides its decorative "• • •" from screen readers (#128)', () => {
+        const { getByText } = render(<Post post={mockPost} showBody={false}/>);
+        expect(getByText('• • •').closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+});
