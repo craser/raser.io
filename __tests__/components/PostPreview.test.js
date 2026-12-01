@@ -1,5 +1,6 @@
 import { PostPreview } from '@/components/PostPreview';
 import { render } from '@testing-library/react';
+import '@testing-library/jest-dom';
 
 jest.mock('@/components/PostPreview.module.scss', () => ({}));
 
@@ -25,7 +26,10 @@ describe('PostPreview', () => {
         const results = render(<PostPreview />);
         expect(results.container.getElementsByClassName('postPreview').length).toBe(0);
     });
+
+    it('names the preview\'s link by the post title alone, though the whole preview is the link (#124)', () => {
+        const results = render(<PostPreview post={mockPost} />);
+        const link = results.getByRole('link', { name: 'DUMMY_TITLE' });
+        expect(link).toHaveAttribute('aria-labelledby', results.getByRole('heading', { level: 3 }).id);
+    });
 });
-
-
-
