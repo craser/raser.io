@@ -58,11 +58,14 @@ export default function SearchProvider({ children }) {
         return result;
     }
 
+    /** Goes to result i, or the first result when none is selected. With no results it does nothing. */
     function goToResult(i = selectedResult) {
+        const result = (i in searchResults) ? searchResults[i] : searchResults[0];
+        if (!result) {
+            return;
+        }
         setIsUiVisible(false);
-        const { post } = (i in searchResults)
-            ? searchResults[i]
-            : searchResults[0];
+        const { post } = result;
 
         analytics.fireUiEngagement('search', 'select result', {
             terms: searchTerms,

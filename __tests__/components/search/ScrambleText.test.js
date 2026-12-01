@@ -3,6 +3,7 @@
 
 import { render, act, waitFor } from "@testing-library/react";
 import ScrambleText from "@/components/search/ScrambleText";
+import '@testing-library/jest-dom';
 
 // Captures IntersectionObserver instances so tests can simulate an element scrolling into view.
 function installIntersectionObserverMock() {
@@ -147,6 +148,41 @@ describe('ScrambleText', () => {
         // Verify spaces are in correct positions
         expect(element.textContent.charAt(2)).toBe(' ');
         expect(element.textContent.charAt(10)).toBe(' ');
+    });
+
+    describe('screen readers', () => {
+        test('Should hide the text from screen readers while it scrambles, and expose it once settled', () => {
+            const result = render(<ScrambleText text="HELLO" duration={500} />);
+            const element = result.getByTestId('scramble-text');
+            expect(element).toHaveAttribute('aria-hidden', 'true');
+
+            act(() => {
+                jest.advanceTimersByTime(1000);
+            });
+            expect(element.textContent).toBe('HELLO');
+            expect(element).not.toHaveAttribute('aria-hidden');
+        });
+
+        test('Should hide the text again while a new text scrambles in', () => {
+            const result = render(<ScrambleText text="HELLO" duration={100} />);
+            act(() => {
+                jest.advanceTimersByTime(200);
+            });
+            result.rerender(<ScrambleText text="WORLD" duration={100} />);
+            expect(result.getByTestId('scramble-text')).toHaveAttribute('aria-hidden', 'true');
+        });
+
+        test('Should never hide the text when the reader prefers reduced motion', () => {
+            setReducedMotion(true);
+            const result = render(<ScrambleText text="HELLO" duration={500} />);
+            expect(result.getByTestId('scramble-text')).not.toHaveAttribute('aria-hidden');
+        });
+
+        test('Should not hide text that is waiting to scroll into view', () => {
+            installIntersectionObserverMock();
+            const result = render(<ScrambleText text="HELLO" duration={500} trigger="visible" />);
+            expect(result.getByTestId('scramble-text')).not.toHaveAttribute('aria-hidden');
+        });
     });
 
     describe('trigger="visible"', () => {
