@@ -74,6 +74,63 @@ describe('Ask', () => {
         expect(await screen.findByTestId('ask-conversation')).toHaveAttribute('aria-live', 'polite');
     });
 
+    describe('announcing to screen readers (#123)', () => {
+        /** An answer that streams 'partial', then waits for release() before it finishes. */
+        function streamUntilReleased() {
+            let release;
+            const gate = new Promise(resolve => { release = resolve; });
+            ask.mockImplementation(async function* () {
+                yield { type: 'delta', text: 'partial' };
+                await gate;
+                yield { type: 'delta', text: ' and the rest' };
+                yield { type: 'done', mode: 'answered', links: [] };
+            });
+            return () => act(async () => release());
+        }
+
+        it('marks the conversation busy while an answer streams, so it is announced once, when complete', async () => {
+            const release = streamUntilReleased();
+            renderAsk();
+            const conversation = await screen.findByTestId('ask-conversation');
+            expect(conversation).toHaveAttribute('aria-busy', 'false');
+
+            await submit('hi');
+            await screen.findByText('partial');
+            expect(conversation).toHaveAttribute('aria-busy', 'true');
+
+            await release();
+            await screen.findByText('partial and the rest');
+            expect(conversation).toHaveAttribute('aria-busy', 'false');
+        });
+
+        it('says "Answering…" in a status line while an answer streams, and nothing once it is done', async () => {
+            const release = streamUntilReleased();
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            const status = screen.getByRole('status');
+            expect(status).toHaveTextContent('');
+
+            await submit('hi');
+            await screen.findByText('partial');
+            expect(status).toHaveTextContent('Answering…');
+
+            await release();
+            await screen.findByText('partial and the rest');
+            expect(status).toHaveTextContent('');
+        });
+
+        it('keeps the status line and Start over out of the conversation, so they are not read with each answer', async () => {
+            ask.mockReturnValue(answered('first answer'));
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            await submit('hi');
+            await screen.findByText('first answer');
+            const conversation = screen.getByTestId('ask-conversation');
+            expect(conversation).not.toContainElement(screen.getByRole('status'));
+            expect(conversation).not.toContainElement(screen.getByRole('button', { name: 'Start over' }));
+        });
+    });
+
     it('streams the answer into a bubble and records the question', async () => {
         let release;
         const gate = new Promise(resolve => { release = resolve; });
@@ -283,7 +340,7 @@ describe('Ask', () => {
         renderAsk();
         expect(await screen.findByText('partial')).toBeInTheDocument();
         expect(screen.getByTestId('ask-notice')).toHaveTextContent('This answer was cut off when Ask closed.');
-        expect(screen.queryByTestId('ask-busy')).toBeNull();
+        expect(screen.getByRole('status')).toHaveTextContent('');
         expect(screen.getByTestId('ask-submit')).toBeEnabled();
 
         ask.mockReturnValue(answered('fresh'));
