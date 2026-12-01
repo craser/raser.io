@@ -31,7 +31,7 @@ export default function LatestPostSection({ initialPost = null }) {
                 <div className={styles.latestPost}>
                     <HeroImage src={getFrontPageTitleImageUrl(post)}/>
                     <div className={styles.postInfo}>
-                        <PostTitle post={post} as="h3" className={styles.postTitle}/>
+                        <PostTitle post={post} as="h2" className={styles.postTitle}/>
                         <PostBriefIntro maxLength={60} post={post} className={styles.brief}/>
                         {/* A span, not a link: the whole hero is already one PostLink. */}
                         <span className={styles.continueLink} data-testid="hero-continue">

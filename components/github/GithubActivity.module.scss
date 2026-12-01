@@ -56,8 +56,16 @@
     .repo {
         color: var(--text-color);
 
-        h2 {
+        .header {
             padding: 5px 0;
+        }
+
+        .repoName {
+            display: flex;
+            gap: 0.2rem;
+            align-items: center;
+            margin: 0;
+            font: inherit;
 
             .repoLink {
                 @include monoChrome();

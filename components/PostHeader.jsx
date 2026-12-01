@@ -12,7 +12,7 @@ export function PostHeader({ post, ...props }) {
         <div className={styles.post}>
             <PostLink post={post}>
                 <PreviewTitleImage className={styles.image} post={post} />
-                <PostTitle post={post} className={styles.title} {...props} />
+                <PostTitle post={post} as="h3" className={styles.title} {...props} />
                 <PostBriefIntro className={styles.brief} post={post} maxLength={20} />
                 <div className={styles.footer}>
                     <div className={styles.date}>

@@ -6,7 +6,14 @@ import Ask from "@/components/ask/Ask";
 import { useEffect, useRef } from "react";
 import { debounce, inIdle } from "@/lib/util/wrappers";
 
-export default function FrontLandingLayout({ content }) {
+/**
+ * The page frame: the site banner and navigation, the Search and Ask dialogs, and the page's content in <main>.
+ *
+ * The banner is the page's h1 unless the page has a heading of its own, e.g. a post's title; then it's a plain
+ * link home, so each page has one h1, naming it.
+ */
+export default function StandardLayout({ content, siteTitleIsHeading = true }) {
+    const Banner = siteTitleIsHeading ? 'h1' : 'p';
     const headerRef = useRef(null);
     
     /**
@@ -34,9 +41,9 @@ export default function FrontLandingLayout({ content }) {
     return (
         <div className={styles.frontpage}>
             <header ref={headerRef} className={styles.header}>
-                <h1 className={styles.titleBanner}>
+                <Banner className={styles.titleBanner}>
                     <Link href={'/'}>DeathB4Decaf</Link>
-                </h1>
+                </Banner>
                 <SiteNavigationHeader styles={styles}/>
             </header>
             <Search/>
