@@ -1,7 +1,9 @@
 // ABOUTME: Tests StandardLayout's page frame: the site banner is the page's h1 unless the page has its own
-// ABOUTME: (a post, a tag listing), when it's a plain link home; the content sits in <main>.
+// ABOUTME: (a post, a tag listing), when it's a plain link home; the content sits in <main>, which a
+// ABOUTME: "Skip to content" link, the first thing Tab reaches, points at.
 
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import StandardLayout from '@/components/templates/StandardLayout';
 
@@ -27,5 +29,21 @@ describe('StandardLayout', () => {
     it('puts the content in <main>', () => {
         render(<StandardLayout content={<p>content</p>}/>);
         expect(screen.getByRole('main')).toHaveTextContent('content');
+    });
+
+    describe('the skip link', () => {
+        it('is the first thing Tab reaches', async () => {
+            render(<StandardLayout content={<a href="/somewhere">A content link</a>}/>);
+            await userEvent.tab();
+            expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
+        });
+
+        it('points at <main>, which can take focus from it but isn\'t in the tab order', () => {
+            render(<StandardLayout content={<p>content</p>}/>);
+            const main = screen.getByRole('main');
+            expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', `#${main.id}`);
+            expect(main.id).toBe('content');
+            expect(main).toHaveAttribute('tabindex', '-1');
+        });
     });
 });

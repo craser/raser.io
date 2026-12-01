@@ -1,0 +1,22 @@
+// Off-screen until it has focus, then shown at the top left, above the fixed site header (z-index 5).
+// Hiding a link until it's focused is the one way to offer it without changing the page's look.
+.skipLink {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 20;
+    transform: translateY(calc(-100% - 1rem));
+    padding: 0.5rem 1rem;
+    font-family: var(--font-monospace);
+    color: var(--theme-nav-button-text);
+    background: var(--theme-nav-button-bg);
+    border: var(--theme-nav-button-border);
+    border-radius: var(--theme-radius);
+    text-decoration: underline;
+
+    &:focus {
+        transform: none;
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+}
