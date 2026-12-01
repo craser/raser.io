@@ -1,66 +1,57 @@
-@import '@/styles/mixins.scss';
-
+// The modal <dialog>, shown with showModal() so it sits in the top layer above the page.
+//
 // --modal-viewport-height and --modal-viewport-top are set from window.visualViewport by
-// useVisualViewportFit, so the backdrop covers only what is on screen: above the on-screen keyboard,
+// useVisualViewportFit, so the dialog is centred in what is on screen: above the on-screen keyboard,
 // and following the scroll the browser makes to the focused field. 100dvh is the fallback.
-.backdrop {
+.modal {
     // What a full-height modal panel (Search, Ask) should use instead of 90vh.
     --modal-fit-height: calc(var(--modal-viewport-height, 100dvh) * 0.9);
 
+    // Replace the browser's own dialog box and centring with ours.
     position: fixed;
-    top: var(--modal-viewport-top, 0px);
-    left: 0;
-    height: var(--modal-viewport-height, 100dvh);
-    width: 100vw;
-    background-color: var(--theme-modal-backdrop);
-    z-index: 10;
+    inset: auto;
+    top: calc(var(--modal-viewport-top, 0px) + var(--modal-viewport-height, 100dvh) / 2);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background-color: var(--theme-modal-bg);
+    border: var(--theme-modal-border);
+    border-radius: var(--theme-radius);
+    box-shadow: var(--theme-modal-shadow);
+    max-height: calc(var(--modal-viewport-height, 100dvh) * 0.96);
+    max-width: 96vw;
+    overflow: hidden;
 
-    .modal {
-        transition: all 200ms ease-in-out;
-        padding: 0;
-        background-color: var(--theme-modal-bg);
-        border: var(--theme-modal-border);
+    // Older browsers don't let ::backdrop inherit custom properties, hence the fallback.
+    &::backdrop {
+        background-color: var(--theme-modal-backdrop, rgba(0, 0, 0, 0.8));
+    }
+
+    .closeButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        border-radius: var(--theme-radius);
-        max-height: 96%; // of the backdrop, i.e. of the visible viewport
-        max-width: 96vw;
-        overflow-y: hidden;
-        overflow-x: hidden;
+        top: 0.25rem;
+        right: 0.25rem;
+        z-index: 2;
+        width: 2.75rem; // 44px touch target
+        height: 2.75rem;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--theme-search-text-secondary);
+        cursor: pointer;
 
-        //drop shadow
-        box-shadow: var(--theme-modal-shadow);
-
-        // Mobile-only close button. Desktop users dismiss with ESC or a backdrop click.
-        .closeButton {
-            display: none;
-
-            @include small {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                position: absolute;
-                top: 0.25rem;
-                right: 0.25rem;
-                z-index: 2;
-                width: 2.75rem; // 44px touch target
-                height: 2.75rem;
-                padding: 0;
-                border: none;
-                background: transparent;
-                color: var(--theme-search-text-secondary);
-                cursor: pointer;
-
-                &:hover, &:focus-visible {
-                    color: var(--theme-search-highlight);
-                }
-            }
+        &:hover, &:focus-visible {
+            color: var(--theme-search-highlight);
         }
 
-        &::backdrop {
-            background-color: #222;
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -4px;
         }
     }
 }

@@ -6,6 +6,9 @@
     section {
         height: 100%;
         width: 100%;
+        // Leave room for the Modal's close button in the top-right corner, clear of the readme's scrollbar.
+        padding-right: 3rem;
+        box-sizing: border-box;
     }
 }
 

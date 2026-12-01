@@ -60,10 +60,8 @@
         border-bottom: 1px solid var(--search-border);
         position: relative;
 
-        // Leave room for the Modal's mobile-only close button in the top-right corner.
-        @include small {
-            padding-right: 2.75rem;
-        }
+        // Leave room for the Modal's close button in the top-right corner.
+        padding-right: 2.75rem;
 
         input, .typeAhead {
             font-size: inherit;

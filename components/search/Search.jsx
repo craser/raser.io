@@ -13,7 +13,7 @@ export default function Search(props) {
         return null;
     } else {
         return (
-            <Modal onDismiss={() => searchContext.showSearchUi(false)}>
+            <Modal label="Search posts" onDismiss={() => searchContext.showSearchUi(false)}>
                 <div data-testid="search-ui" className={styles.searchInterface}>
                     <SearchInput/>
                     <SearchResults selectedResult={searchContext.getSelectedResult()}/>
