@@ -189,16 +189,21 @@ function AskPanel() {
                 <BrainIcon className={styles.mark}/>
                 <span>{DISCLOSURE}</span>
             </div>
-            <div className={styles.conversation} aria-live="polite" data-testid="ask-conversation">
+            {/* A live region, busy while an answer streams: screen readers wait for the answer to finish, then
+                read the new turn once, rather than every fragment as it arrives. */}
+            <div className={styles.conversation} aria-live="polite" aria-busy={busy} data-testid="ask-conversation">
                 {turns.length === 0 && (
                     <div className={styles.intro}>Ask about anything Chris has written about.</div>
                 )}
                 {turns.map((turn, i) => <Turn key={i} turn={turn} onSelectLink={selectLink}/>)}
-                {busy && <div className={styles.thinking} data-testid="ask-busy">…</div>}
+                <div ref={endRef}/>
+            </div>
+            {/* Outside the conversation, so neither is read out with each answer. They're never shown together. */}
+            <div className={styles.toolbar}>
+                <p role="status" className={styles.status} data-testid="ask-status">{busy ? 'Answering…' : ''}</p>
                 {!busy && turns.length > 0 && (
                     <button type="button" className={styles.startOver} onClick={startOver}>Start over</button>
                 )}
-                <div ref={endRef}/>
             </div>
             {finished ? (
                 <div className={styles.finished} data-testid="ask-finished">{COPY.finished}</div>
