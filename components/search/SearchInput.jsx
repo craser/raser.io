@@ -19,7 +19,8 @@ export default function SearchInput(props) {
     }
 
     const onKeyDown = (e) => {
-        if (e.key === 'Tab') {
+        if (e.key === 'Tab' && !e.shiftKey && completion) {
+            // Tab accepts the suggested completion. With none on offer, or with Shift, Tab moves focus as usual.
             e.preventDefault();
             inputRef.current.value += completion;
         } else if (e.key === 'n' && e.ctrlKey) {
