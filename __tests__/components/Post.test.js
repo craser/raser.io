@@ -4,8 +4,9 @@
 import { Post } from '@/components/Post';
 import { fireEvent, render } from '@testing-library/react';
 
-jest.mock('@/components/PostLink', () => ({ PostLink: ({ children }) => <span>{children}</span> }));
+jest.mock('@/components/PostLink', () => ({ PostLink: ({ post, children, ...props }) => <span {...props}>{children}</span> }));
 jest.mock('@/components/PostMetaInfo', () => () => null);
+jest.mock('lucide-react', () => ({ ChevronRight: () => <svg/> }));
 const mockPostTitleImageProps = [];
 jest.mock('@/components/PostTitleImage', () => function MockPostTitleImage(props) {
     mockPostTitleImageProps.push(props);
@@ -42,6 +43,28 @@ describe('Post', () => {
     it('omits the body when showBody is false', () => {
         const { queryByTestId } = render(<Post post={mockPost} showBody={false}/>);
         expect(queryByTestId('body-link')).toBeNull();
+    });
+
+    it('shows a "continue" link when the body is hidden and the post has one', () => {
+        const { getByTestId } = render(<Post post={mockPost} showBody={false}/>);
+        expect(getByTestId('post-continue').textContent).toContain('continue');
+    });
+
+    it('shows a "continue" link for a listed post, whose body was left out but noted', () => {
+        const { getByTestId } = render(<Post post={{ ...mockPost, body: null, hasBody: true }} showBody={false}/>);
+        expect(getByTestId('post-continue')).not.toBeNull();
+    });
+
+    it('shows no "continue" link when the post has no body', () => {
+        const { queryByTestId } = render(<Post post={{ ...mockPost, body: '' }} showBody={false}/>);
+        expect(queryByTestId('post-continue')).toBeNull();
+        const listed = render(<Post post={{ ...mockPost, body: null, hasBody: false }} showBody={false}/>);
+        expect(listed.queryByTestId('post-continue')).toBeNull();
+    });
+
+    it('shows no "continue" link when the body is already shown', () => {
+        const { queryByTestId } = render(<Post post={mockPost} showBody={true}/>);
+        expect(queryByTestId('post-continue')).toBeNull();
     });
 
     it('plays a video when its thumbnail is clicked', () => {

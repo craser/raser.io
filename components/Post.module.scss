@@ -42,6 +42,37 @@
     border-bottom: var(--theme-post-link-hover-border);
 }
 
+/* Like the front page hero's "continue": right-aligned, always visible, chevron nudges on hover. */
+.entry a.continueLink,
+.entry a.continueLink:visited,
+.entry a.continueLink:hover {
+    @include monoChrome();
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    width: fit-content;
+    margin: 0.5em 0 0 auto;
+    font-size: 0.85em;
+    color: var(--theme-info-color);
+    border: none;
+    text-decoration: none;
+
+    .continueIcon {
+        width: 1.6em;
+        height: 1.6em;
+        transition: transform 200ms ease-out;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    &:hover .continueIcon {
+        transform: translateX(0.25em);
+    }
+}
+
 .entrymetainfo, .entryfooter {
     font-size: 0.8em;
     color: var(--theme-text-subtle); // the "Posted" and "tags:" labels; the date and tags themselves are info-coloured

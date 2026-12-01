@@ -34,7 +34,7 @@ jest.mock('@/components/LogEntries', () => ({
     }
 }));
 
-const post = (entryId) => ({ entryId, title: `Post ${entryId}`, body: null });
+const post = (entryId) => ({ entryId, title: `Post ${entryId}`, body: null, hasBody: false });
 const config = new SiteConfig();
 const pageSize = config.getValue('staticGeneration.prerender.archiveEntries');
 
@@ -86,7 +86,7 @@ describe('Archive index page', () => {
         it('leaves the bodies out of the posts, since the archive shows only intros', async () => {
             repository.getEntries.mockResolvedValue([{ ...post(2), body: 'BODY' }, { ...post(1), body: 'BODY' }]);
             const { props } = await getStaticProps();
-            expect(props.initialEntries).toEqual([{ ...post(2), body: null }, { ...post(1), body: null }]);
+            expect(props.initialEntries).toEqual([{ ...post(2), body: null, hasBody: true }, { ...post(1), body: null, hasBody: true }]);
         });
 
         it('revalidates on the configured interval', async () => {

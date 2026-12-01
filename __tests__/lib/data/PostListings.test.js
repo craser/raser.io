@@ -1,5 +1,5 @@
 // ABOUTME: Tests toListedPost, which trims a post down to what a post listing renders:
-// ABOUTME: everything but the body, which listings never show.
+// ABOUTME: everything but the body, which listings never show, plus whether there was one.
 
 import { toListedPost } from '@/lib/data/PostListings';
 
@@ -19,7 +19,14 @@ describe('toListedPost', () => {
 
     it('keeps everything else about the post', () => {
         const listed = toListedPost(post);
-        expect(listed).toEqual({ ...post, body: null });
+        expect(listed).toEqual({ ...post, body: null, hasBody: true });
+    });
+
+    it('notes whether the post had a body, so the listing can link to the rest', () => {
+        expect(toListedPost(post).hasBody).toBe(true);
+        expect(toListedPost({ ...post, body: null }).hasBody).toBe(false);
+        expect(toListedPost({ ...post, body: '' }).hasBody).toBe(false);
+        expect(toListedPost({ ...post, body: '  \r\n ' }).hasBody).toBe(false);
     });
 
     it('does not change the post it was given', () => {
