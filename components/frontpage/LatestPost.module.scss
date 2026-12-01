@@ -1,8 +1,8 @@
 @import '@/styles/mixins.scss';
 
-/* The whole hero is one link; its text shouldn't underline like one. */
-.latestPostLink {
-    text-decoration: none;
+/* The title's link, stretched over the whole hero (.latestPost is its containing block). */
+.titleLink {
+    @include stretchedLink();
 }
 
 @keyframes slowZoom {
@@ -28,7 +28,7 @@
         z-index: 0;
     }
 
-    &:hover {
+    &:hover, &:focus-within {
         .titleImage {
             animation: slowZoom 10s ease-in-out forwards;
         }

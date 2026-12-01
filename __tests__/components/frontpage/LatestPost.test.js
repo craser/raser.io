@@ -15,7 +15,9 @@ jest.mock('@/components/PostLink', () => ({
 
 jest.mock('@/components/PostTitle', () => ({
     __esModule: true,
-    default: ({ post, as: As = 'h1', ...props }) => <As {...props}>{post.title}</As>
+    default: ({ post, as: As = 'h1', link, linkClassName, ...props }) => (
+        <As {...props}>{link ? <a data-testid="post-link" href={`/archive/${post.entryId}`} className={linkClassName}>{post.title}</a> : post.title}</As>
+    )
 }));
 
 jest.mock('@/components/frontpage/PostedDate', () => ({ PostedDate: () => <span>date</span> }));
@@ -51,12 +53,12 @@ describe('LatestPostSection', () => {
         expect(screen.queryByTestId('latest-post-skeleton')).toBeNull();
     });
 
-    it('shows a "continue" cue inside the hero link so it is clear there is more to read', async () => {
+    it('shows a "continue" cue so it is clear there is more to read', async () => {
         mockGetLatestPost.mockResolvedValue({ entryId: 1, title: 'Hello' });
         render(<LatestPostSection/>);
         const cue = await screen.findByTestId('hero-continue');
         expect(cue).toHaveTextContent('continue');
-        expect(screen.getByTestId('post-link')).toContainElement(cue);
+        expect(cue).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('draws a CDN hero through the image optimizer, sized to the full width', async () => {
@@ -68,7 +70,6 @@ describe('LatestPostSection', () => {
         expect(img.getAttribute('src')).toContain(encodeURIComponent(src));
         expect(img).toHaveAttribute('sizes', '100vw');
         expect(img).toHaveAttribute('alt', '');
-        expect(screen.getByTestId('post-link')).toContainElement(img);
     });
 
     it('loads the hero eagerly, since it is the first thing on the page', () => {
@@ -98,10 +99,11 @@ describe('LatestPostSection', () => {
         expect(await screen.findByRole('heading', { level: 2, name: 'DUMMY_HERO' })).toBeInTheDocument();
     });
 
-    it('names the hero\'s link by the post title alone, though the whole hero is the link (#124)', async () => {
+    it('links the title alone, so the link\'s name is all of its visible text (#124, WCAG 2.5.3)', async () => {
         render(<LatestPostSection initialPost={{ entryId: 1, title: 'DUMMY_HERO' }}/>);
         const link = await screen.findByRole('link', { name: 'DUMMY_HERO' });
-        expect(link).toHaveAttribute('aria-labelledby', screen.getByRole('heading', { level: 2 }).id);
-        expect(screen.getByTestId('hero-continue')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getAllByRole('link')).toHaveLength(1);
+        expect(screen.getByRole('heading', { level: 2 })).toContainElement(link);
+        expect(link).toHaveClass('titleLink'); // stretched over the whole hero, so all of it is clickable
     });
 });

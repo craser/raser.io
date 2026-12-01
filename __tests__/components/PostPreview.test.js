@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 jest.mock('@/components/PostPreview.module.scss', () => ({}));
 
 const mockPost = {
+    entryId: 7,
     title: 'DUMMY_TITLE',
     intro: 'DUMMY_INTRO',
     body: 'DUMMY_BODY',
@@ -27,9 +28,11 @@ describe('PostPreview', () => {
         expect(results.container.getElementsByClassName('postPreview').length).toBe(0);
     });
 
-    it('names the preview\'s link by the post title alone, though the whole preview is the link (#124)', () => {
+    it('links the title alone, so the link\'s name is all of its visible text (#124, WCAG 2.5.3)', () => {
         const results = render(<PostPreview post={mockPost} />);
         const link = results.getByRole('link', { name: 'DUMMY_TITLE' });
-        expect(link).toHaveAttribute('aria-labelledby', results.getByRole('heading', { level: 3 }).id);
+        expect(results.getAllByRole('link')).toHaveLength(1);
+        expect(results.getByRole('heading', { level: 3 })).toContainElement(link);
+        expect(link).not.toHaveAttribute('aria-labelledby');
     });
 });
