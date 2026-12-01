@@ -20,8 +20,10 @@ jest.mock('@/components/analytics/AnalyticsProvider', () => ({
     useAnalytics: () => ({ fireUiEngagement: jest.fn() }),
 }));
 
+const mockRouterPush = jest.fn();
+
 jest.mock('next/router', () => ({
-    useRouter: () => ({ push: jest.fn() }),
+    useRouter: () => ({ push: mockRouterPush }),
 }));
 
 let context;
@@ -140,6 +142,14 @@ describe('SearchProvider', () => {
         act(() => context.setSearchTerms('fa'));
         expect(context.getSearchResults()).toEqual([]);
         expect(context.getCompletion()).toBe('');
+    });
+
+    it('does nothing when asked to go to a result while there are none', async () => {
+        await renderProvider();
+        act(() => context.setSearchTerms('zzzzz'));
+        expect(context.getSearchResults()).toEqual([]);
+        expect(() => act(() => context.goToResult())).not.toThrow();
+        expect(mockRouterPush).not.toHaveBeenCalled();
     });
 
     it('clears the selection when the terms change', async () => {

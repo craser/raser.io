@@ -1,9 +1,10 @@
-// ABOUTME: Tests SearchResults, the list of matches shown under the search input.
-// ABOUTME: Selecting a result marks it and scrolls it into view, including after the terms change.
+// ABOUTME: Tests SearchResults: a listbox of links to the matching posts, the selected one marked with aria-selected
+// ABOUTME: and scrolled into view, and a status line that screen readers announce (match count, no matches, etc).
 
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import SearchResults from '@/components/search/SearchResults';
+import { userEvent } from '@testing-library/user-event';
+import SearchResults, { RESULTS_ID, resultId } from '@/components/search/SearchResults';
 import { useSearchContext } from '@/components/search/SearchProvider';
 
 jest.mock('@/components/search/SearchProvider', () => ({
@@ -11,63 +12,125 @@ jest.mock('@/components/search/SearchProvider', () => ({
 }));
 
 const RESULTS = [
-    { post: { entryId: 1, title: 'First', datePosted: '2024-06-22T00:00:00Z' }, text: 'lorem one' },
-    { post: { entryId: 2, title: 'Second', datePosted: '2024-06-23T00:00:00Z' }, text: 'lorem two' },
+    { post: { entryId: 1, title: 'First', datePosted: '2024-06-22T12:00:00Z' }, text: 'lorem one' },
+    { post: { entryId: 2, title: 'Second', datePosted: '2024-06-23T12:00:00Z' }, text: 'lorem two' },
 ];
 
-function mockSearchContext({ terms, selectedIndex }) {
+let goToResult;
+
+function mockSearchContext({ terms, selectedIndex = -1, results = RESULTS }) {
+    goToResult = jest.fn();
     useSearchContext.mockReturnValue({
         minSearchTermLength: 3,
         getSearchTerms: () => terms,
-        getSearchResults: () => RESULTS,
+        getSearchResults: () => results,
         getSelectedResult: () => selectedIndex,
-        goToResult: jest.fn(),
+        goToResult,
     });
-}
-
-function resultElements(container) {
-    return container.querySelectorAll('[data-testclass="search-result"]');
 }
 
 describe('SearchResults', () => {
     let scrollIntoView;
 
     beforeEach(() => {
-        jest.spyOn(console, 'log').mockImplementation(() => {});
         scrollIntoView = jest.fn();
         Element.prototype.scrollIntoView = scrollIntoView;
     });
 
     afterEach(() => {
-        console.log.mockRestore();
         delete Element.prototype.scrollIntoView;
     });
 
-    it('marks the selected result and scrolls it into view', () => {
-        mockSearchContext({ terms: 'lorem', selectedIndex: -1 });
-        const { container, rerender } = render(<SearchResults/>);
+    describe('the results', () => {
+        it('are a listbox named "Search results", with the id the search box points at', () => {
+            mockSearchContext({ terms: 'lorem' });
+            render(<SearchResults/>);
+            const listbox = screen.getByRole('listbox', { name: 'Search results' });
+            expect(listbox).toHaveAttribute('id', RESULTS_ID);
+            expect(within(listbox).getAllByRole('option')).toHaveLength(2);
+        });
 
-        mockSearchContext({ terms: 'lorem', selectedIndex: 1 });
-        rerender(<SearchResults/>);
+        it('are links to the posts, named by title and date', () => {
+            mockSearchContext({ terms: 'lorem' });
+            render(<SearchResults/>);
+            const [first, second] = screen.getAllByRole('option');
+            expect(first).toHaveAttribute('href', '/archive/1');
+            expect(second).toHaveAttribute('href', '/archive/2');
+            expect(first).toHaveAccessibleName('First, 22-JUN-2024');
+            expect(first).toHaveAttribute('id', resultId(0));
+        });
 
-        const results = resultElements(container);
-        expect(results[1]).toHaveClass('selectedResult');
-        expect(results[0]).not.toHaveClass('selectedResult');
-        expect(scrollIntoView).toHaveBeenCalledTimes(1);
-        expect(scrollIntoView.mock.contexts[0]).toBe(results[1]);
+        it('mark the selected one with aria-selected and scroll it into view', () => {
+            mockSearchContext({ terms: 'lorem', selectedIndex: -1 });
+            const { rerender } = render(<SearchResults/>);
+            mockSearchContext({ terms: 'lorem', selectedIndex: 1 });
+            rerender(<SearchResults/>);
+
+            const [first, second] = screen.getAllByRole('option');
+            expect(second).toHaveAttribute('aria-selected', 'true');
+            expect(first).toHaveAttribute('aria-selected', 'false');
+            expect(scrollIntoView).toHaveBeenCalledTimes(1);
+            expect(scrollIntoView.mock.contexts[0]).toBe(second);
+        });
+
+        it('still scroll the selection into view after the terms change', () => {
+            mockSearchContext({ terms: 'lorem', selectedIndex: 0 });
+            const { rerender } = render(<SearchResults/>);
+            mockSearchContext({ terms: 'lore', selectedIndex: 0 });
+            rerender(<SearchResults/>);
+            scrollIntoView.mockClear();
+
+            mockSearchContext({ terms: 'lore', selectedIndex: 1 });
+            rerender(<SearchResults/>);
+
+            expect(scrollIntoView).toHaveBeenCalledTimes(1);
+            expect(scrollIntoView.mock.contexts[0]).toBe(screen.getAllByRole('option')[1]);
+        });
+
+        it('go to the post through the search context when clicked', async () => {
+            mockSearchContext({ terms: 'lorem' });
+            render(<SearchResults/>);
+            await userEvent.click(screen.getAllByRole('option')[1]);
+            expect(goToResult).toHaveBeenCalledWith(1);
+        });
+
+        it('hide the [001/002] position indicator from screen readers, which hear the selected option instead', () => {
+            mockSearchContext({ terms: 'lorem', selectedIndex: 0 });
+            render(<SearchResults/>);
+            expect(screen.getByText(/\[001\/002\]/)).toHaveAttribute('aria-hidden', 'true');
+        });
     });
 
-    it('still scrolls the selection into view after the terms change', () => {
-        mockSearchContext({ terms: 'lorem', selectedIndex: 0 });
-        const { container, rerender } = render(<SearchResults/>);
-        mockSearchContext({ terms: 'lore', selectedIndex: 0 });
-        rerender(<SearchResults/>);
-        scrollIntoView.mockClear();
+    describe('the status line', () => {
+        it('announces how many posts match', () => {
+            mockSearchContext({ terms: 'lorem' });
+            render(<SearchResults/>);
+            expect(screen.getByRole('status')).toHaveTextContent('2 matches');
+        });
 
-        mockSearchContext({ terms: 'lore', selectedIndex: 1 });
-        rerender(<SearchResults/>);
+        it('says "1 match" for a single result', () => {
+            mockSearchContext({ terms: 'lorem', results: RESULTS.slice(0, 1) });
+            render(<SearchResults/>);
+            expect(screen.getByRole('status')).toHaveTextContent('1 match');
+        });
 
-        expect(scrollIntoView).toHaveBeenCalledTimes(1);
-        expect(scrollIntoView.mock.contexts[0]).toBe(resultElements(container)[1]);
+        it('announces when nothing matches', () => {
+            mockSearchContext({ terms: 'zzzzz', results: [] });
+            render(<SearchResults/>);
+            expect(screen.getByRole('status')).toHaveTextContent('No matches found');
+            expect(screen.queryByRole('listbox')).toBeNull();
+        });
+
+        it('says it is waiting for more of the query below the minimum length', () => {
+            mockSearchContext({ terms: 'lo', results: [] });
+            render(<SearchResults/>);
+            expect(screen.getByRole('status')).toHaveTextContent('Scanning...');
+        });
+
+        it('says it is waiting for input before anything is typed', () => {
+            mockSearchContext({ terms: '', results: [] });
+            render(<SearchResults/>);
+            expect(screen.getByRole('status')).toHaveTextContent('Awaiting input...');
+        });
     });
 });

@@ -128,7 +128,28 @@
             letter-spacing: 0.1em;
         }
 
+        // "N matches": the status line above the results.
+        .resultCount {
+            margin: 0;
+            padding: var(--theme-container-padding-s) var(--theme-container-padding-lg);
+            color: var(--search-text-secondary);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .resultList {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+
+            li:last-child .searchResult {
+                border: none;
+            }
+        }
+
         .emptySearchResult {
+            margin: 0;
             font-size: 3em;
             color: var(--search-text-secondary);
             line-height: 1.2em;
@@ -143,21 +164,19 @@
         }
 
         .searchResult {
+            display: block;
+            text-decoration: none;
             border-bottom: 1px solid var(--search-border);
             padding: var(--theme-container-padding-lg);
             cursor: pointer;
             position: relative;
             color: var(--search-text-primary);
 
-            &.selectedResult, &:hover {
+            &[aria-selected="true"], &:hover {
                 border-color: var(--search-border);
                 background-color: var(--search-selected-bg);
                 outline: var(--theme-search-selected-outline);
                 outline-offset: -2px;
-            }
-
-            &:last-child {
-                border: none;
             }
 
             .searchResultTitle {

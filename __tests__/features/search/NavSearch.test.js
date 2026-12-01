@@ -164,18 +164,18 @@ describe('Navigation Search', () => {
 
         // should select first search result
         await userEvent.keyboard('{ArrowDown}');
-        expect(searchResults[0].classList.contains('selectedResult')).toBeTruthy();
-        expect(searchResults[1].classList.contains('selectedResult')).toBeFalsy();
+        expect(searchResults[0].getAttribute('aria-selected')).toBe('true');
+        expect(searchResults[1].getAttribute('aria-selected')).toBe('false');
 
         // should select second search result
         await userEvent.keyboard('{ArrowDown}');
-        expect(searchResults[0].classList.contains('selectedResult')).toBeFalsy();
-        expect(searchResults[1].classList.contains('selectedResult')).toBeTruthy();
+        expect(searchResults[0].getAttribute('aria-selected')).toBe('false');
+        expect(searchResults[1].getAttribute('aria-selected')).toBe('true');
 
         // should go back to first result
         await userEvent.keyboard('{ArrowUp}');
-        expect(searchResults[0].classList.contains('selectedResult')).toBeTruthy();
-        expect(searchResults[1].classList.contains('selectedResult')).toBeFalsy();
+        expect(searchResults[0].getAttribute('aria-selected')).toBe('true');
+        expect(searchResults[1].getAttribute('aria-selected')).toBe('false');
     })
 
     test('Typing into the search input, then hitting Ctrl+N/P should update the selected result', async () => {
@@ -192,18 +192,18 @@ describe('Navigation Search', () => {
 
         // Ctrl-N should select first search result
         await userEvent.keyboard('{Control>}n{/Control}');
-        expect(searchResults[0].classList.contains('selectedResult')).toBeTruthy();
-        expect(searchResults[1].classList.contains('selectedResult')).toBeFalsy();
+        expect(searchResults[0].getAttribute('aria-selected')).toBe('true');
+        expect(searchResults[1].getAttribute('aria-selected')).toBe('false');
 
         // should select second search result
         await userEvent.keyboard('{Control>}n{/Control}');
-        expect(searchResults[0].classList.contains('selectedResult')).toBeFalsy();
-        expect(searchResults[1].classList.contains('selectedResult')).toBeTruthy();
+        expect(searchResults[0].getAttribute('aria-selected')).toBe('false');
+        expect(searchResults[1].getAttribute('aria-selected')).toBe('true');
 
         // should go back to first result
         await userEvent.keyboard('{Control>}p{/Control}');
-        expect(searchResults[0].classList.contains('selectedResult')).toBeTruthy();
-        expect(searchResults[1].classList.contains('selectedResult')).toBeFalsy();
+        expect(searchResults[0].getAttribute('aria-selected')).toBe('true');
+        expect(searchResults[1].getAttribute('aria-selected')).toBe('false');
     })
 
     test('A plain page view does not fetch the search stubs.', async () => {
@@ -304,7 +304,7 @@ describe('Navigation Search', () => {
         const input = await result.findByTestId('search-input');
         await userEvent.type(input, 'l');
         await waitFor(async () => {
-            const placeholder = await result.findByTestId('search-placeholder');
+            const placeholder = result.getByTestId('search-status');
             expect(placeholder.textContent.trim().toLowerCase()).toBe('scanning...');
         });
     })
@@ -316,7 +316,7 @@ describe('Navigation Search', () => {
         const input = await result.findByTestId('search-input');
         await userEvent.type(input, 'one two three and to the four');
         await waitFor(async () => {
-            const placeholder = await result.findByTestId('search-placeholder');
+            const placeholder = result.getByTestId('search-status');
             expect(placeholder.textContent.trim().toLowerCase()).toBe('no matches found');
         });
     })

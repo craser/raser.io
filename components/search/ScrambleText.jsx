@@ -21,6 +21,9 @@ function prefersReducedMotion() {
  *
  * No animation runs when the user prefers reduced motion.
  *
+ * While it scrambles, the text is hidden from screen readers, which would otherwise read out random glyphs.
+ * Once it settles it's exposed again, so inside a live region the final text is announced once.
+ *
  * @param {string} text - The final text to display
  * @param {number} duration - Animation duration in ms (default 1000)
  * @param {'change'|'visible'} trigger - What starts the animation (default 'change')
@@ -52,6 +55,7 @@ export default function ScrambleText({ text, duration = 1000, trigger = 'change'
     // or the user prefers reduced motion.
     const animates = Boolean(text) && !(trigger === 'visible' && !hasBeenSeen) && !prefersReducedMotion();
     const displayText = animates && frame?.text === text ? frame.value : text;
+    const settled = !animates || (frame?.text === text && frame.value === text);
 
     useEffect(() => {
         // Cancel any existing animation
@@ -110,6 +114,6 @@ export default function ScrambleText({ text, duration = 1000, trigger = 'change'
     }, [text, duration, animates]);
 
     return (
-        <span ref={elementRef} data-testid="scramble-text">{displayText}</span>
+        <span ref={elementRef} data-testid="scramble-text" aria-hidden={settled ? undefined : 'true'}>{displayText}</span>
     );
 }
