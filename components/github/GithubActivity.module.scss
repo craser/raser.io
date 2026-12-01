@@ -32,6 +32,9 @@
             flex-wrap: nowrap;
             gap: 0.2rem;
             align-items: center;
+            justify-content: center;
+            min-width: 24px; // WCAG 2.2's minimum target size (2.5.8); it was 23px tall
+            min-height: 24px;
 
             span {
                 width: 0;
@@ -42,12 +45,18 @@
                 font-weight: 400;
             }
 
-            &:hover {
+            // Keyboard focus reveals the "readme" label, as hover does.
+            &:hover, &:focus-visible {
                 color: var(--theme-color-pop);
 
                 span {
                     width: 100px;
                 }
+            }
+
+            &:focus-visible {
+                outline: 2px solid currentColor;
+                outline-offset: 2px;
             }
         }
 
