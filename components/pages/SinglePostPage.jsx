@@ -8,6 +8,7 @@ import { useDataContext } from "@/components/api/DataProvider";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import SingleSectionContent from '@/components/templates/SingleSectionContent';
 import PostBackground from "@/components/PostBackground";
+import PageTitle from "@/components/PageTitle";
 
 export default function SinglePostPage({ post }) {
     const analytics = useAnalytics();
@@ -39,6 +40,7 @@ export default function SinglePostPage({ post }) {
 
     return (
         <>
+            <PageTitle name={post.title}/>
             <PostBackground post={post}/>
             <StandardLayout content={
                 <SingleSectionContent content={

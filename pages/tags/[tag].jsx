@@ -1,7 +1,6 @@
 // ABOUTME: Lists the posts carrying one tag, statically generated with ISR: each tag's first page of posts is
 // ABOUTME: read from the database on the tag's first request, and LogEntries loads further pages as the reader scrolls.
 
-import Head from 'next/head';
 import LogEntries from '@/components/LogEntries';
 import StandardLayout from "@/components/templates/StandardLayout";
 import SingleSectionContent from '@/components/templates/SingleSectionContent';
@@ -9,6 +8,7 @@ import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
 import { toListedPost } from "@/lib/data/PostListings";
 import styles from './TagPage.module.scss';
+import PageTitle from "@/components/PageTitle";
 
 /**
  * Lists the posts carrying one tag, newest first, laid out like the archive.
@@ -19,9 +19,7 @@ export default function TagPage({ tag, initialEntries }) {
     // arrives prerendered, so LogEntries carries on from the second.
     return (
         <>
-            <Head>
-                <title>{`Posts tagged ${tag} - DeathB4Decaf`}</title>
-            </Head>
+            <PageTitle name={`Posts tagged ${tag}`}/>
             <StandardLayout content={
                 <SingleSectionContent content={
                     <>
