@@ -11,7 +11,7 @@
  * sections (GitHub, Listening) to arrive, then checked with axe. Prints a table of violation
  * counts (rules failed, and elements affected) per page, and with --json writes the full results.
  */
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '@playwright/test';
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 
