@@ -28,8 +28,10 @@
     /* Text */
     --theme-color-text: #c0c0c0;
     --theme-text-muted: #c0c0c0;
-    --theme-text-subtle: #707070;
-    --theme-color-subtext: #707070;
+    // Secondary text: dates, read times, labels. #999 is 6.1:1 on the panels and 5:1 on the hover highlight,
+    // above WCAG AA's 4.5:1; __tests__/styles/themeContrast.test.js checks it.
+    --theme-text-subtle: #999999;
+    --theme-color-subtext: #999999;
     --theme-color-border: #333;
     --theme-color-border-light: #aaa;
     --theme-color-content-text-bg: #1a1a1a;
@@ -113,7 +115,7 @@
     /* Search's terminal look */
     --theme-search-bg: #1a1a1a;
     --theme-search-text-primary: #c0c0c0;
-    --theme-search-text-secondary: #707070;
+    --theme-search-text-secondary: #999999; // see --theme-text-subtle
     --theme-search-text-input: #ffffff;
     --theme-search-highlight: #33ff33;
     --theme-search-selected-bg: #2a2a2a;
