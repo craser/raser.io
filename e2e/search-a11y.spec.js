@@ -1,5 +1,6 @@
 // ABOUTME: End-to-end checks of search's screen-reader wiring (issue #118) in a real browser: the search box is a
-// ABOUTME: combobox over a listbox of result links, the arrows move aria-activedescendant, and Enter opens the selection.
+// ABOUTME: combobox over a listbox of result links, the arrows move aria-activedescendant, Enter opens the selection,
+// ABOUTME: and Tab only stays in the box to accept a completion.
 
 const { test, expect } = require('@playwright/test');
 
@@ -52,4 +53,17 @@ test('Enter with no matches does nothing, and says so', async ({ page }) => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Search posts' })).toBeVisible();
     expect(errors).toEqual([]);
+});
+
+test('Tab and Shift+Tab leave the search box when no completion is on offer (#119)', async ({ page }) => {
+    const input = await openSearch(page);
+    const close = page.getByRole('dialog', { name: 'Search posts' }).getByRole('button', { name: 'Close' });
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(input).not.toBeFocused();
 });

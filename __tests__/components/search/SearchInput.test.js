@@ -1,7 +1,9 @@
 // ABOUTME: Tests SearchInput's accessibility: a search box named "Search posts" that acts as a combobox for the results,
 // ABOUTME: pointing screen readers at the results listbox and at the selected result as the arrow keys move.
+// ABOUTME: Tab accepts the typeahead completion when there is one, and otherwise moves focus as usual.
 
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import SearchInput from '@/components/search/SearchInput';
 import { RESULTS_ID, resultId } from '@/components/search/SearchResults';
@@ -11,9 +13,9 @@ jest.mock('@/components/search/SearchProvider', () => ({
     useSearchContext: jest.fn(),
 }));
 
-function mockSearchContext({ terms = '', results = [], selectedIndex = -1 } = {}) {
+function mockSearchContext({ terms = '', results = [], selectedIndex = -1, completion = '' } = {}) {
     useSearchContext.mockReturnValue({
-        getCompletion: () => '',
+        getCompletion: () => completion,
         getSearchTerms: () => terms,
         getSearchResults: () => results,
         getSelectedResult: () => selectedIndex,
@@ -60,5 +62,38 @@ describe('SearchInput', () => {
         mockSearchContext({ terms: 'lorem' });
         render(<SearchInput/>);
         expect(screen.getByTestId('search-existing-query').closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    describe('Tab', () => {
+        // Something to tab to on either side of the search box.
+        function renderBetweenButtons() {
+            render(<><button>Before</button><SearchInput/><button>After</button></>);
+            return screen.getByRole('combobox');
+        }
+
+        it('accepts the completion when there is one, keeping focus in the box', async () => {
+            mockSearchContext({ terms: 'corn', completion: 'ering' });
+            const input = renderBetweenButtons(); // starts holding the context's terms, "corn"
+            await userEvent.tab();
+            expect(input).toHaveValue('cornering');
+            expect(input).toHaveFocus();
+        });
+
+        it('moves focus on when there is no completion', async () => {
+            mockSearchContext({ completion: '' });
+            const input = renderBetweenButtons();
+            input.focus();
+            await userEvent.tab();
+            expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+            expect(input).toHaveValue('');
+        });
+
+        it('Shift+Tab always moves focus back, even with a completion on offer', async () => {
+            mockSearchContext({ terms: 'corn', completion: 'ering' });
+            const input = renderBetweenButtons(); // starts holding the context's terms, "corn"
+            await userEvent.tab({ shift: true });
+            expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+            expect(input).toHaveValue('corn');
+        });
     });
 });
