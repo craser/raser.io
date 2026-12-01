@@ -14,6 +14,7 @@
     "test:coverage": "jest --coverage",
     "test:coverage:open": "open coverage/lcov-report/index.html",
     "test:e2e": "playwright test",
+    "a11y-audit": "node scripts/a11y-audit.mjs",
     "build:publish": "esbuild scripts/blog-post.js --bundle --platform=node --format=esm --packages=external --tsconfig=jsconfig.json --outfile=bin/blog-post.mjs",
     "preblog-post": "npm run build:publish",
     "blog-post": "node bin/blog-post.mjs",

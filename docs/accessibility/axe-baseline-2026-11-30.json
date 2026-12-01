@@ -1,0 +1,410 @@
+{
+  "baseUrl": "https://raser.io",
+  "ranAt": "2026-12-01T01:11:56.292Z",
+  "pages": {
+    "/": {
+      "desktop": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 10,
+          "examples": [
+            "a[href=\"/archive/3421\"] > .N24qQa_footer > .N24qQa_date > span:nth-child(1)",
+            "a[href=\"/archive/3421\"] > .N24qQa_footer > .N24qQa_date > span:nth-child(2)",
+            "a[href=\"/archive/3420\"] > .N24qQa_footer > .N24qQa_date > span:nth-child(1)"
+          ]
+        },
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "heading-order",
+          "impact": "moderate",
+          "help": "Heading levels should only increase by one",
+          "nodes": 1,
+          "examples": [
+            "h3"
+          ]
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "help": "Images must have alternative text",
+          "nodes": 1,
+          "examples": [
+            "img[data-testid=\"youtube-title-image\"]"
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 13,
+          "examples": [
+            ".DKNRsq_tier2 > .rEYTxG_pageSection[data-testid=\"page-section\"]:nth-child(1) > .rEYTxG_sectionTitleContainer[data-testid=\"page-section-title-container\"] > .rEYTxG_sectionTitle[data-testid=\"page-section-title\"]",
+            ".DKNRsq_listening > .rEYTxG_pageSection[data-testid=\"page-section\"] > .rEYTxG_sectionTitleContainer[data-testid=\"page-section-title-container\"] > .rEYTxG_sectionTitle[data-testid=\"page-section-title\"]",
+            ".rEYTxG_pageSection[data-testid=\"page-section\"]:nth-child(3) > .rEYTxG_sectionTitleContainer[data-testid=\"page-section-title-container\"] > .rEYTxG_sectionTitle[data-testid=\"page-section-title\"]"
+          ]
+        },
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "heading-order",
+          "impact": "moderate",
+          "help": "Heading levels should only increase by one",
+          "nodes": 1,
+          "examples": [
+            "h3"
+          ]
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "help": "Images must have alternative text",
+          "nodes": 1,
+          "examples": [
+            "img[data-testid=\"youtube-title-image\"]"
+          ]
+        }
+      ]
+    },
+    "/archive/3419": {
+      "desktop": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 3,
+          "examples": [
+            ".k1uqFG_entrymetainfo",
+            "a[href=\"/archive/3420\"] > .TrMxqG_footer > .TrMxqG_date",
+            "a[href=\"/archive/3418\"] > .TrMxqG_footer > .TrMxqG_date"
+          ]
+        },
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "help": "Images must have alternative text",
+          "nodes": 1,
+          "examples": [
+            "img[data-testid=\"youtube-title-image\"]"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "nodes": 2,
+          "examples": [
+            "a[href$=\"diet\"]",
+            "a[href$=\"weightloss\"]"
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 5,
+          "examples": [
+            ".k1uqFG_entrymetainfo",
+            ".k1uqFG_nextLink > .rEYTxG_sectionTitleContainer[data-testid=\"page-section-title-container\"] > .rEYTxG_sectionTitle[data-testid=\"page-section-title\"]",
+            "a[href=\"/archive/3420\"] > .TrMxqG_footer > .TrMxqG_date"
+          ]
+        },
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "help": "Images must have alternative text",
+          "nodes": 1,
+          "examples": [
+            "img[data-testid=\"youtube-title-image\"]"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "nodes": 2,
+          "examples": [
+            "a[href$=\"diet\"]",
+            "a[href$=\"weightloss\"]"
+          ]
+        }
+      ]
+    },
+    "/archive": {
+      "desktop": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 30,
+          "examples": [
+            ".k1uqFG_entry:nth-child(1) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(3) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]"
+          ]
+        },
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "empty-table-header",
+          "impact": "minor",
+          "help": "Table header text should not be empty",
+          "nodes": 2,
+          "examples": [
+            ".k1uqFG_entry:nth-child(14) > div:nth-child(4) > table[border=\"1\"] > tbody > tr:nth-child(1) > th:nth-child(1)",
+            "div:nth-child(4) > table[cellspacing=\"0\"][border=\"1\"] > tbody > tr:nth-child(1) > th:nth-child(1)"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "nodes": 88,
+          "examples": [
+            "a[href$=\"portfolio\"]",
+            "a[href$=\"hyrox\"]",
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(2) > a[href$=\"mtb\"]"
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 30,
+          "examples": [
+            ".k1uqFG_entry:nth-child(1) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(3) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]"
+          ]
+        },
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "empty-table-header",
+          "impact": "minor",
+          "help": "Table header text should not be empty",
+          "nodes": 2,
+          "examples": [
+            ".k1uqFG_entry:nth-child(14) > div:nth-child(4) > table[border=\"1\"] > tbody > tr:nth-child(1) > th:nth-child(1)",
+            "div:nth-child(4) > table[cellspacing=\"0\"][border=\"1\"] > tbody > tr:nth-child(1) > th:nth-child(1)"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "nodes": 88,
+          "examples": [
+            "a[href$=\"portfolio\"]",
+            "a[href$=\"hyrox\"]",
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(2) > a[href$=\"mtb\"]"
+          ]
+        }
+      ]
+    },
+    "/tags/cycling": {
+      "desktop": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 30,
+          "examples": [
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(3) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(4) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]"
+          ]
+        },
+        {
+          "id": "frame-title",
+          "impact": "serious",
+          "help": "Frames must have an accessible name",
+          "nodes": 1,
+          "examples": [
+            "iframe"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "nodes": 69,
+          "examples": [
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(1) > a[href$=\"cycling\"]",
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(2) > a[href$=\"training\"]",
+            ".k1uqFG_entry:nth-child(3) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(1) > a[href$=\"cycling\"]"
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 30,
+          "examples": [
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(3) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]",
+            ".k1uqFG_entry:nth-child(4) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"]"
+          ]
+        },
+        {
+          "id": "frame-title",
+          "impact": "serious",
+          "help": "Frames must have an accessible name",
+          "nodes": 1,
+          "examples": [
+            "iframe"
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "nodes": 69,
+          "examples": [
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(1) > a[href$=\"cycling\"]",
+            ".k1uqFG_entry:nth-child(2) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(2) > a[href$=\"training\"]",
+            ".k1uqFG_entry:nth-child(3) > div[data-testid=\"post-meta-info\"] > .k1uqFG_entrymetainfo[data-testid=\"post-meta-info-details\"] > .k1uqFG_tagslist > li:nth-child(1) > a[href$=\"cycling\"]"
+          ]
+        }
+      ]
+    },
+    "/links": {
+      "desktop": [
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "help": "All page content should be contained by landmarks",
+          "nodes": 4,
+          "examples": [
+            "a:nth-child(1)",
+            "a:nth-child(2)",
+            "a[href$=\"raser.io\"] > span"
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "id": "document-title",
+          "impact": "serious",
+          "help": "Documents must have <title> element to aid in navigation",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "help": "Page should contain a level-one heading",
+          "nodes": 1,
+          "examples": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "help": "All page content should be contained by landmarks",
+          "nodes": 4,
+          "examples": [
+            "a:nth-child(1)",
+            "a:nth-child(2)",
+            "a[href$=\"raser.io\"] > span"
+          ]
+        }
+      ]
+    }
+  }
+}
