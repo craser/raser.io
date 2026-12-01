@@ -13,7 +13,8 @@ export default function PageSection({ title, BgIcon, hero = false, children, cla
                 <h2 data-testid="page-section-title" className={styles.sectionTitle}>{title}</h2>
             </div>
             {BgIcon &&
-                <div data-testid="page-section-background" className={styles.sectionBackground}>
+                // Decoration behind the section; hidden from screen readers.
+                <div data-testid="page-section-background" className={styles.sectionBackground} aria-hidden="true">
                     <BgIcon className={styles.icon} />
                 </div>
             }

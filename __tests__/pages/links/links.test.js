@@ -9,8 +9,8 @@ jest.mock('@/components/analytics/AnalyticsProvider', () => ({
 }));
 
 jest.mock('lucide-react', () => ({
-    File: () => <svg/>,
-    Rss: () => <svg/>,
+    File: (props) => <svg data-testid="icon" {...props}/>,
+    Rss: (props) => <svg data-testid="icon" {...props}/>,
 }));
 
 jest.mock('next/head', () => ({
@@ -27,5 +27,13 @@ describe('Links page', () => {
     it('puts the links in <main>', () => {
         render(<LinkTree/>);
         expect(screen.getByRole('main')).toContainElement(screen.getByRole('link', { name: /LinkedIn/ }));
+    });
+
+    it('hides the decorative link icons from screen readers; each link is named by its text (#125)', () => {
+        render(<LinkTree/>);
+        const icons = screen.getAllByTestId('icon');
+        expect(icons.length).toBeGreaterThan(0);
+        icons.forEach(icon => expect(icon).toHaveAttribute('aria-hidden', 'true'));
+        expect(screen.getByRole('link', { name: 'Resume' })).toBeInTheDocument();
     });
 });
