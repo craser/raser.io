@@ -3,6 +3,7 @@ import styles from './LinkTree.module.scss';
 import { File, Rss } from 'lucide-react';
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import { getDownloadLink } from "@/lib/util/Links";
+import PageTitle from "@/components/PageTitle";
 
 const links = [
     {
@@ -54,14 +55,17 @@ export default memo(function LinkTree() {
     const onClick = (event, link) => analytics.fire(link.event);
 
     return (
-        <div className={styles.linkTree}>
-            {links.map((link, index) => (
-                <a key={index} href={link.href} className={styles.roundrect} onClick={(e) => onClick(e, link)}>
-                    {link.icon && <LinkIcon link={link}/>}
-                    {!link.icon && <DomainLogo href={link.href}/>}
-                    <span className={styles.linkTitle}>{link.title}</span>
-                </a>
-            ))}
-        </div>
+        <>
+            <PageTitle name="Links"/>
+            <div className={styles.linkTree}>
+                {links.map((link, index) => (
+                    <a key={index} href={link.href} className={styles.roundrect} onClick={(e) => onClick(e, link)}>
+                        {link.icon && <LinkIcon link={link}/>}
+                        {!link.icon && <DomainLogo href={link.href}/>}
+                        <span className={styles.linkTitle}>{link.title}</span>
+                    </a>
+                ))}
+            </div>
+        </>
     );
 });

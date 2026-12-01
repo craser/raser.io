@@ -9,22 +9,26 @@ import PreviousPosts from "@/components/frontpage/PreviousPosts";
 import FeatureEnabled from "@/components/flags/FeatureEnabled";
 import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
+import PageTitle from "@/components/PageTitle";
 
 /** The latest post, plus the five shown under "Previously". */
 const FRONT_PAGE_POSTS = 6;
 
 export default function Home({ latestPost, recentPosts }) {
     return (
-        <FrontLandingLayout
-            latest={<LatestPost initialPost={latestPost} />}
-            github={<GithubActivity/>}
-            listening={
-                <FeatureEnabled feature='showRecentTracks'>
-                    <RecentTracks/>
-                </FeatureEnabled>
-            }
-            previous={<PreviousPosts initialPosts={recentPosts} />}
-        />
+        <>
+            <PageTitle/>
+            <FrontLandingLayout
+                latest={<LatestPost initialPost={latestPost} />}
+                github={<GithubActivity/>}
+                listening={
+                    <FeatureEnabled feature='showRecentTracks'>
+                        <RecentTracks/>
+                    </FeatureEnabled>
+                }
+                previous={<PreviousPosts initialPosts={recentPosts} />}
+            />
+        </>
     );
 }
 

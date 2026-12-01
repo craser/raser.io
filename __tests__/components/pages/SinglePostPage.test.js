@@ -34,6 +34,12 @@ jest.mock('@/components/PostBackground', () => {
     };
 });
 
+// next/head writes to the document head as a side effect; render its children inline instead.
+jest.mock('next/head', () => ({
+    __esModule: true,
+    default: ({ children }) => <div data-testid="head">{children}</div>
+}));
+
 const mockAnalytics = { firePageView: jest.fn(), fireReferrer: jest.fn() };
 
 jest.mock('@/components/analytics/AnalyticsProvider', () => ({
@@ -70,6 +76,12 @@ describe('SinglePostPage', () => {
         const { getByTestId } = render(<SinglePostPage post={POST}/>);
         expect(getByTestId('mock-read-post-view')).toBeInTheDocument();
         expect(mockReadPostViewProps[0].post).toBe(POST);
+    });
+
+    it('titles the page with the post title', async () => {
+        const { getByTestId } = render(<SinglePostPage post={POST}/>);
+        expect(getByTestId('head').querySelector('title').textContent).toBe('DUMMY_TITLE - DeathB4Decaf');
+        await waitFor(() => expect(mockPostDao.getPrevPost).toHaveBeenCalled());
     });
 
     it('never looks the post up through the client-side DAO', async () => {

@@ -7,16 +7,20 @@ import SingleSectionContent from '@/components/templates/SingleSectionContent';
 import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
 import { toListedPost } from "@/lib/data/PostListings";
+import PageTitle from "@/components/PageTitle";
 
 export default function Home({ initialEntries }) {
     const pageSize = new SiteConfig().getValue('staticGeneration.prerender.archiveEntries');
     // The first page arrives prerendered, so LogEntries carries on from the second.
     return (
-        <StandardLayout content={
-            <SingleSectionContent content={
-                <LogEntries initialEntries={initialEntries} initialPage={1} pageSize={pageSize}/>
-            }/>
-        } />
+        <>
+            <PageTitle name="Archive"/>
+            <StandardLayout content={
+                <SingleSectionContent content={
+                    <LogEntries initialEntries={initialEntries} initialPage={1} pageSize={pageSize}/>
+                }/>
+            } />
+        </>
     )
 }
 
