@@ -43,14 +43,12 @@
         font-size: 0.8em;
         line-height: 1.4;
 
-        // Leave room for the Modal's mobile-only close button in the top-right corner, and make the strip
-        // as tall as that button (2.75rem plus its 0.25rem inset above and below), so the X sits centred in it.
+        // Leave room for the Modal's close button in the top-right corner, and make the strip as tall as
+        // that button (2.75rem plus its 0.25rem inset above and below), so the X sits centred in it.
         // Less 2px: the strip starts below the modal's and the panel's 1px borders, which the X's inset ignores.
-        @include small {
-            padding-right: 2.75rem;
-            min-height: calc(3.25rem - 2px);
-            box-sizing: border-box;
-        }
+        padding-right: 2.75rem;
+        min-height: calc(3.25rem - 2px);
+        box-sizing: border-box;
 
         .mark {
             color: var(--ask-highlight);

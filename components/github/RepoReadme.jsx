@@ -36,7 +36,7 @@ export default function RepoReadme({ repoName, onBlankReadme = () => 0, ...props
     }, [repoName]);
 
     return (
-        <Modal className={styles.readmeModal} {...props}>
+        <Modal label={`${repoName} readme`} className={styles.readmeModal} {...props}>
             <PageSection title="Readme" BgIcon={FileImage}>
                 <div className={['prose', styles.readme].join(' ')}>
                     {!loaded && <LoadingSpinner/>}

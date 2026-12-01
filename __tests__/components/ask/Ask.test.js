@@ -210,13 +210,20 @@ describe('Ask', () => {
         expect(signal.aborted).toBe(true);
     });
 
+    it('opens as a dialog named "Ask"', async () => {
+        renderAsk();
+        await screen.findByTestId('ask-input');
+        expect(screen.getByRole('dialog', { name: 'Ask' })).toBeInTheDocument();
+    });
+
     it('asks to close on Escape and on a backdrop click', async () => {
         const { showAskUi } = renderAsk();
         await screen.findByTestId('ask-input');
         await userEvent.keyboard('{Escape}');
         expect(showAskUi).toHaveBeenCalledWith(false);
         showAskUi.mockClear();
-        await userEvent.click(screen.getByTestId('modal-backdrop'));
+        // A click on the ::backdrop is dispatched to the <dialog> itself.
+        await userEvent.click(screen.getByRole('dialog'));
         expect(showAskUi).toHaveBeenCalledWith(false);
     });
 

@@ -229,7 +229,7 @@ export default function Ask() {
         return null;
     }
     return (
-        <Modal onDismiss={() => askContext.showAskUi(false)}>
+        <Modal label="Ask" onDismiss={() => askContext.showAskUi(false)}>
             <AskPanel/>
         </Modal>
     );

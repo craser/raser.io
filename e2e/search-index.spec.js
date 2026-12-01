@@ -31,7 +31,7 @@ test('opening search fetches the index once, and finds posts', async ({ page }) 
     await input.pressSequentially('cornering');
     await expect(page.locator('[data-testclass="search-result"]').first()).toBeVisible({ timeout: 30000 });
 
-    await page.keyboard.press('Escape');
+    await page.getByRole('dialog', { name: 'Search posts' }).getByRole('button', { name: 'Close' }).click();
     await page.getByTestId('search-button').first().click();
     await expect(page.getByTestId('search-input')).toBeVisible();
     expect(searchRequests).toHaveLength(1);
