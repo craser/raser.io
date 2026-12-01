@@ -1,5 +1,5 @@
 import { useDataContext } from "@/components/api/DataProvider";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { PostedDate } from "@/components/frontpage/PostedDate";
 import { EstimatedMinutesToRead } from "@/components/frontpage/EstimatedMinutesToRead";
 import { PostBriefIntro } from "@/components/frontpage/PostBriefIntro";
@@ -14,6 +14,7 @@ import { isOptimizable } from "@/lib/images/OptimizedImageHost";
 export default function LatestPostSection({ initialPost = null }) {
     const postDao = useDataContext().getPostDao();
     const [post, setPost] = useState(initialPost);
+    const titleId = useId();
 
     useEffect(() => {
         if (!initialPost) {
@@ -27,14 +28,15 @@ export default function LatestPostSection({ initialPost = null }) {
         );
     } else {
         return (
-            <PostLink post={post} className={styles.latestPostLink}>
+            // The whole hero is one link, named by the post's title alone rather than by everything in it.
+            <PostLink post={post} className={styles.latestPostLink} aria-labelledby={titleId}>
                 <div className={styles.latestPost}>
                     <HeroImage src={getFrontPageTitleImageUrl(post)}/>
                     <div className={styles.postInfo}>
-                        <PostTitle post={post} as="h2" className={styles.postTitle}/>
+                        <PostTitle post={post} as="h2" id={titleId} className={styles.postTitle}/>
                         <PostBriefIntro maxLength={60} post={post} className={styles.brief}/>
-                        {/* A span, not a link: the whole hero is already one PostLink. */}
-                        <span className={styles.continueLink} data-testid="hero-continue">
+                        {/* A span, not a link: the whole hero is already one PostLink. A visual cue only. */}
+                        <span className={styles.continueLink} data-testid="hero-continue" aria-hidden="true">
                             continue <ChevronRight className={styles.continueIcon} aria-hidden="true"/>
                         </span>
                         <div className={styles.byLine}>

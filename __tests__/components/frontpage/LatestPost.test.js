@@ -10,12 +10,12 @@ jest.mock('@/components/frontpage/LatestPost.module.scss', () => new Proxy({}, {
 jest.mock('lucide-react', () => ({ ChevronRight: () => <svg/> }));
 
 jest.mock('@/components/PostLink', () => ({
-    PostLink: ({ children }) => <a data-testid="post-link">{children}</a>
+    PostLink: ({ post, children, ...props }) => <a data-testid="post-link" href={`/archive/${post.entryId}`} {...props}>{children}</a>
 }));
 
 jest.mock('@/components/PostTitle', () => ({
     __esModule: true,
-    default: ({ post, as: As = 'h1' }) => <As>{post.title}</As>
+    default: ({ post, as: As = 'h1', ...props }) => <As {...props}>{post.title}</As>
 }));
 
 jest.mock('@/components/frontpage/PostedDate', () => ({ PostedDate: () => <span>date</span> }));
@@ -96,5 +96,12 @@ describe('LatestPostSection', () => {
     it('titles the hero post with an h2, at the same level as the page\'s other sections', async () => {
         render(<LatestPostSection initialPost={{ entryId: 1, title: 'DUMMY_HERO' }}/>);
         expect(await screen.findByRole('heading', { level: 2, name: 'DUMMY_HERO' })).toBeInTheDocument();
+    });
+
+    it('names the hero\'s link by the post title alone, though the whole hero is the link (#124)', async () => {
+        render(<LatestPostSection initialPost={{ entryId: 1, title: 'DUMMY_HERO' }}/>);
+        const link = await screen.findByRole('link', { name: 'DUMMY_HERO' });
+        expect(link).toHaveAttribute('aria-labelledby', screen.getByRole('heading', { level: 2 }).id);
+        expect(screen.getByTestId('hero-continue')).toHaveAttribute('aria-hidden', 'true');
     });
 });

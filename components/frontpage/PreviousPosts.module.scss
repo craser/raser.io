@@ -20,7 +20,8 @@
         overflow: hidden;
 
 
-        &:hover {
+        // Keyboard focus on the card's link shows the same highlight and "continue" as hover.
+        &:hover, &:focus-within {
             border-color: var(--theme-hover-border);
             background-color: var(--theme-hover-bg);
 
