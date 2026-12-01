@@ -21,9 +21,10 @@ export function getYouTubeTitleImageUrl(post) {
     return url;
 }
 
+/** The video's thumbnail. Decorative (alt=""): it sits beside the post title, which says what it's of. */
 export default function YouTubeTitleImage({ post, onError, className, ...props}) {
     const url = getYouTubeTitleImageUrl(post);
-    return <img data-testid="youtube-title-image" src={url}
+    return <img data-testid="youtube-title-image" src={url} alt=""
                 onError={onError}
                 {...props}
                 {...titleImageSizeProps(className)}

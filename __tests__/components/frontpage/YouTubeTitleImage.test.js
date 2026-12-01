@@ -1,5 +1,6 @@
 import YouTubeTitleImage, { hasYouTubeEmbed, getFirstYouTubeVideoId } from "@/components/frontpage/YouTubeTitleImage";
 import { render } from "@testing-library/react";
+import '@testing-library/jest-dom';
 
 
 const EXAMPLE_POST_INTRO_WITH_VIDEO = `<div><iframe width="630" height="354" src="https://www.youtube-nocookie.com/embed/WPjJW0afKuw" title="YouTube video player" frameborder="0" allow="accelerometer;
@@ -76,5 +77,10 @@ describe('YouTubeTitleImage', () => {
         const img = await result.findByTestId('youtube-title-image');
         expect(img.getAttribute('width')).toBe('1500');
         expect(img.getAttribute('height')).toBe('1000');
+    });
+
+    it('is decorative, with empty alt text, since it sits beside the post title (#129)', () => {
+        const result = renderScaffold({ post: { intro: EXAMPLE_POST_INTRO_WITH_VIDEO } });
+        expect(result.getByTestId('youtube-title-image')).toHaveAttribute('alt', '');
     });
 });

@@ -37,7 +37,7 @@ export default function LatestPostSection({ initialPost = null }) {
                         continue <ChevronRight className={styles.continueIcon} aria-hidden="true"/>
                     </span>
                     <div className={styles.byLine}>
-                        <img className={styles.bylineIcon} src="/img/chris-social-avatar.png" alt="Chris Raser"/>
+                        <img className={styles.bylineIcon} src="/img/chris-social-avatar.png" alt=""/>
                         <div className={styles.byLineText}>
                             <p className={styles.byLineName}>Chris Raser</p>
                             <p className={styles.byLineMeta}>

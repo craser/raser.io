@@ -32,12 +32,14 @@ export function useMapImageSrc(fileName) {
     return imgSrc;
 }
 
+/**
+ * A post's map title image. Decorative (alt=""), like the post's other title images: it's drawn beside the post title.
+ */
 export function MapImage({ fileName, className, sizes, onError }) {
     const imgSrc = useMapImageSrc(fileName);
-    const alt = `Map ${fileName}`;
     if (!imgSrc) {
         // next/image needs a src, so an empty <img> holds the box while the lookup runs (or after it fails).
-        return <img alt={alt} {...titleImageSizeProps(className)} onError={onError} data-testid="map-image" />;
+        return <img alt="" {...titleImageSizeProps(className)} onError={onError} data-testid="map-image" />;
     }
-    return <TitleImage src={imgSrc} alt={alt} className={className} sizes={sizes} onError={onError} data-testid="map-image" />;
+    return <TitleImage src={imgSrc} alt="" className={className} sizes={sizes} onError={onError} data-testid="map-image" />;
 }

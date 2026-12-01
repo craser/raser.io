@@ -9,13 +9,11 @@ const links = [
     {
         title: 'LinkedIn',
         href: 'https://www.linkedin.com/in/chris-raser',
-        alt: 'LinkedIn',
         event: 'link:linkedin',
     },
     {
         title: 'Threads',
         href: 'https://www.threads.net/@deathb4decaf',
-        alt: 'Threads',
         event: 'link:threads',
     },
     {
@@ -23,14 +21,12 @@ const links = [
         href: 'https://raser.io',
         icon: Rss,
         text: 'RSS',
-        alt: 'Blog',
         event: 'link:blog',
     },
     {
         title: 'Resume',
         href: getDownloadLink('Christopher Raser.pdf'),
         icon: File,
-        alt: 'Resume',
         event: 'link:resume',
     }
 ];
@@ -38,8 +34,8 @@ const links = [
 function DomainLogo({ href }) {
     const domain = new URL(href).host;
     const src = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`
-    const alt = `Logo for ${domain}`;
-    return <img src={src} alt={alt} className={styles.logo}/>;
+    // Decorative: the link's text, beside it, names the site.
+    return <img src={src} alt="" className={styles.logo}/>;
 }
 
 function LinkIcon({ link }) {
