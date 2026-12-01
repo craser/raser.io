@@ -1,10 +1,11 @@
 // ABOUTME: Tests for PostTitle, the heading that renders a blog post title with a
 // ABOUTME: one-time scramble animation when it scrolls into view.
 
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import '@testing-library/jest-dom';
 import PostTitle from "@/components/PostTitle";
 
-const post = { title: 'A Post About Coffee' };
+const post = { entryId: 42, title: 'A Post About Coffee' };
 
 describe('PostTitle', () => {
 
@@ -36,5 +37,21 @@ describe('PostTitle', () => {
     test('Should render an empty title for a post without one', () => {
         const result = render(<PostTitle post={{}} />);
         expect(result.getByTestId('scramble-text').textContent).toBe('');
+    });
+
+    describe('as a link to the post', () => {
+        test('Should be unlinked by default', () => {
+            render(<PostTitle post={post} />);
+            expect(screen.queryByRole('link')).toBeNull();
+        });
+
+        test('Should put a link to the post inside the heading, named by the title alone', () => {
+            render(<PostTitle post={post} as="h3" link linkClassName="titleLink" />);
+            const link = screen.getByRole('link', { name: 'A Post About Coffee' });
+            expect(screen.getByRole('heading', { level: 3 })).toContainElement(link);
+            expect(link).toHaveAttribute('href', expect.stringContaining('42'));
+            expect(link).toHaveClass('titleLink');
+            expect(link).toContainElement(screen.getByTestId('scramble-text'));
+        });
     });
 });

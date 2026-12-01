@@ -6,11 +6,10 @@
     overflow: hidden;
     height: 100%;
     width: 100%;
+    position: relative; /* the title's stretched link covers the preview, including space added by a stretched card */
 
-    /* The link fills the preview, so space added by a stretched card is clickable too. */
-    > a {
-        display: block;
-        height: 100%;
+    .titleLink {
+        @include stretchedLink();
     }
 
     // Keyboard focus on the card's link shows the same highlight and "continue" as hover.

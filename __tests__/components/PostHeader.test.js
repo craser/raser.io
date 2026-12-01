@@ -29,13 +29,13 @@ describe('PostHeader', () => {
         expect(results.queryByRole('heading', { level: 1 })).toBeNull();
     });
 
-    it('names the card\'s link by the post title alone, though the whole card is the link (#124)', () => {
+    it('links the title alone, so the link\'s name is all of its visible text (#124, WCAG 2.5.3)', () => {
         const results = render(<PostHeader post={mockYouTubePost} />);
         const link = results.getByRole('link', { name: 'DUMMY_TITLE' });
-        const heading = results.getByRole('heading', { level: 3 });
-        expect(link).toHaveAttribute('aria-labelledby', heading.id);
-        expect(link).toContainElement(heading);
-        expect(link).toContainElement(results.getByTestId('youtube-title-image'));
+        expect(results.getAllByRole('link')).toHaveLength(1);
+        expect(results.getByRole('heading', { level: 3 })).toContainElement(link);
+        expect(link).not.toHaveAttribute('aria-labelledby');
+        expect(link).not.toContainElement(results.getByTestId('youtube-title-image'));
     });
 
     it('hides the "continue" cue from screen readers, which already hear a link', () => {
@@ -43,10 +43,4 @@ describe('PostHeader', () => {
         expect(results.getByText('continue').closest('[aria-hidden="true"]')).not.toBeNull();
     });
 
-    it('gives each card\'s title its own id', () => {
-        const results = render(<><PostHeader post={mockYouTubePost} /><PostHeader post={{ ...mockYouTubePost, entryId: 1 }} /></>);
-        const [a, b] = results.getAllByRole('heading', { level: 3 });
-        expect(a.id).toBeTruthy();
-        expect(a.id).not.toBe(b.id);
-    });
 });

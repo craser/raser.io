@@ -37,6 +37,10 @@
             margin: 0 0 0.5em 0;
         }
 
+        .titleLink {
+            @include stretchedLink();
+        }
+
         .title {
             @include monoChrome();
             color: var(--theme-heading-color);

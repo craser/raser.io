@@ -1,10 +1,9 @@
 import { useDataContext } from "@/components/api/DataProvider";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { PostedDate } from "@/components/frontpage/PostedDate";
 import { EstimatedMinutesToRead } from "@/components/frontpage/EstimatedMinutesToRead";
 import { PostBriefIntro } from "@/components/frontpage/PostBriefIntro";
 import styles from './LatestPost.module.scss';
-import { PostLink } from "@/components/PostLink";
 import PostTitle from "@/components/PostTitle";
 import { getFrontPageTitleImageUrl } from "@/components/frontpage/PreviewTitleImage";
 import { ChevronRight } from "lucide-react";
@@ -14,7 +13,6 @@ import { isOptimizable } from "@/lib/images/OptimizedImageHost";
 export default function LatestPostSection({ initialPost = null }) {
     const postDao = useDataContext().getPostDao();
     const [post, setPost] = useState(initialPost);
-    const titleId = useId();
 
     useEffect(() => {
         if (!initialPost) {
@@ -28,30 +26,28 @@ export default function LatestPostSection({ initialPost = null }) {
         );
     } else {
         return (
-            // The whole hero is one link, named by the post's title alone rather than by everything in it.
-            <PostLink post={post} className={styles.latestPostLink} aria-labelledby={titleId}>
-                <div className={styles.latestPost}>
-                    <HeroImage src={getFrontPageTitleImageUrl(post)}/>
-                    <div className={styles.postInfo}>
-                        <PostTitle post={post} as="h2" id={titleId} className={styles.postTitle}/>
-                        <PostBriefIntro maxLength={60} post={post} className={styles.brief}/>
-                        {/* A span, not a link: the whole hero is already one PostLink. A visual cue only. */}
-                        <span className={styles.continueLink} data-testid="hero-continue" aria-hidden="true">
-                            continue <ChevronRight className={styles.continueIcon} aria-hidden="true"/>
-                        </span>
-                        <div className={styles.byLine}>
-                            <img className={styles.bylineIcon} src="/img/chris-social-avatar.png" alt="Chris Raser"/>
-                            <div className={styles.byLineText}>
-                                <p className={styles.byLineName}>Chris Raser</p>
-                                <p className={styles.byLineMeta}>
-                                    <span><PostedDate post={post}/></span>
-                                    <span><EstimatedMinutesToRead post={post}/></span>
-                                </p>
-                            </div>
+            // The title is the hero's one link, stretched over the whole hero so all of it is clickable.
+            <div className={styles.latestPost}>
+                <HeroImage src={getFrontPageTitleImageUrl(post)}/>
+                <div className={styles.postInfo}>
+                    <PostTitle post={post} as="h2" link linkClassName={styles.titleLink} className={styles.postTitle}/>
+                    <PostBriefIntro maxLength={60} post={post} className={styles.brief}/>
+                    {/* A span, not a link: the title's link already covers the hero. A visual cue only. */}
+                    <span className={styles.continueLink} data-testid="hero-continue" aria-hidden="true">
+                        continue <ChevronRight className={styles.continueIcon} aria-hidden="true"/>
+                    </span>
+                    <div className={styles.byLine}>
+                        <img className={styles.bylineIcon} src="/img/chris-social-avatar.png" alt="Chris Raser"/>
+                        <div className={styles.byLineText}>
+                            <p className={styles.byLineName}>Chris Raser</p>
+                            <p className={styles.byLineMeta}>
+                                <span><PostedDate post={post}/></span>
+                                <span><EstimatedMinutesToRead post={post}/></span>
+                            </p>
                         </div>
                     </div>
                 </div>
-            </PostLink>
+            </div>
         )
     }
 }

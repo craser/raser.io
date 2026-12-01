@@ -24,3 +24,28 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
+
+// A card's one link (its title) stretched over the whole card, so a click anywhere on the card follows it, while the
+// link's name stays its own text. Include it on the link; the card needs `position: relative`. Keyboard focus outlines
+// the whole card, which is what the link now covers.
+@mixin stretchedLink() {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: var(--theme-radius);
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+    }
+}
