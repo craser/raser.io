@@ -1,30 +1,55 @@
 @import "@/styles/mixins";
 
-
-.showMore, .showLess {
-    color: var(--theme-info-color);
-    font-family: var(--font-monospace);
-
-    width: 100%;
-    text-align: right;
-    cursor: pointer;
-
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 0.4em;
-    align-items: center;
-
-    border-radius: var(--theme-radius);
-    padding: 5px 10px;
-
-    &:hover {
+.showMore {
+    .summary {
         color: var(--theme-info-color);
-        background-color: var(--theme-hover-bg);
+        font-family: var(--font-monospace);
+        cursor: pointer;
+
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+        gap: 0.4em;
+        align-items: center;
+
+        border-radius: var(--theme-radius);
+        padding: 5px 10px;
+
+        // The chevron shows the state; drop the browser's own disclosure triangle.
+        list-style: none;
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
     }
-}
 
+    // Where the browser can animate to height: auto, slide the content open and shut. Elsewhere it simply
+    // appears and disappears, which is all the disclosure needs.
+    @supports (interpolate-size: allow-keywords) {
+        interpolate-size: allow-keywords;
 
-.content {
-    transition: height 300ms;
+        &::details-content {
+            height: 0;
+            overflow: clip;
+            transition: height 300ms, content-visibility 300ms allow-discrete;
+        }
+
+        &[open]::details-content {
+            height: auto;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &::details-content {
+                transition: none;
+            }
+        }
+    }
 }
