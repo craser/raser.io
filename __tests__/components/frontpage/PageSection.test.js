@@ -60,4 +60,10 @@ describe('PageSection', () => {
         expect(result.getByTestId('page-section-content')).toContainElement(result.getByTestId('section-child'));
         expect(result.getByTestId('page-section')).toHaveClass('customSection', 'pageSection');
     });
+
+    it('hides the decorative background icon from screen readers (#125)', () => {
+        const BgIcon = (props) => <svg data-testid="bg-icon" {...props} />;
+        const result = renderScaffold({ BgIcon });
+        expect(result.getByTestId('bg-icon').closest('[aria-hidden="true"]')).not.toBeNull();
+    });
 });

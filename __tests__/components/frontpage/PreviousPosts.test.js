@@ -1,5 +1,6 @@
 import PreviousPosts from '@/components/frontpage/PreviousPosts';
 import { render, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom';
 
 // Mock dependencies
 jest.mock('@/components/frontpage/PageSection', () => {
@@ -32,8 +33,8 @@ jest.mock('@/components/PostHeader', () => {
 jest.mock('@/components/frontpage/PreviousPosts.module.scss', () => ({}));
 
 jest.mock('lucide-react', () => ({
-    ChevronRight: () => <span>→</span>,
-    FileImage: () => <span>📁</span>
+    ChevronRight: (props) => <span data-testid="chevron-right" {...props}>→</span>,
+    FileImage: (props) => <span data-testid="file-image" {...props}>📁</span>
 }));
 
 // Mock DataProvider
@@ -61,6 +62,12 @@ describe('PreviousPosts', () => {
     afterEach(() => {
         consoleLogSpy.mockRestore();
         consoleErrorSpy.mockRestore();
+    });
+
+    it('hides the "more" link\'s chevron from screen readers, so the link is named "more" (#125)', () => {
+        const { getByTestId } = render(<PreviousPosts initialPosts={[{ entryId: 1, title: 'T', intro: '', datePosted: '2024-01-01' }]}/>);
+        const chevron = getByTestId('archive-link').querySelector('[data-testid="chevron-right"]');
+        expect(chevron).toHaveAttribute('aria-hidden', 'true');
     });
 
     describe('Component rendering with initial posts', () => {

@@ -45,7 +45,7 @@ function DomainLogo({ href }) {
 function LinkIcon({ link }) {
     const Icon = link.icon;
     return (
-        <Icon className={styles.logo}/>
+        <Icon className={styles.logo} aria-hidden="true"/>
     );
 }
 

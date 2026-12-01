@@ -41,7 +41,7 @@ export default function PreviousPosts({ initialPosts = null }) {
                         <PostHeaders posts={posts}/>
                     </div>
                     <ArchiveLink className={styles.archiveLink} prefetch={true}>
-                        more <ChevronRight />
+                        more <ChevronRight aria-hidden="true"/>
                     </ArchiveLink>
                 </>
             }
