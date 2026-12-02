@@ -181,7 +181,8 @@ function AskPanel() {
         askContext.showAskUi(false);
     };
 
-    const finished = turns.length >= MAX_QUESTIONS;
+    // Finished once the last answer is in: while it streams, the row keeps its (disabled) Ask button.
+    const finished = turns.length >= MAX_QUESTIONS && !busy;
 
     // The question box is gone once the conversation is finished, so focus moves to the button that replaces Ask.
     useEffect(() => {

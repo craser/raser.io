@@ -414,6 +414,42 @@ describe('Ask', () => {
             expect(screen.getByRole('button', { name: 'Start Over' })).toHaveFocus();
         });
 
+        it('waits for the last answer to finish before offering Start Over', async () => {
+            let release;
+            const gate = new Promise(resolve => { release = resolve; });
+            ask.mockImplementation(async function* ({ question }) {
+                if (question === 'q6') await gate;
+                yield { type: 'delta', text: `answer to ${question}` };
+                yield { type: 'done', mode: 'answered', links: [] };
+            });
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            for (let i = 1; i <= 5; i++) {
+                await submit(`q${i}`);
+                await screen.findByText(`answer to q${i}`);
+            }
+            await submit('q6');
+            expect(screen.queryByRole('button', { name: 'Start Over' })).toBeNull();
+            expect(screen.getByTestId('ask-submit')).toBeDisabled();
+
+            await act(async () => release());
+            expect(await screen.findByRole('button', { name: 'Start Over' })).toHaveFocus();
+        });
+
+        it('focuses Start Over when Ask reopens on a finished conversation', async () => {
+            ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
+            const showAskUi = jest.fn();
+            const { rerender } = render(<Harness visible showAskUi={showAskUi}/>);
+            await screen.findByTestId('ask-input');
+            for (let i = 1; i <= 6; i++) {
+                await submit(`q${i}`);
+                await screen.findByText(`answer to q${i}`);
+            }
+            rerender(<Harness visible={false} showAskUi={showAskUi}/>);
+            rerender(<Harness visible showAskUi={showAskUi}/>);
+            expect(await screen.findByRole('button', { name: 'Start Over' })).toHaveFocus();
+        });
+
         it('starts over from the button', async () => {
             await finish();
             await userEvent.click(screen.getByRole('button', { name: 'Start Over' }));
