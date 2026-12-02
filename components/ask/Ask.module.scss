@@ -230,10 +230,11 @@
             cursor: default;
         }
 
-        // Same ring as the site's other buttons; inset, so the modal's edge doesn't clip it.
+        // Keyboard focus swaps the button's foreground and background colours.
         &:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: -4px;
+            outline: none;
+            color: var(--ask-bg);
+            background-color: var(--ask-highlight);
         }
     }
 
