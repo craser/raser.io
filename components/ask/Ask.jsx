@@ -90,6 +90,7 @@ function AskPanel() {
     const [startedOver, setStartedOver] = useState(0);
     const [busy, setBusy] = useState(false);
     const inputRef = useRef(null);
+    const startOverRef = useRef(null);
     const endRef = useRef(null);
     const controllerRef = useRef(null);
 
@@ -180,13 +181,20 @@ function AskPanel() {
         askContext.showAskUi(false);
     };
 
+    // Finished once the last answer is in: while it streams, the row keeps its (disabled) Ask button.
+    const finished = turns.length >= MAX_QUESTIONS && !busy;
+
+    // The question box is gone once the conversation is finished, so focus moves to the button that replaces Ask.
+    useEffect(() => {
+        if (finished) startOverRef.current?.focus();
+    }, [finished]);
+
     const startOver = () => {
         analytics.fireUiEngagement('ask', 'start over');
         setTurns([]);
         setStartedOver(count => count + 1);
     };
 
-    const finished = turns.length >= MAX_QUESTIONS;
 
     return (
         <div data-testid="ask-ui" className={styles.askInterface}>
@@ -206,7 +214,7 @@ function AskPanel() {
             {/* Outside the conversation, so neither is read out with each answer. They're never shown together. */}
             <div className={styles.toolbar}>
                 <p role="status" className={styles.status} data-testid="ask-status">{busy ? 'Answering…' : ''}</p>
-                {!busy && turns.length > 0 && (
+                {!busy && turns.length > 0 && !finished && (
                     <button type="button" className={styles.startOver} onClick={startOver}>Start over</button>
                 )}
                 {turns.length > 0 && !finished && (
@@ -214,7 +222,10 @@ function AskPanel() {
                 )}
             </div>
             {finished ? (
-                <div className={styles.finished} data-testid="ask-finished">{COPY.finished}</div>
+                <div className={styles.form} data-testid="ask-finished">
+                    <p className={styles.finished}>{COPY.finished}</p>
+                    <button ref={startOverRef} type="button" className={styles.submit} onClick={startOver}>Start Over</button>
+                </div>
             ) : (
                 <form className={styles.form} onSubmit={submit}>
                     <textarea
