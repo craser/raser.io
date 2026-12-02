@@ -230,9 +230,10 @@
             cursor: default;
         }
 
+        // Same ring as the site's other buttons; inset, so the modal's edge doesn't clip it.
         &:focus-visible {
-            outline: var(--theme-search-selected-outline);
-            outline-offset: -2px;
+            outline: 2px solid currentColor;
+            outline-offset: -4px;
         }
     }
 
