@@ -74,7 +74,6 @@
 
         input {
             border: none;
-            outline: none;
             width: 100%;
             font-size: inherit;
             background-color: transparent;
@@ -84,6 +83,11 @@
             &::placeholder {
                 color: var(--search-text-secondary);
                 opacity: 1;
+            }
+
+            &:focus-visible {
+                outline: var(--theme-search-selected-outline);
+                outline-offset: -2px;
             }
         }
 
@@ -172,7 +176,7 @@
             position: relative;
             color: var(--search-text-primary);
 
-            &[aria-selected="true"], &:hover {
+            &[aria-selected="true"], &:hover, &:focus-visible {
                 border-color: var(--search-border);
                 background-color: var(--search-selected-bg);
                 outline: var(--theme-search-selected-outline);

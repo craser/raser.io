@@ -119,6 +119,7 @@
     --theme-search-text-input: #ffffff;
     --theme-search-highlight: #33ff33;
     --theme-search-selected-bg: #2a2a2a;
-    --theme-search-selected-outline: none;
+    // Outlines the selected result and focused controls in Search and Ask; the selected background alone is too faint.
+    --theme-search-selected-outline: 2px solid #33ff33;
     --theme-search-border: #333333;
 }
