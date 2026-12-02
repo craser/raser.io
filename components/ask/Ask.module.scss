@@ -234,9 +234,11 @@
             cursor: default;
         }
 
+        // Keyboard focus swaps the button's foreground and background colours.
         &:focus-visible {
-            outline: var(--theme-search-selected-outline);
-            outline-offset: -2px;
+            outline: none;
+            color: var(--ask-bg);
+            background-color: var(--ask-highlight);
         }
     }
 
