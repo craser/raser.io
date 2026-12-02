@@ -115,7 +115,12 @@ function AskPanel() {
     async function submit(e) {
         e.preventDefault();
         const question = inputRef.current.value.trim();
-        if (!question || busy || turns.length >= MAX_QUESTIONS) return;
+        if (!question) {
+            // Nothing to ask: send the reader back to the box to type something.
+            inputRef.current.focus();
+            return;
+        }
+        if (busy || turns.length >= MAX_QUESTIONS) return;
 
         const history = historyFrom(turns);
         const index = turns.length;

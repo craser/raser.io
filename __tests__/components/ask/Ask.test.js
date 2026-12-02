@@ -251,6 +251,21 @@ describe('Ask', () => {
         expect(ask).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ['clicked', () => userEvent.click(screen.getByTestId('ask-submit'))],
+        ['pressed from the keyboard', async () => {
+            screen.getByTestId('ask-submit').focus();
+            await userEvent.keyboard('{Enter}');
+        }],
+    ])('puts focus back in the question box when Ask is %s with nothing typed', async (_how, trigger) => {
+        renderAsk();
+        const input = await screen.findByTestId('ask-input');
+        await userEvent.type(input, '   ');
+        await trigger();
+        expect(ask).not.toHaveBeenCalled();
+        expect(input).toHaveFocus();
+    });
+
     it('aborts an in-flight request when closed', async () => {
         let signal;
         ask.mockImplementation(async function* (request) {
