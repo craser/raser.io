@@ -236,9 +236,12 @@
         }
     }
 
+    // Sits where the question box was, in the .form row, beside the Start Over button.
     .finished {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
         padding: var(--theme-container-padding-lg);
-        border-top: 1px solid var(--ask-border);
         color: var(--ask-text-secondary);
     }
 }

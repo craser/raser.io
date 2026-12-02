@@ -385,17 +385,43 @@ describe('Ask', () => {
         expect(await screen.findByRole('button', { name: 'Start over' })).toBeInTheDocument();
     });
 
-    it('lets a finished conversation start over', async () => {
-        ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
-        renderAsk();
-        await screen.findByTestId('ask-input');
-        for (let i = 1; i <= 6; i++) {
-            await submit(`q${i}`);
-            await screen.findByText(`answer to q${i}`);
+    describe('a finished conversation', () => {
+        async function finish() {
+            ask.mockImplementation(({ question }) => answered(`answer to ${question}`));
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            for (let i = 1; i <= 6; i++) {
+                await submit(`q${i}`);
+                await screen.findByText(`answer to q${i}`);
+            }
+            await screen.findByTestId('ask-finished');
         }
-        await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
-        expect(await screen.findByTestId('ask-input')).toBeInTheDocument();
-        expect(screen.queryByTestId('ask-finished')).toBeNull();
+
+        it('swaps the Ask button for a Start Over button', async () => {
+            await finish();
+            const finished = screen.getByTestId('ask-finished');
+            expect(finished).toContainElement(screen.getByRole('button', { name: 'Start Over' }));
+            expect(screen.queryByTestId('ask-submit')).toBeNull();
+        });
+
+        it('drops the Start over link', async () => {
+            await finish();
+            expect(screen.queryByRole('button', { name: 'Start over' })).toBeNull();
+        });
+
+        it('moves focus to Start Over', async () => {
+            await finish();
+            expect(screen.getByRole('button', { name: 'Start Over' })).toHaveFocus();
+        });
+
+        it('starts over from the button', async () => {
+            await finish();
+            await userEvent.click(screen.getByRole('button', { name: 'Start Over' }));
+            expect(analytics.fireUiEngagement).toHaveBeenCalledWith('ask', 'start over');
+            expect(await screen.findByTestId('ask-input')).toHaveFocus();
+            expect(screen.queryByTestId('ask-finished')).toBeNull();
+            expect(screen.getByTestId('ask-submit')).toBeInTheDocument();
+        });
     });
 
     it.each([
