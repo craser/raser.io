@@ -483,4 +483,46 @@ describe('Ask', () => {
             expect(input.style.height).toBe('24px');
         });
     });
+    describe('the questions-left count', () => {
+        beforeEach(() => ask.mockImplementation(({ question }) => answered(`answer to ${question}`)));
+
+        it('is not shown before the first question', async () => {
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            expect(screen.queryByTestId('ask-remaining')).toBeNull();
+        });
+
+        it('counts down as questions are asked', async () => {
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            await submit('q1');
+            await screen.findByText('answer to q1');
+            expect(screen.getByTestId('ask-remaining')).toHaveTextContent('5 questions left');
+            for (let i = 2; i <= 5; i++) {
+                await submit(`q${i}`);
+                await screen.findByText(`answer to q${i}`);
+            }
+            expect(screen.getByTestId('ask-remaining')).toHaveTextContent('1 question left');
+        });
+
+        it('goes away when the conversation is finished', async () => {
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            for (let i = 1; i <= 6; i++) {
+                await submit(`q${i}`);
+                await screen.findByText(`answer to q${i}`);
+            }
+            await screen.findByTestId('ask-finished');
+            expect(screen.queryByTestId('ask-remaining')).toBeNull();
+        });
+
+        it('goes away on Start over', async () => {
+            renderAsk();
+            await screen.findByTestId('ask-input');
+            await submit('q1');
+            await screen.findByText('answer to q1');
+            await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+            expect(screen.queryByTestId('ask-remaining')).toBeNull();
+        });
+    });
 });

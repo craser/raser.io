@@ -114,6 +114,14 @@
         padding: var(--theme-container-padding-s) 0;
     }
 
+    .remaining {
+        margin-left: auto;
+        padding: var(--theme-container-padding-s) 0;
+        color: var(--ask-text-secondary);
+        font-family: var(--font-monospace);
+        font-size: 0.85em;
+    }
+
     .startOver {
         border: none;
         background: transparent;
