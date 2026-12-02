@@ -34,6 +34,11 @@ function refusalMessage({ status, error }) {
 }
 
 /** 'YYYY-MM-DD HH24:MI:SS.US' -> 'YYYY-MM-DD' */
+function questionsLeft(asked) {
+    const left = MAX_QUESTIONS - asked;
+    return `${left} ${left === 1 ? 'question' : 'questions'} left`;
+}
+
 function formatDate(datePosted) {
     return String(datePosted ?? '').slice(0, 10);
 }
@@ -203,6 +208,9 @@ function AskPanel() {
                 <p role="status" className={styles.status} data-testid="ask-status">{busy ? 'Answering…' : ''}</p>
                 {!busy && turns.length > 0 && (
                     <button type="button" className={styles.startOver} onClick={startOver}>Start over</button>
+                )}
+                {turns.length > 0 && !finished && (
+                    <span className={styles.remaining} data-testid="ask-remaining">{questionsLeft(turns.length)}</span>
                 )}
             </div>
             {finished ? (
