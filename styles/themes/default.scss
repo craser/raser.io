@@ -49,6 +49,8 @@
     --theme-info-color: #33ff33;
     --theme-heading-link-color: var(--theme-heading-color); // links that read as headings, e.g. repo names
     --theme-heading-link-visited-color: var(--theme-heading-link-color);
+    --theme-pinned-band-bg: var(--theme-info-color); // the pinned post's border, with its label in it
+    --theme-pinned-band-text: #000;
     --theme-info-link-color: var(--theme-info-color); // links that read as small info, e.g. tags, commit hashes
     --theme-info-link-visited-color: var(--theme-info-link-color);
     --theme-post-link-color: #999; // links inside post bodies; their underline is --theme-post-link-border

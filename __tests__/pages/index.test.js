@@ -10,7 +10,7 @@ import SiteConfig from '@/lib/SiteConfig';
 const captured = {};
 
 jest.mock('@/lib/data/PostRepository', () => {
-    const repository = { getEntries: jest.fn() };
+    const repository = { getEntries: jest.fn(), getPinnedPost: jest.fn() };
     return {
         __esModule: true,
         default: { getInstance: () => repository }
@@ -64,6 +64,8 @@ describe('Home page', () => {
     beforeEach(() => {
         Object.keys(captured).forEach(k => delete captured[k]);
         repository.getEntries.mockReset();
+        repository.getPinnedPost.mockReset();
+        repository.getPinnedPost.mockResolvedValue(null);
     });
 
     describe('rendering', () => {
@@ -80,6 +82,11 @@ describe('Home page', () => {
         it('hands the latest post to LatestPost', () => {
             render(<Home latestPost={post(1)} recentPosts={[]}/>);
             expect(captured.latestPost.initialPost).toEqual(post(1));
+        });
+
+        it('hands the pinned post to PreviousPosts', () => {
+            render(<Home latestPost={post(1)} recentPosts={[]} pinnedPost={post(9)}/>);
+            expect(captured.previousPosts.pinnedPost).toEqual(post(9));
         });
 
         it('hands the recent posts to PreviousPosts', () => {
@@ -108,6 +115,14 @@ describe('Home page', () => {
             const { props } = await getStaticProps();
             expect(props.latestPost).toEqual(post(1));
             expect(props.recentPosts).toEqual([2, 3, 4, 5, 6].map(post));
+        });
+
+        it('puts the pinned post first under Previously and keeps it out of the recent posts', async () => {
+            repository.getEntries.mockResolvedValue([1, 2, 3, 4, 5, 6].map(post));
+            repository.getPinnedPost.mockResolvedValue(post(99));
+            const { props } = await getStaticProps();
+            expect(props.pinnedPost).toEqual(post(99));
+            expect(props.recentPosts).toEqual([2, 3, 4, 5].map(post));
         });
 
         it('passes a null latest post when there are no posts', async () => {

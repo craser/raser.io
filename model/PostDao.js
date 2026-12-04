@@ -58,7 +58,7 @@ export default class PostDao {
     async getLatestPost() {
         const page = 0;
         const pageSize = 1;
-        let url = this.#config.getEndpoint('entries.latest', { page, pageSize });
+        let url = this.#config.getEndpoint('entries.latest', { page, pageSize, exclude: '' });
         return this.#cleanFetch(url)
             .then(response => response.json())
             .then(p=> p[0]);
@@ -88,8 +88,12 @@ export default class PostDao {
      * TODO: This is totally bogus. Limits to most recent 10 entries.
      * @returns {Promise<any>}
      */
-    async getEntries(page = 0, pageSize = 10) {
-        let url = this.#config.getEndpoint('entries.latest', { page, pageSize });
+    async getEntries(page = 0, pageSize = 10, { excludeEntryId = null } = {}) {
+        let url = this.#config.getEndpoint('entries.latest', {
+            page,
+            pageSize,
+            exclude: excludeEntryId === null ? '' : `&excludeEntryId=${encodeURIComponent(excludeEntryId)}`
+        });
         return this.#cleanFetch(url).then(response => response.json())
     }
 

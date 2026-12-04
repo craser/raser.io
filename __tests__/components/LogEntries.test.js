@@ -19,6 +19,11 @@ jest.mock('@/components/ReadPostView', () => {
     };
 });
 
+jest.mock('@/components/PinnedPost', () => ({
+    __esModule: true,
+    default: ({ children }) => <div data-testid="pinned-post">{children}</div>
+}));
+
 jest.mock('@/components/analytics/AnalyticsProvider', () => ({
     useAnalytics: () => ({ firePageView: jest.fn(), fireReferrer: jest.fn() })
 }));
@@ -100,7 +105,7 @@ describe('LogEntries', () => {
         await act(async () => liveObserver(observers).reachBottom());
         expect(await findByTestId('mock-read-post-view-PAGE_1')).toBeInTheDocument();
 
-        expect(mockPostDao.getEntries.mock.calls).toEqual([[0, 1], [1, 1]]);
+        expect(mockPostDao.getEntries.mock.calls).toEqual([[0, 1, { excludeEntryId: null }], [1, 1, { excludeEntryId: null }]]);
     });
 
     it('does not request another page while one is still loading', async () => {
@@ -144,8 +149,38 @@ describe('LogEntries', () => {
     it('loads pages of all posts when given no tag', async () => {
         scrollToBottomOnObserve();
         render(<LogEntries initialPage={0} pageSize={30}/>);
-        await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(0, 30));
+        await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(0, 30, { excludeEntryId: null }));
         expect(mockPostDao.getEntriesByTag).not.toHaveBeenCalled();
+    });
+
+    describe('with a pinned post', () => {
+        const pinned = { entryId: 'PINNED', title: 'Pinned' };
+
+        it('renders the pinned post first, alone in the pinned wrapper', () => {
+            const { getAllByTestId, getByTestId } = render(
+                <LogEntries initialEntries={mockEntries} pinnedPost={pinned} pageSize={10}/>);
+            const wrapper = getByTestId('pinned-post');
+            expect(wrapper).toContainElement(getByTestId('mock-read-post-view-PINNED'));
+            expect(getAllByTestId(/^mock-read-post-view-/).map(e => e.dataset.testid))
+                .toEqual(['mock-read-post-view-PINNED', 'mock-read-post-view-DUMMY_ENTRY_ID']);
+            expect(wrapper).not.toContainElement(getByTestId('mock-read-post-view-DUMMY_ENTRY_ID'));
+        });
+
+        it('renders the pinned post without next/prev navigation', () => {
+            render(<LogEntries initialEntries={mockEntries} pinnedPost={pinned} pageSize={10}/>);
+            expect(mockReadPostViewProps.find(p => p.post.entryId === 'PINNED').showNextPrev).toBe(false);
+        });
+
+        it('loads further pages excluding the pinned post', async () => {
+            scrollToBottomOnObserve();
+            render(<LogEntries initialEntries={mockEntries} initialPage={1} pinnedPost={pinned} pageSize={1}/>);
+            await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 1, { excludeEntryId: 'PINNED' }));
+        });
+    });
+
+    it('renders no pinned wrapper without a pinned post', () => {
+        const { queryByTestId } = render(<LogEntries initialEntries={mockEntries} pageSize={10}/>);
+        expect(queryByTestId('pinned-post')).toBeNull();
     });
 
     it('loads pages of the tag\'s posts when given a tag', async () => {
@@ -185,7 +220,7 @@ describe('LogEntries', () => {
             render(<LogEntries initialEntries={page('OLD_1', 'OLD_2')} initialPage={1} pageSize={2}/>);
             await userEvent.click(screen.getByRole('button', { name: 'Load more posts' }));
 
-            expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 2);
+            expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 2, { excludeEntryId: null });
             expect(await screen.findByTestId('mock-read-post-view-NEW_2')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'Title NEW_1' })).toHaveFocus();
         });

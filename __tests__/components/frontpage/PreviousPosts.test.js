@@ -31,6 +31,7 @@ jest.mock('@/components/PostHeader', () => {
 });
 
 jest.mock('@/components/frontpage/PreviousPosts.module.scss', () => ({}));
+jest.mock('@/components/PinnedPost.module.scss', () => ({}));
 
 jest.mock('lucide-react', () => ({
     ChevronRight: (props) => <span data-testid="chevron-right" {...props}>→</span>,
@@ -118,6 +119,31 @@ describe('PreviousPosts', () => {
             expect(consoleLogSpy).toHaveBeenCalledWith(
                 '[PreviousPosts] Component rendered with 0 initial posts'
             );
+        });
+    });
+
+    describe('Pinned post', () => {
+        const initialPosts = [{ entryId: '1', title: 'Post 1' }, { entryId: '2', title: 'Post 2' }];
+        const pinnedPost = { entryId: '9', title: 'Pinned one' };
+
+        it('renders the pinned post in one pinned wrapper, before the other posts', () => {
+            const { getAllByTestId, getByTestId, container } = render(<PreviousPosts initialPosts={initialPosts} pinnedPost={pinnedPost}/>);
+            expect(getAllByTestId('pinned-post')).toHaveLength(1);
+            expect(getByTestId('pinned-post')).toHaveTextContent('Pinned one');
+            expect(getByTestId('pinned-post')).not.toHaveTextContent('Post 1');
+            const order = [...container.querySelectorAll('[data-testid^="post-header-"]')].map(n => n.textContent);
+            expect(order).toEqual(['Pinned one', 'Post 1', 'Post 2']);
+        });
+
+        it('renders the pinned post, and no spinner, when there are no other posts', () => {
+            const { getByTestId, queryByTestId } = render(<PreviousPosts initialPosts={[]} pinnedPost={pinnedPost}/>);
+            expect(getByTestId('pinned-post')).toHaveTextContent('Pinned one');
+            expect(queryByTestId('loading-spinner')).toBeNull();
+        });
+
+        it('renders no pinned wrapper without a pinned post', () => {
+            const { queryByTestId } = render(<PreviousPosts initialPosts={initialPosts}/>);
+            expect(queryByTestId('pinned-post')).toBeNull();
         });
     });
 

@@ -6,8 +6,9 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import styles from './PreviousPosts.module.scss';
 import ArchiveLink from "@/components/ArchiveLink";
 import { PostHeader } from '@/components/PostHeader';
+import PinnedPost from '@/components/PinnedPost';
 
-export default function PreviousPosts({ initialPosts = null }) {
+export default function PreviousPosts({ initialPosts = null, pinnedPost = null }) {
     const postDao = useDataContext().getPostDao();
     const [posts, setPosts] = useState(initialPosts || []);
 
@@ -34,10 +35,11 @@ export default function PreviousPosts({ initialPosts = null }) {
 
     return (
         <PageSection title="Previously" BgIcon={FileImage}>
-            {(posts.length == 0) && <LoadingSpinner/>}
-            {(posts.length > 0) &&
+            {(posts.length == 0 && !pinnedPost) && <LoadingSpinner/>}
+            {(posts.length > 0 || pinnedPost) &&
                 <>
                     <div className={styles.prevPosts}>
+                        {pinnedPost && <PinnedPost><PostHeader post={pinnedPost}/></PinnedPost>}
                         <PostHeaders posts={posts}/>
                     </div>
                     <ArchiveLink className={styles.archiveLink} prefetch={true}>

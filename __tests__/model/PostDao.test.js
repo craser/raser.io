@@ -9,7 +9,7 @@ jest.mock('/siteconfig.json', () => ({
         endpoints: {
             entries: {
                 entry: '/entries/{id}',
-                latest: '/entries/latest/{page}?pageSize={pageSize}',
+                latest: '/entries/latest/{page}?pageSize={pageSize}{exclude}',
                 next: '/entries/{id}/next',
                 previous: '/entries/{id}/prev',
                 bulk: '/entries/search/{numEntries}',
@@ -27,6 +27,23 @@ describe('PostDao', () => {
     beforeEach(() => {
         process.env.NEXT_PUBLIC_API_ROOT = 'http://dummyhost.com/api';
         global.fetch = jest.fn(async () => ({ ok: true, json: async () => [{ entryId: 4 }] }));
+    });
+
+    describe('getEntries', () => {
+        it('asks for the named entry to be left out when told to', async () => {
+            await new PostDao().getEntries(1, 30, { excludeEntryId: 42 });
+            expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/latest/1?pageSize=30&excludeEntryId=42');
+        });
+
+        it('leaves excludeEntryId out of the URL by default', async () => {
+            await new PostDao().getEntries(1, 30);
+            expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/latest/1?pageSize=30');
+        });
+
+        it('leaves a literal placeholder out of the URL that getLatestPost fetches', async () => {
+            await new PostDao().getLatestPost();
+            expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/latest/0?pageSize=1');
+        });
     });
 
     describe('getEntriesByTag', () => {

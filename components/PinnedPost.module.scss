@@ -1,0 +1,50 @@
+@import '@/styles/mixins.scss';
+
+.pinnedPost {
+    /* Small enough that the label is shorter than the shortest card (title, one line of intro, date). */
+    --label-font-size: 0.65em;
+    --label-gap: 12px;
+
+    @include small() {
+        --label-font-size: 0.6em;
+        --label-gap: 8px;
+    }
+
+    display: flex;
+    flex-direction: row;
+    column-gap: var(--label-gap);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+
+    .label {
+        /*
+         * The label is the border: a green band as tall as the card (the flex row stretches it), with
+         * the label's text in black inside it. Vertical text via writing-mode, turned 180deg so it reads
+         * bottom to top like the section titles, so the band really is one line wide and takes its own
+         * space in the layout rather than overlapping the card.
+         */
+        flex-grow: 0;
+        flex-shrink: 0;
+        margin: 0;
+        padding: 4px 2px;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        text-align: end; /* the rotation turns the end of the line into the top of the band */
+
+        font-size: var(--label-font-size);
+        line-height: var(--label-font-size);
+        font-family: var(--font-monospace);
+        font-weight: bold;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        background-color: var(--theme-pinned-band-bg);
+        color: var(--theme-pinned-band-text);
+    }
+
+    .content {
+        flex: 1;
+        min-width: 0;
+    }
+}

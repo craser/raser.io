@@ -18,6 +18,7 @@ loadDatabaseEnv();
 jest.setTimeout(30000);
 
 import Database from '@/lib/data/Database';
+import PostRepository from '@/lib/data/PostRepository';
 import { GET as getEntry } from '@/app/api/entries/[id]/route';
 import { GET as getLatest } from '@/app/api/entries/latest/[page]/route';
 import { GET as getNext } from '@/app/api/entries/[id]/next/route';
@@ -130,6 +131,33 @@ describe('GET /api/entries/latest/[page]', () => {
         const response = await getLatest(request(), routeContext({ page: '100000' }));
         expect(response.status).toBe(200);
         expect(await response.json()).toEqual([]);
+    });
+});
+
+describe('GET /api/entries/latest/[page] excludeEntryId', () => {
+    let getEntries;
+
+    beforeEach(() => {
+        getEntries = jest.spyOn(PostRepository.getInstance(), 'getEntries').mockResolvedValue([]);
+    });
+
+    afterEach(() => {
+        getEntries.mockRestore();
+    });
+
+    it('leaves out the entry named by excludeEntryId', async () => {
+        await getLatest(request('http://localhost/api/entries/latest/2?pageSize=5&excludeEntryId=77'), routeContext({ page: '2' }));
+        expect(getEntries).toHaveBeenCalledWith(2, 5, { excludeEntryId: 77 });
+    });
+
+    it('leaves nothing out without the parameter', async () => {
+        await getLatest(request('http://localhost/api/entries/latest/2?pageSize=5'), routeContext({ page: '2' }));
+        expect(getEntries).toHaveBeenCalledWith(2, 5, { excludeEntryId: null });
+    });
+
+    it('leaves nothing out when the value is not a number', async () => {
+        await getLatest(request('http://localhost/api/entries/latest/0?excludeEntryId=yes'), routeContext({ page: '0' }));
+        expect(getEntries).toHaveBeenCalledWith(0, 10, { excludeEntryId: null });
     });
 });
 
