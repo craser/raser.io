@@ -241,3 +241,27 @@ test('the plan lists uploads, unchanged files and tags', async () => {
     expect(text).toContain('unchanged: same.jpg');
     expect(text).toContain('tags: bikes, mtb');
 });
+
+test('accessibility problems in the HTML are printed as warnings, and the publish goes on (#133)', async () => {
+    dir = makePostFolder({
+        intro: '<img src="images/hero.jpg">',
+        body: '<iframe src="https://example.com/map"></iframe>',
+        files: { 'images/hero.jpg': 'jpg' }
+    });
+    const { publisher, log } = setup();
+
+    const result = await publisher.publish(dir);
+
+    expect(result.status).toBe('published');
+    const printed = log.join('\n');
+    expect(printed).toContain('Accessibility warnings');
+    expect(printed).toContain('intro.html: <img src="images/hero.jpg"> has no alt');
+    expect(printed).toContain('body.html: <iframe src="https://example.com/map"> has no title');
+});
+
+test('a post with no accessibility problems prints no warnings', async () => {
+    dir = makePostFolder({ intro: '<p>Hello</p>' });
+    const { publisher, log } = setup();
+    await publisher.publish(dir, { dryRun: true });
+    expect(log.join('\n')).not.toContain('Accessibility warnings');
+});

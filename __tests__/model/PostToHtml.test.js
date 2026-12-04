@@ -64,4 +64,42 @@ describe('PostToHtml', () => {
         expect(postHtml.getIntro()).toBeUndefined();
         expect(postHtml.getBody()).toBeUndefined();
     });
+
+    // Older posts' HTML predates the publish tool's accessibility warnings; fix what can be fixed as it renders (#133).
+    describe('accessibility fixes for older posts (#133)', () => {
+        it('titles an untitled iframe by the site it embeds', () => {
+            expect(html('<iframe src="https://www.strava.com/activities/1/embed/abc" width="590"></iframe>').getBody())
+                .toBe('<iframe title="Embedded content from strava.com" src="https://www.strava.com/activities/1/embed/abc" width="590"></iframe>');
+        });
+
+        it('titles an iframe whose title is blank', () => {
+            expect(html(`<iframe title="" src='https://player.vimeo.com/video/1'></iframe>`).getBody())
+                .toBe(`<iframe title="Embedded content from player.vimeo.com" src='https://player.vimeo.com/video/1'></iframe>`);
+        });
+
+        it('titles an iframe with no usable src generically', () => {
+            expect(html('<iframe srcdoc="<p>x</p>"></iframe>').getBody())
+                .toBe('<iframe title="Embedded content" srcdoc="<p>x</p>"></iframe>');
+        });
+
+        it('leaves an iframe that has a title alone', () => {
+            const titled = '<iframe src="https://example.com/map" title="Route map"></iframe>';
+            expect(html(titled).getBody()).toBe(titled);
+        });
+
+        it('makes an empty table header an ordinary cell, as in a table\'s top-left corner', () => {
+            expect(html('<table><tr><th></th><th>km</th></tr><tr><th>Mon</th><td>12</td></tr></table>').getBody())
+                .toBe('<table><tr><td></td><th>km</th></tr><tr><th>Mon</th><td>12</td></tr></table>');
+        });
+
+        it('counts a header holding only spaces or &nbsp; as empty, and keeps its attributes', () => {
+            expect(html('<th class="corner"> &nbsp; </th>').getBody()).toBe('<td class="corner"> &nbsp; </td>');
+        });
+
+        it('leaves headers with text, or with an element such as an image, alone', () => {
+            const headers = '<th>Day</th><th><img src="/km.png" alt="km"></th>';
+            expect(html(headers).getBody()).toBe(headers);
+        });
+    });
 });
+
