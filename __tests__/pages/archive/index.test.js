@@ -9,7 +9,7 @@ import SiteConfig from '@/lib/SiteConfig';
 const captured = {};
 
 jest.mock('@/lib/data/PostRepository', () => {
-    const repository = { getEntries: jest.fn() };
+    const repository = { getEntries: jest.fn(), getPinnedPost: jest.fn() };
     return {
         __esModule: true,
         default: { getInstance: () => repository }
@@ -44,6 +44,7 @@ describe('Archive index page', () => {
     beforeEach(() => {
         Object.keys(captured).forEach(k => delete captured[k]);
         repository.getEntries.mockReset();
+        repository.getPinnedPost.mockReset().mockResolvedValue(null);
     });
 
     describe('rendering', () => {
@@ -56,6 +57,12 @@ describe('Archive index page', () => {
             const initialEntries = [post(2), post(1)];
             render(<Archive initialEntries={initialEntries}/>);
             expect(captured.logEntries.initialEntries).toEqual(initialEntries);
+        });
+
+        it('hands the pinned post to LogEntries', () => {
+            const pinnedPost = post(9);
+            render(<Archive initialEntries={[post(1)]} pinnedPost={pinnedPost}/>);
+            expect(captured.logEntries.pinnedPost).toEqual(pinnedPost);
         });
 
         it('has LogEntries load from the second page, since the first is already rendered', () => {
@@ -73,7 +80,7 @@ describe('Archive index page', () => {
         it('reads the first page of posts from the database', async () => {
             repository.getEntries.mockResolvedValue([]);
             await getStaticProps();
-            expect(repository.getEntries).toHaveBeenCalledWith(0, pageSize);
+            expect(repository.getEntries).toHaveBeenCalledWith(0, pageSize, { skipPinned: true });
         });
 
         it('passes the posts to the page', async () => {
@@ -87,6 +94,19 @@ describe('Archive index page', () => {
             repository.getEntries.mockResolvedValue([{ ...post(2), body: 'BODY' }, { ...post(1), body: 'BODY' }]);
             const { props } = await getStaticProps();
             expect(props.initialEntries).toEqual([{ ...post(2), body: null, hasBody: true }, { ...post(1), body: null, hasBody: true }]);
+        });
+
+        it('passes the pinned post to the page, without its body', async () => {
+            repository.getEntries.mockResolvedValue([]);
+            repository.getPinnedPost.mockResolvedValue({ ...post(9), body: 'BODY' });
+            const { props } = await getStaticProps();
+            expect(props.pinnedPost).toEqual({ ...post(9), body: null, hasBody: true });
+        });
+
+        it('passes a null pinned post when none is pinned', async () => {
+            repository.getEntries.mockResolvedValue([]);
+            const { props } = await getStaticProps();
+            expect(props.pinnedPost).toBeNull();
         });
 
         it('revalidates on the configured interval', async () => {

@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import styles from './LogEntries.module.scss';
 import LoadingSpinner from "@/components/LoadingSpinner";
 import ReadPostView from "@/components/ReadPostView";
+import PinnedPost from "@/components/PinnedPost";
 import { useDataContext } from "@/components/api/DataProvider";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import { getPostLink } from "@/lib/util/Links";
@@ -18,9 +19,11 @@ function loadedMessage(count, isLastPage) {
 /**
  * Lists posts newest first, loading another page each time the reader nears the bottom, or presses the "Load more
  * posts" button there. A status line tells screen readers when a page is loading and how many posts it added (#132).
- * A page shorter than pageSize is the last. Given a tag, lists only the posts carrying that tag.
+ * A page shorter than pageSize is the last. A pinnedPost is shown first, and left out of the pages loaded after it. Given a tag, lists only the posts carrying that tag.
  */
-export default function LogEntries({ initialPage = 0, pageSize, initialEntries, tag = null }) {
+export default function LogEntries({ initialPage = 0, pageSize, initialEntries, tag = null, pinnedPost = null }) {
+    // The pinned post leads the list, so the pages loaded must not repeat it.
+    const skipPinned = Boolean(pinnedPost);
     const analytics = useAnalytics();
     const dataContext = useDataContext();
     const [entries, setEntries] = useState(initialEntries || []);
@@ -49,7 +52,7 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
         const postDao = dataContext.getPostDao();
         const request = tag
             ? postDao.getEntriesByTag(tag, pageNumber, pageSize)
-            : postDao.getEntries(pageNumber, pageSize);
+            : postDao.getEntries(pageNumber, pageSize, { skipPinned });
         return request
             .then(page => {
                 const isLastPage = page.length < pageSize;
@@ -66,7 +69,7 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
                 setStatus('');
                 setIsLoading(false);
             });
-    }, [setEntries, setIsLoading, dataContext, pageSize, tag]);
+    }, [setEntries, setIsLoading, dataContext, pageSize, tag, skipPinned]);
 
     /** Loads the next page, unless one is loading or there are no more. */
     const loadNextPage = useCallback((focusFirstPost = false) => {
@@ -112,6 +115,7 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
 
     return (
         <Fragment>
+            {pinnedPost && <PinnedPost><ReadPostView post={pinnedPost} showNextPrev={false}/></PinnedPost>}
             {entries.map(e => <ReadPostView key={e.entryId} post={e} showNextPrev={false}/>)}
             <div ref={pageBottomRef} className={styles.listingBottom} data-testid="listing-bottom">
                 {bottom}

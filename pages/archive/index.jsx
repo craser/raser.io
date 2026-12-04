@@ -10,7 +10,7 @@ import { toListedPost } from "@/lib/data/PostListings";
 import PageTitle from "@/components/PageTitle";
 import { withPageFlags } from "@/lib/flags/pageFlags";
 
-export default function Home({ initialEntries }) {
+export default function Home({ initialEntries, pinnedPost = null }) {
     const pageSize = new SiteConfig().getValue('staticGeneration.prerender.archiveEntries');
     // The first page arrives prerendered, so LogEntries carries on from the second.
     return (
@@ -18,7 +18,8 @@ export default function Home({ initialEntries }) {
             <PageTitle name="Archive"/>
             <StandardLayout content={
                 <SingleSectionContent content={
-                    <LogEntries initialEntries={initialEntries} initialPage={1} pageSize={pageSize}/>
+                    <LogEntries initialEntries={initialEntries} initialPage={1} pageSize={pageSize}
+                                pinnedPost={pinnedPost}/>
                 }/>
             } />
         </>
@@ -32,10 +33,15 @@ export default function Home({ initialEntries }) {
 async function getPageStaticProps() {
     const config = new SiteConfig();
     const pageSize = config.getValue('staticGeneration.prerender.archiveEntries');
-    const posts = await PostRepository.getInstance().getEntries(0, pageSize);
+    const repository = PostRepository.getInstance();
+    // The pinned post leads the page, so the pages after it skip it.
+    const [pinned, posts] = await Promise.all([
+        repository.getPinnedPost(),
+        repository.getEntries(0, pageSize, { skipPinned: true })
+    ]);
     const initialEntries = posts.map(toListedPost);
     return {
-        props: { initialEntries },
+        props: { initialEntries, pinnedPost: pinned ? toListedPost(pinned) : null },
         revalidate: config.getValue('staticGeneration.prerender.revalidateSeconds')
     };
 }
