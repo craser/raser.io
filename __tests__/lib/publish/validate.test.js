@@ -5,7 +5,7 @@
  * @jest-environment node
  */
 
-import { validatePostFolder } from '@/lib/publish/validate';
+import { findAccessibilityWarnings, validatePostFolder } from '@/lib/publish/validate';
 
 const file = (path) => ({ path, name: path.split('/').pop() });
 
@@ -69,4 +69,50 @@ test('reports every problem at once', () => {
     const errors = validatePostFolder(folder({ post: { title: '', titleImage: 'images/nope.jpg' }, intro: null }));
 
     expect(errors).toHaveLength(3);
+});
+
+describe('findAccessibilityWarnings (#133)', () => {
+    const warnings = (intro, body = '') => findAccessibilityWarnings(folder({ intro, body }));
+
+    test('well-formed HTML has no warnings', () => {
+        expect(warnings(
+            '<img src="images/hero.jpg" alt="The trailhead">',
+            '<iframe src="https://example.com/map" title="Route map"></iframe>'
+            + '<table><tr><th>Day</th><th><abbr title="kilometres">km</abbr></th></tr></table>'
+        )).toEqual([]);
+    });
+
+    test('an image with empty alt is fine: it says the image is decorative', () => {
+        expect(warnings('<img src="images/hero.jpg" alt="">')).toEqual([]);
+    });
+
+    test.each([
+        ['an image with no alt', '<img src="images/hero.jpg">', 'intro.html: <img src="images/hero.jpg"> has no alt'],
+        ['an iframe with no title', '<iframe src="https://example.com/map"></iframe>',
+            'intro.html: <iframe src="https://example.com/map"> has no title'],
+        ['an iframe with a blank title', `<iframe title=' ' src='https://example.com/map'></iframe>`,
+            'intro.html: <iframe src="https://example.com/map"> has no title'],
+        ['an empty table header', '<table><tr><th></th><th>km</th></tr></table>', 'intro.html: a table has an empty <th>'],
+        ['a table header holding only a space', '<table><tr><th> &nbsp; </th></tr></table>', 'intro.html: a table has an empty <th>'],
+    ])('warns about %s', (_, html, message) => {
+        const found = warnings(html);
+        expect(found).toHaveLength(1);
+        expect(found[0]).toContain(message);
+    });
+
+    test('names the file each problem is in, and finds every one', () => {
+        expect(warnings('<img src="a.jpg"><img src="b.jpg">', '<th></th>')).toEqual([
+            expect.stringContaining('intro.html: <img src="a.jpg">'),
+            expect.stringContaining('intro.html: <img src="b.jpg">'),
+            expect.stringContaining('body.html: a table has an empty <th>'),
+        ]);
+    });
+
+    test('a missing intro.html has no warnings; validatePostFolder reports it', () => {
+        expect(findAccessibilityWarnings(folder({ intro: null }))).toEqual([]);
+    });
+
+    test('they are warnings, not problems: the folder still validates', () => {
+        expect(validatePostFolder(folder({ intro: '<img src="images/hero.jpg">' }))).toEqual([]);
+    });
 });

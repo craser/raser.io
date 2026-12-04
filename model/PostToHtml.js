@@ -1,5 +1,6 @@
 // ABOUTME: Renders a post's intro and body as page-ready HTML, making relative href/src URLs root-relative.
-// ABOUTME: YouTube embeds become click-to-play thumbnails. Components read post HTML here, not from raw fields.
+// ABOUTME: YouTube embeds become click-to-play thumbnails, and untitled iframes and empty table headers are fixed for
+// ABOUTME: screen readers. Components read post HTML here, not from raw fields.
 
 /**
  * Renders a Post's content as HTML that's ready to drop into the page.
@@ -13,8 +14,13 @@
  *
  * YouTube iframes become click-to-play thumbnails (see YouTubeFacade), so a
  * post with a video doesn't load YouTube's player until someone wants to watch.
+ *
+ * Older posts predate the publish tool's accessibility warnings (#133), so two problems are fixed as they render:
+ * an iframe without a title is titled by the site it embeds, and an empty table header, such as a table's top-left
+ * corner, becomes an ordinary cell.
  */
 import { YouTubeFacade } from "@/lib/html/YouTubeFacade";
+import { getAttribute, isEmptyCell, TABLE_HEADER } from "@/lib/html/tags";
 
 export default class PostToHtml {
     // Matches an href or src attribute value, quoted with either ' or ".
@@ -48,6 +54,25 @@ export default class PostToHtml {
                 ? `${prefix}${quote}/${url}${quote}`
                 : attr;
         });
-        return YouTubeFacade.replaceEmbeds(rooted);
+        return PostToHtml.#fixEmptyHeaders(PostToHtml.#titleIframes(YouTubeFacade.replaceEmbeds(rooted)));
+    }
+
+    static #titleIframes(html) {
+        return html.replace(/<iframe\b[^>]*>/gi, (iframe) => {
+            if (getAttribute(iframe, 'title')?.trim()) {
+                return iframe;
+            }
+            const host = (getAttribute(iframe, 'src') ?? '').match(/^(?:https?:)?\/\/(?:www\.)?([^/:?#]+)/i)?.[1];
+            const title = host ? `Embedded content from ${host}` : 'Embedded content';
+            return iframe
+                .replace(/\stitle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)/i, '')
+                .replace(/^<iframe/i, `<iframe title="${title}"`);
+        });
+    }
+
+    static #fixEmptyHeaders(html) {
+        return html.replace(TABLE_HEADER, (cell, open, contents) => isEmptyCell(contents)
+            ? `${open.replace(/^<th/i, '<td')}${contents}</td>`
+            : cell);
     }
 }
