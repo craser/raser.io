@@ -1,26 +1,22 @@
-import { useFlags, withLDProvider } from "launchdarkly-react-client-sdk";
-import SiteConfig from "@/lib/SiteConfig";
-import { FLAG_CONTEXT } from "@/lib/flags/flagContext";
+// ABOUTME: Hands each page's feature flags (evaluated on the server, see lib/flags/pageFlags) to its components.
+// ABOUTME: No flag SDK runs in the browser; a page that passed no flags gets every flag off.
+import { createContext, useContext } from "react";
+
+const NO_FLAGS = {};
+const FlagContext = createContext(NO_FLAGS);
 
 export function useFeatureFlags() {
-    return useFlags();
+    return useContext(FlagContext);
 }
 
 export function useFeatureEnabled(feature) {
-    const flags = useFeatureFlags();
-    let enabled = feature in flags && flags[feature];
-    console.log(`feature ${feature} enabled? ${enabled}`);
-    return enabled;
+    return useFeatureFlags()[feature] === true;
 }
 
-const siteConfig = new SiteConfig();
-const config = {
-    clientSideID: siteConfig.getValue('launchdarkly.clientSideId'),
-    context: FLAG_CONTEXT
-};
-
-function FeatureFlagProvider({ children }) {
-    return children;
+export default function FeatureFlagProvider({ flags, children }) {
+    return (
+        <FlagContext.Provider value={flags ?? NO_FLAGS}>
+            {children}
+        </FlagContext.Provider>
+    );
 }
-
-export default withLDProvider(config)(FeatureFlagProvider);

@@ -17,7 +17,7 @@ const lato = Lato({ subsets: ['latin'], weight: ['400', '700'], style: ['normal'
 
 export default function App({ Component, pageProps }) {
     return (
-        <FeatureFlagProvider>
+        <FeatureFlagProvider flags={pageProps.flags}>
             {/* On :root, not a wrapper element, so portaled modals get the fonts too. */}
             <style jsx global>{`
                 :root {

@@ -10,6 +10,7 @@ import FeatureEnabled from "@/components/flags/FeatureEnabled";
 import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
 import PageTitle from "@/components/PageTitle";
+import { withPageFlags } from "@/lib/flags/pageFlags";
 
 /** The latest post, plus the five shown under "Previously". */
 const FRONT_PAGE_POSTS = 6;
@@ -36,7 +37,7 @@ export default function Home({ latestPost, recentPosts }) {
  * Errors are left to propagate: during revalidation Next.js then keeps serving the
  * last good page rather than caching an empty one.
  */
-export async function getStaticProps() {
+async function getPageStaticProps() {
     const entries = await PostRepository.getInstance().getEntries(0, FRONT_PAGE_POSTS);
     return {
         props: {
@@ -46,3 +47,5 @@ export async function getStaticProps() {
         revalidate: new SiteConfig().getValue('staticGeneration.prerender.revalidateSeconds')
     };
 }
+
+export const getStaticProps = withPageFlags(getPageStaticProps);

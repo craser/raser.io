@@ -2,13 +2,7 @@
 // ABOUTME: PostMetaInfo depends on neither auth nor PostViewContext, so no auth or view-context mocks are needed.
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { useFlags } from 'launchdarkly-react-client-sdk';
 import PostMetaInfo from '@/components/PostMetaInfo';
-
-jest.mock('launchdarkly-react-client-sdk', () => ({
-    useFlags: jest.fn(),
-    withLDProvider: (config) => (Component) => Component
-}));
 
 // jest-css-modules-transform compiles this file's real Sass, which can't resolve the
 // "@/" alias used by Post.module.scss's own @import. Mocked here the same way other
@@ -26,7 +20,6 @@ const mockPost = {
 describe('PostMetaInfo', () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        useFlags.mockReturnValue({ postCommentCount: true });
     });
 
     it('renders the post details row', () => {
