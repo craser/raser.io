@@ -24,7 +24,9 @@ export default function SearchButton({ className }) {
         return null;
     } else {
         return (
-            <NavButton data-testid="search-button" Icon={Search} onClick={showSearchUi}>
+            // aria-keyshortcuts tells screen readers about SearchProvider's shortcut.
+            <NavButton data-testid="search-button" Icon={Search} onClick={showSearchUi}
+                       aria-keyshortcuts="Meta+K Control+K">
                 Search
             </NavButton>
         )

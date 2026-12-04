@@ -67,3 +67,16 @@ test('Tab and Shift+Tab leave the search box when no completion is on offer (#11
     await page.keyboard.press('Tab');
     await expect(input).not.toBeFocused();
 });
+
+test('Ctrl+K opens search, and a bare / no longer does (#131)', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('post-title').first()).toBeVisible({ timeout: 30000 });
+    const dialog = page.getByRole('dialog', { name: 'Search posts' });
+
+    await page.keyboard.press('/');
+    await expect(dialog).toBeHidden();
+
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Search posts' })).toBeFocused();
+});

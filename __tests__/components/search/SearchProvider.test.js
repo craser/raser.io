@@ -66,28 +66,48 @@ describe('SearchProvider', () => {
         expect(mockPostDao.getSearchStubs).toHaveBeenCalledTimes(1);
     });
 
-    it('loads the search index when / is pressed', async () => {
+    // The shortcut is Cmd+K or Ctrl+K: a bare "/" could be set off by speech input (WCAG 2.1.4, #131).
+    function pressShortcut(target, init = { key: 'k', metaKey: true }) {
+        const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+        act(() => { target.dispatchEvent(event); });
+        return event;
+    }
+
+    it.each([
+        ['Cmd+K', { key: 'k', metaKey: true }],
+        ['Ctrl+K', { key: 'k', ctrlKey: true }],
+        ['Ctrl+K with Caps Lock on', { key: 'K', ctrlKey: true }],
+    ])('opens search and loads the index on %s', async (_, init) => {
         render(<SearchProvider><ContextProbe/></SearchProvider>);
-        act(() => document.dispatchEvent(new KeyboardEvent('keyup', { key: '/' })));
+        const event = pressShortcut(document.body, init);
         await act(async () => {});
-        expect(mockPostDao.getSearchStubs).toHaveBeenCalledTimes(1);
         expect(context.isUiVisible()).toBe(true);
+        expect(mockPostDao.getSearchStubs).toHaveBeenCalledTimes(1);
+        // The browser's own Ctrl+K (focus its search box) is not also run.
+        expect(event.defaultPrevented).toBe(true);
     });
 
-    it('does not open search when / is typed into an input', async () => {
-        render(<SearchProvider><ContextProbe/><input data-testid="field"/></SearchProvider>);
-        const field = document.querySelector('[data-testid="field"]');
-        act(() => { field.dispatchEvent(new KeyboardEvent('keyup', { key: '/', bubbles: true })); });
+    it.each([
+        ['a bare /', { key: '/' }],
+        ['a bare k', { key: 'k' }],
+        ['Cmd+Shift+K', { key: 'K', metaKey: true, shiftKey: true }],
+        ['Ctrl+Alt+K', { key: 'k', ctrlKey: true, altKey: true }],
+    ])('does not open search on %s', async (_, init) => {
+        render(<SearchProvider><ContextProbe/></SearchProvider>);
+        const event = pressShortcut(document.body, init);
+        act(() => { document.body.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, ...init })); });
+        await act(async () => {});
+        expect(context.isUiVisible()).toBe(false);
+        expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('does not open search from inside a text field, such as Ask\'s question box', async () => {
+        render(<SearchProvider><ContextProbe/><textarea data-testid="field"/></SearchProvider>);
+        const event = pressShortcut(document.querySelector('[data-testid="field"]'));
         await act(async () => {});
         expect(context.isUiVisible()).toBe(false);
         expect(mockPostDao.getSearchStubs).not.toHaveBeenCalled();
-    });
-
-    it('opens search when / is typed on the document body', async () => {
-        render(<SearchProvider><ContextProbe/></SearchProvider>);
-        act(() => { document.body.dispatchEvent(new KeyboardEvent('keyup', { key: '/', bubbles: true })); });
-        await act(async () => {});
-        expect(context.isUiVisible()).toBe(true);
+        expect(event.defaultPrevented).toBe(false);
     });
 
     it('loads the search index only once, however often search is opened', async () => {

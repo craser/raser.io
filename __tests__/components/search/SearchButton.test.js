@@ -52,4 +52,10 @@ describe('SearchButton', () => {
         getByTestId('search-button').click();
         expect(context.showSearchUi).toHaveBeenCalledWith(true);
     });
+
+    it('tells assistive tech its keyboard shortcut, Cmd+K or Ctrl+K (#131)', () => {
+        mockSearchContext(true);
+        const { getByTestId } = render(<SearchButton/>);
+        expect(getByTestId('search-button')).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K');
+    });
 });

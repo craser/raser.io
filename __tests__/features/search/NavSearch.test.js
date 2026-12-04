@@ -79,10 +79,10 @@ describe('Navigation Search', () => {
         expect(await result.findByTestId('search-ui')).not.toBeFalsy();
     });
 
-    test('Typing a / should show the UI, including the text input & results', async () => {
+    test('Pressing Ctrl+K should show the UI, including the text input & results', async () => {
         const result = await renderScaffold();
-        await act(() => {
-            userEvent.type(result.container, '/');
+        await act(async () => {
+            await userEvent.keyboard('{Control>}k{/Control}');
         });
         expect(await result.findByTestId('search-ui')).not.toBeFalsy();
         expect(await result.findByTestId('search-input')).not.toBeFalsy();
