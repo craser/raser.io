@@ -44,7 +44,9 @@ jest.mock('/blog/maps/map', () => {
 
 jest.mock('@/components/maps/TrailHeadCard', () => {
     return function MockTrailHeadCard({ trail, hideTrailCard }) {
-        return <div data-testid={`trail-card-${trail.fileName}`} onClick={hideTrailCard}/>;
+        return <div data-testid={`trail-card-${trail.fileName}`}>
+            <button type="button" onClick={hideTrailCard}>Close {trail.fileName}</button>
+        </div>;
     };
 });
 
@@ -93,13 +95,13 @@ describe('TrailHeadMap', () => {
         expect(getByTestId(`trail-card-${second.location.fileName}`)).toBeInTheDocument();
     });
 
-    it('hides a card when it is clicked', () => {
+    it('hides a card when it is closed', () => {
         const { getByTestId, queryByTestId } = renderLoadedMap();
         const [first, second] = mockDmgMaps[0].marks;
         act(() => first.click());
         act(() => second.click());
 
-        act(() => getByTestId(`trail-card-${first.location.fileName}`).click());
+        act(() => getByTestId(`trail-card-${first.location.fileName}`).querySelector('button').click());
 
         expect(queryByTestId(`trail-card-${first.location.fileName}`)).toBeNull();
         expect(getByTestId(`trail-card-${second.location.fileName}`)).toBeInTheDocument();
