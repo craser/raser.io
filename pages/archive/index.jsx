@@ -8,6 +8,7 @@ import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
 import { toListedPost } from "@/lib/data/PostListings";
 import PageTitle from "@/components/PageTitle";
+import { withPageFlags } from "@/lib/flags/pageFlags";
 
 export default function Home({ initialEntries }) {
     const pageSize = new SiteConfig().getValue('staticGeneration.prerender.archiveEntries');
@@ -28,7 +29,7 @@ export default function Home({ initialEntries }) {
  * Errors are left to propagate: during revalidation Next.js then keeps serving the
  * last good page rather than caching an empty one.
  */
-export async function getStaticProps() {
+async function getPageStaticProps() {
     const config = new SiteConfig();
     const pageSize = config.getValue('staticGeneration.prerender.archiveEntries');
     const posts = await PostRepository.getInstance().getEntries(0, pageSize);
@@ -38,3 +39,5 @@ export async function getStaticProps() {
         revalidate: config.getValue('staticGeneration.prerender.revalidateSeconds')
     };
 }
+
+export const getStaticProps = withPageFlags(getPageStaticProps);

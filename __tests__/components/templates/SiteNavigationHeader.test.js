@@ -2,13 +2,19 @@
 // ABOUTME: The userLogin flag is mocked ON so the nav is held to staying clean even if the flag is still live.
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
-import { useFlags } from 'launchdarkly-react-client-sdk';
 import SiteNavigationHeader from '@/components/templates/SiteNavigationHeader';
+import FeatureFlagProvider from '@/components/flags/FeatureFlagProvider';
 
-jest.mock('launchdarkly-react-client-sdk', () => ({
-    useFlags: jest.fn(),
-    withLDProvider: (config) => (Component) => Component
-}));
+// userLogin deliberately ON. The nav must stay free of login controls regardless.
+const ALL_ON = { navSearch: true, webRagChat: true, userLogin: true };
+
+function renderNav(flags = ALL_ON) {
+    return render(
+        <FeatureFlagProvider flags={flags}>
+            <SiteNavigationHeader/>
+        </FeatureFlagProvider>
+    );
+}
 
 // SearchButton reaches for the search context, which is not what this test is about.
 jest.mock('@/components/search/SearchButton', () => {
@@ -30,45 +36,37 @@ jest.mock('@/components/theme/HighContrastToggle', () => {
 });
 
 describe('SiteNavigationHeader', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
-        // userLogin deliberately ON. The nav must stay free of login controls regardless.
-        useFlags.mockReturnValue({ navSearch: true, webRagChat: true, userLogin: true });
-    });
-
     it('renders the search control', () => {
-        const { getByTestId } = render(<SiteNavigationHeader/>);
+        const { getByTestId } = renderNav();
         expect(getByTestId('mock-search-button')).toBeInTheDocument();
     });
 
     it('renders the High Contrast Mode toggle to the right of search', () => {
-        const { getByTestId } = render(<SiteNavigationHeader/>);
+        const { getByTestId } = renderNav();
         const items = Array.from(getByTestId('site-nav').children);
         expect(items[2]).toContainElement(getByTestId('mock-high-contrast-toggle'));
         expect(items[0]).toContainElement(getByTestId('mock-search-button'));
     });
 
     it('renders the Ask button after search when webRagChat is on', () => {
-        const { getByTestId } = render(<SiteNavigationHeader/>);
+        const { getByTestId } = renderNav();
         const items = Array.from(getByTestId('site-nav').children);
         expect(items[1]).toContainElement(getByTestId('mock-ask-button'));
     });
 
     it('renders no Ask button when webRagChat is off', () => {
-        useFlags.mockReturnValue({ navSearch: true, webRagChat: false });
-        const { queryByTestId } = render(<SiteNavigationHeader/>);
+        const { queryByTestId } = renderNav({ navSearch: true, webRagChat: false });
         expect(queryByTestId('mock-ask-button')).toBeNull();
     });
 
     it('still renders the High Contrast Mode toggle when search is off', () => {
-        useFlags.mockReturnValue({ navSearch: false });
-        const { getByTestId, queryByTestId } = render(<SiteNavigationHeader/>);
+        const { getByTestId, queryByTestId } = renderNav({ navSearch: false });
         expect(queryByTestId('mock-search-button')).toBeNull();
         expect(getByTestId('mock-high-contrast-toggle')).toBeInTheDocument();
     });
 
     it('renders no authentication controls, even with the userLogin flag on', () => {
-        const { getByTestId } = render(<SiteNavigationHeader/>);
+        const { getByTestId } = renderNav();
         expect(getByTestId('site-nav').children.length).toBe(3);
     });
 });

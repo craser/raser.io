@@ -4,6 +4,7 @@
 import SinglePostPage from "@/components/pages/SinglePostPage"
 import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
+import { withPageFlags } from "@/lib/flags/pageFlags";
 
 export default function PostIdParamPage({ post }) {
     return <SinglePostPage post={post}/>;
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
  * Errors are left to propagate: during revalidation Next.js then keeps serving the last good page
  * rather than caching an empty one.
  */
-export async function getStaticProps({ params }) {
+async function getPageStaticProps({ params }) {
     const revalidate = new SiteConfig().getValue('staticGeneration.prerender.revalidateSeconds');
     const post = await PostRepository.getInstance().getPostById(params.postId);
     if (!post) {
@@ -38,3 +39,5 @@ export async function getStaticProps({ params }) {
         revalidate
     };
 }
+
+export const getStaticProps = withPageFlags(getPageStaticProps);

@@ -9,6 +9,7 @@ import SiteConfig from "@/lib/SiteConfig";
 import { toListedPost } from "@/lib/data/PostListings";
 import styles from './TagPage.module.scss';
 import PageTitle from "@/components/PageTitle";
+import { withPageFlags } from "@/lib/flags/pageFlags";
 
 /**
  * Lists the posts carrying one tag, newest first, laid out like the archive.
@@ -48,7 +49,7 @@ export async function getStaticPaths() {
  * Errors are left to propagate: during revalidation Next.js then keeps serving the
  * last good page rather than caching an empty one.
  */
-export async function getStaticProps({ params }) {
+async function getPageStaticProps({ params }) {
     const config = new SiteConfig();
     const pageSize = config.getValue('staticGeneration.prerender.archiveEntries');
     const posts = await PostRepository.getInstance().getEntriesByTag(params.tag, 0, pageSize);
@@ -58,3 +59,5 @@ export async function getStaticProps({ params }) {
         revalidate: config.getValue('staticGeneration.prerender.revalidateSeconds')
     };
 }
+
+export const getStaticProps = withPageFlags(getPageStaticProps);
