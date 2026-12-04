@@ -107,7 +107,38 @@ describe('parseArgs --reindex', () => {
     });
 });
 
+describe('parseArgs --pull', () => {
+    test('--pull names the entry to rebuild a folder for', () => {
+        expect(parseArgs(['--pull', '3422'])).toEqual({ command: 'pull', entryId: 3422, to: null });
+    });
+
+    test('--to chooses the folder', () => {
+        expect(parseArgs(['--pull', '3422', '--to', 'posts/portfolio'])).toEqual({ command: 'pull', entryId: 3422, to: 'posts/portfolio' });
+    });
+
+    test.each([
+        [['--pull']],
+        [['--pull', 'abc']],
+        [['--pull', 'posts/x']],
+        [['--pull', '3422', '--to']],
+        [['--to', 'posts/x']],
+        [['--pull', '3422', 'posts/x']],
+        [['--pull', '3422', '--yes']],
+        [['--pull', '3422', '--gen', 'x']],
+        [['--pull', '3422', '--reindex']]
+    ])('%p is a usage error', (argv) => {
+        const result = parseArgs(argv);
+
+        expect(result.command).toBe('usage');
+        expect(result.error).toEqual(expect.any(String));
+    });
+});
+
 describe('REQUIRED_ENV and USAGE', () => {
+    test('usage mentions --pull', () => {
+        expect(USAGE).toContain('--pull <entry-id>');
+    });
+
     test('the OpenAI key is required', () => {
         expect(REQUIRED_ENV).toContain('PUBLISH_OPENAI_API_KEY');
     });

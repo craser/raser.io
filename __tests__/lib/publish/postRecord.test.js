@@ -29,6 +29,10 @@ describe('timestamps', () => {
 });
 
 describe('buildPostRecord', () => {
+    test('keeps the seconds of a datePosted that gives them', () => {
+        expect(buildPostRecord(folder(), { ...TIMES, datePosted: '2007-06-21 17:15:09' }).datePosted).toBe('2007-06-21 17:15:09');
+    });
+
     test('maps the post fields and fixed values', () => {
         const record = buildPostRecord(folder({ via: { url: 'https://v.example', title: 'V', text: 'via' } }), TIMES);
 

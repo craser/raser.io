@@ -1,4 +1,4 @@
-// ABOUTME: Command line entry point for `npm run blog-post`: scaffolds, publishes and deletes posts.
+// ABOUTME: Command line entry point for `npm run blog-post`: scaffolds, publishes, deletes and pulls posts.
 // ABOUTME: Bundled into bin/blog-post.mjs by `npm run build:publish`; holds wiring only, the logic is in lib/publish.
 
 import { spawnSync } from 'node:child_process';
@@ -14,9 +14,12 @@ import CdnStore from '@/lib/publish/CdnStore';
 import Deleter from '@/lib/publish/Deleter';
 import { isYes, ledgerCutoff, parseArgs, relaunchCommand, resolvePostDir, relaunchDecision, RELAUNCH_MARKER, USAGE } from '@/lib/publish/cli';
 import { createPostScaffold } from '@/lib/publish/PostScaffold';
+import PostReader from '@/lib/publish/PostReader';
 import PostWriter from '@/lib/publish/PostWriter';
 import PublishError from '@/lib/publish/PublishError';
 import Publisher from '@/lib/publish/Publisher';
+import Puller from '@/lib/publish/Puller';
+import { folderNameFor } from '@/lib/publish/pulledFolder';
 
 // After bundling this is bin/blog-post.mjs, the file to re-run under op run. bin/ and scripts/
 // sit at the same depth, so the repo root is one level up either way.
@@ -112,6 +115,44 @@ async function deletePost({ target, dryRun, yes, purgeFiles }) {
     });
 }
 
+/**
+ * Rebuilds a post folder from the published post. Only reads the database; the post's files come from the public CDN.
+ */
+async function pullPost({ entryId, to }) {
+    const pool = new pg.Pool({ connectionString: process.env.PUBLISH_DATABASE_URL });
+    try {
+        const reader = new PostReader({ pool });
+        let dir;
+        if (to) {
+            dir = resolvePostDir(to, process.env, process.cwd());
+        } else {
+            const post = await reader.getPost(entryId);
+            if (!post) {
+                throw new PublishError(`There is no entry ${entryId}.`);
+            }
+            dir = path.join(POSTS_ROOT, folderNameFor(post));
+        }
+        const result = await new Puller({ reader, log: line => console.log(line) }).pull(entryId, dir);
+        const shown = path.relative(process.cwd(), result.dir);
+        console.log(`Pulled entry ${entryId} into ${shown.startsWith('..') ? result.dir : shown}/`);
+        printList('Warnings:', result.warnings);
+        printList('A publish would refuse this folder until these are fixed:', result.problems);
+        printList('Republishing it as it is would change:', result.differences);
+        if (result.problems.length === 0 && result.differences.length === 0) {
+            console.log('Republishing it unchanged would leave the post as it is.');
+        }
+        return 0;
+    } finally {
+        await pool.end();
+    }
+}
+
+function printList(heading, lines) {
+    if (lines.length > 0) {
+        console.log([heading, ...lines.map(line => `  - ${line}`)].join('\n'));
+    }
+}
+
 async function reindex({ entryId }) {
     return withServices(async ({ indexer, postIndex }) => {
         const { checked, reindexed, embeddingTokens } = await indexer.sync({ entryId: entryId ?? undefined });
@@ -145,6 +186,9 @@ async function main(argv) {
     }
     if (args.command === 'reindex') {
         return reindex(args);
+    }
+    if (args.command === 'pull') {
+        return pullPost(args);
     }
     return args.command === 'delete' ? deletePost(args) : publish(args);
 }
