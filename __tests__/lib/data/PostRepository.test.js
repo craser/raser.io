@@ -10,7 +10,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { loadDatabaseEnv } from '../../support/database-env';
+import { loadDatabaseEnv } from '@/lib/data/loadDatabaseEnv';
 
 loadDatabaseEnv();
 

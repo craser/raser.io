@@ -25,6 +25,33 @@
   - `npm run dev-prod` (starts local dev pointing to prod back-end API)
 
 
+## The local database
+
+Development runs against a CockroachDB node in Docker, matching the version production runs
+(`docker-compose.yml`). `DATABASE_URL` in `.env.local` points at it, and `PROD_DATABASE_URL` holds
+production, which only `npm run devdb:pull` reads. Docker Desktop must be running.
+
+```bash
+# Start the database. Serves SQL on 26257, with a console on http://localhost:8080
+npm run devdb:start
+
+# Replace everything in the local database with a copy of production
+npm run devdb:pull
+
+# Stop the database. The data stays in the container's volume
+npm run devdb:stop
+```
+
+`npm run devdb:pull` refuses to run unless `DATABASE_URL` points at this machine, because it drops
+every table in the target before it writes. It only reads production.
+
+Every checkout and worktree shares the one container and volume: `docker-compose.yml` fixes the
+Compose project name as `raserio`.
+
+Note that `vercel env pull` rewrites `.env.local` and will put the production `DATABASE_URL`
+back. Restore the two database variables afterwards.
+
+
 ## Testing
 
 This project enforces comprehensive test coverage to maintain code quality.

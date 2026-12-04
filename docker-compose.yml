@@ -1,0 +1,27 @@
+# ABOUTME: Local development services for raser.io.
+# ABOUTME: Runs a single-node CockroachDB matching the version the production database runs.
+
+# Fixed, so every checkout and worktree shares one database container and volume, rather than each
+# folder getting its own empty one.
+name: raserio
+
+services:
+    db:
+        image: cockroachdb/cockroach:v26.2.5
+        # Single node, no certificates. This database holds a copy of production data
+        # for development only, so it never leaves this machine and needs no auth.
+        command: start-single-node --insecure
+        ports:
+            - "26257:26257"
+            - "8080:8080"
+        volumes:
+            - cockroach-data:/cockroach/cockroach-data
+        healthcheck:
+            test: ["CMD", "cockroach", "sql", "--insecure", "--execute", "SELECT 1"]
+            interval: 5s
+            timeout: 5s
+            retries: 12
+            start_period: 10s
+
+volumes:
+    cockroach-data:
