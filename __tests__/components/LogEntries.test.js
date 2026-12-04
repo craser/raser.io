@@ -1,6 +1,8 @@
 // ABOUTME: Guards the props LogEntries hands to ReadPostView for each list entry, and its page loading.
-// ABOUTME: List entries render without next/prev navigation; reaching the bottom loads the next page.
-import { act, render, waitFor } from '@testing-library/react';
+// ABOUTME: List entries render without next/prev navigation; reaching the bottom, or the "Load more posts" button, loads
+// ABOUTME: the next page, and a status line tells screen readers what loaded (#132).
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import LogEntries from '@/components/LogEntries';
 
@@ -9,7 +11,10 @@ const mockReadPostViewProps = [];
 jest.mock('@/components/ReadPostView', () => {
     return function MockReadPostView(props) {
         mockReadPostViewProps.push(props);
-        return <div data-testid={`mock-read-post-view-${props.post.entryId}`}/>;
+        // Like the real post, its first link is its title, to the post.
+        return <div data-testid={`mock-read-post-view-${props.post.entryId}`}>
+            <a href={`/archive/${props.post.entryId}`}>{props.post.title || props.post.entryId}</a>
+        </div>;
     };
 });
 
@@ -87,14 +92,14 @@ describe('LogEntries', () => {
         mockPostDao.getEntries
             .mockResolvedValueOnce([{ entryId: 'PAGE_0' }])
             .mockResolvedValueOnce([{ entryId: 'PAGE_1' }]);
-        const { findByTestId } = render(<LogEntries initialPage={0} pageSize={30}/>);
+        const { findByTestId } = render(<LogEntries initialPage={0} pageSize={1}/>);
 
         await act(async () => liveObserver(observers).reachBottom());
         expect(await findByTestId('mock-read-post-view-PAGE_0')).toBeInTheDocument();
         await act(async () => liveObserver(observers).reachBottom());
         expect(await findByTestId('mock-read-post-view-PAGE_1')).toBeInTheDocument();
 
-        expect(mockPostDao.getEntries.mock.calls).toEqual([[0, 30], [1, 30]]);
+        expect(mockPostDao.getEntries.mock.calls).toEqual([[0, 1], [1, 1]]);
     });
 
     it('does not request another page while one is still loading', async () => {
@@ -126,7 +131,7 @@ describe('LogEntries', () => {
 
     it('marks the bottom of the list, which it watches to load the next page', () => {
         const observers = controllableObserver();
-        const { getByTestId } = render(<LogEntries initialEntries={mockEntries} pageSize={10}/>);
+        const { getByTestId } = render(<LogEntries initialEntries={mockEntries} pageSize={1}/>);
         expect(liveObserver(observers).observed).toContain(getByTestId('listing-bottom'));
     });
 
@@ -152,17 +157,93 @@ describe('LogEntries', () => {
     });
 
     describe('the bottom of the listing', () => {
-        it('hides its decorative "• • •" from screen readers (#128)', async () => {
-            const { findByText } = render(<LogEntries initialPage={0} pageSize={30}/>);
+        it('ends the finished list with a "• • •" hidden from screen readers (#128)', async () => {
+            const { findByText } = render(<LogEntries initialEntries={mockEntries} initialPage={1} pageSize={30}/>);
             expect((await findByText('• • •')).closest('[aria-hidden="true"]')).not.toBeNull();
         });
 
-        it('still tells screen readers when the next page is loading', async () => {
+        it('says the next page is loading, once: the spinner is only for show', async () => {
             mockPostDao.getEntries.mockReturnValue(new Promise(() => {}));
             scrollToBottomOnObserve();
-            const { findByRole } = render(<LogEntries initialPage={0} pageSize={30}/>);
-            const spinner = await findByRole('status', { name: 'Loading' });
-            expect(spinner.closest('[aria-hidden="true"]')).toBeNull();
+            render(<LogEntries initialPage={0} pageSize={30}/>);
+            await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Loading more posts'));
+            expect(screen.getAllByRole('status')).toHaveLength(1);
+        });
+    });
+
+    describe('loading more posts (#132)', () => {
+        const page = (...ids) => ids.map(id => ({ entryId: id, title: `Title ${id}` }));
+
+        it('offers a "Load more posts" button', () => {
+            render(<LogEntries initialEntries={mockEntries} initialPage={1} pageSize={1}/>);
+            expect(screen.getByRole('button', { name: 'Load more posts' })).toBeInTheDocument();
+        });
+
+        it('loads the next page from the button, and moves focus to the first new post', async () => {
+            mockPostDao.getEntries.mockResolvedValueOnce(page('NEW_1', 'NEW_2'));
+            render(<LogEntries initialEntries={page('OLD_1', 'OLD_2')} initialPage={1} pageSize={2}/>);
+            await userEvent.click(screen.getByRole('button', { name: 'Load more posts' }));
+
+            expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 2);
+            expect(await screen.findByTestId('mock-read-post-view-NEW_2')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Title NEW_1' })).toHaveFocus();
+        });
+
+        it('can be used from the keyboard', async () => {
+            mockPostDao.getEntries.mockResolvedValueOnce(page('NEW_1'));
+            render(<LogEntries initialEntries={mockEntries} initialPage={1} pageSize={1}/>);
+            screen.getByRole('button', { name: 'Load more posts' }).focus();
+            await userEvent.keyboard('{Enter}');
+            expect(await screen.findByTestId('mock-read-post-view-NEW_1')).toBeInTheDocument();
+        });
+
+        it('leaves focus alone when scrolling loads the page', async () => {
+            const observers = controllableObserver();
+            mockPostDao.getEntries.mockResolvedValueOnce(page('NEW_1'));
+            render(<LogEntries initialEntries={mockEntries} initialPage={1} pageSize={1}/>);
+            await act(async () => liveObserver(observers).reachBottom());
+            expect(await screen.findByTestId('mock-read-post-view-NEW_1')).toBeInTheDocument();
+            expect(document.body).toHaveFocus();
+        });
+
+        it('says how many posts loaded', async () => {
+            const observers = controllableObserver();
+            mockPostDao.getEntries.mockResolvedValueOnce(page('A', 'B')).mockResolvedValueOnce(page('C'));
+            render(<LogEntries initialEntries={page('OLD_1', 'OLD_2')} initialPage={1} pageSize={2}/>);
+            const status = screen.getByRole('status');
+            expect(status).toBeEmptyDOMElement();
+
+            await act(async () => liveObserver(observers).reachBottom());
+            await waitFor(() => expect(status).toHaveTextContent('2 more posts loaded'));
+        });
+
+        it('shows the spinner, not the button, while a page loads', async () => {
+            mockPostDao.getEntries.mockReturnValue(new Promise(() => {}));
+            render(<LogEntries initialEntries={mockEntries} initialPage={1} pageSize={1}/>);
+            await userEvent.click(screen.getByRole('button', { name: 'Load more posts' }));
+            expect(screen.queryByRole('button', { name: 'Load more posts' })).toBeNull();
+            expect(screen.getByRole('status')).toHaveTextContent('Loading more posts');
+        });
+
+        it('stops at the last page: no button, no more requests, and says so', async () => {
+            const observers = controllableObserver();
+            mockPostDao.getEntries.mockResolvedValueOnce(page('LAST'));
+            render(<LogEntries initialEntries={page('OLD_1', 'OLD_2')} initialPage={1} pageSize={2}/>);
+
+            await act(async () => liveObserver(observers).reachBottom());
+            await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 more post loaded. No more posts.'));
+            expect(screen.queryByRole('button', { name: 'Load more posts' })).toBeNull();
+
+            const observer = liveObserver(observers);
+            if (observer) {
+                await act(async () => observer.reachBottom());
+            }
+            expect(mockPostDao.getEntries).toHaveBeenCalledTimes(1);
+        });
+
+        it('offers no button when the first page was already the last', () => {
+            render(<LogEntries initialEntries={mockEntries} initialPage={1} pageSize={10}/>);
+            expect(screen.queryByRole('button', { name: 'Load more posts' })).toBeNull();
         });
     });
 });

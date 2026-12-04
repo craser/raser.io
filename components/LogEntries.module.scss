@@ -1,4 +1,33 @@
+@import "@/styles/mixins";
+
 .listingBottom {
     position: relative;
     padding: var(--theme-container-padding-lg);
+    text-align: center;
+}
+
+// Styled like ShowMore's summary: monospace, the info colour, a hover highlight.
+.loadMore {
+    color: var(--theme-info-color);
+    font-family: var(--font-monospace);
+    font-size: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: var(--theme-radius);
+    padding: 5px 10px;
+    min-height: 24px;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--theme-hover-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+}
+
+.status {
+    @include visuallyHidden();
 }
