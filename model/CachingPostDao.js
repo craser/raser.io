@@ -86,11 +86,16 @@ export default class CachingPostDao {
         }
     }
 
-    async getEntries(...args) {
-        let posts = await this.#dao.getEntries(...args);
+    /**
+     * Caches the posts. Unless the page skips the pinned post, also records the next/prev
+     * relations between them: a page that skips it has a gap where it sits in the timeline,
+     * so its posts are not necessarily neighbours.
+     */
+    async getEntries(page, pageSize, options = {}) {
+        let posts = await this.#dao.getEntries(page, pageSize, options);
         posts.forEach((p, i) => {
             this.#cache.put(p.entryId, p); // cache the entry;
-            if (posts[i + 1]) {
+            if (!options.skipPinned && posts[i + 1]) {
                 let prev = posts[i + 1]; // previous in TIME, presented in reverse-chronological order
                 this.#cache.setMeta(p.entryId, { prev: prev.entryId });
                 this.#cache.setMeta(prev.entryId, { next: p.entryId });

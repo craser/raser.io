@@ -61,6 +61,25 @@ test('Should cache next/prev relations when loading pages', async () => {
     expect(mockDao.getNext).not.toHaveBeenCalled();
 })
 
+test('Should cache posts, but record no neighbours, when a page skips the pinned post', async () => {
+    const mockDao = {
+        getEntries: jest.fn(async () => [{ entryId: 12 }, { entryId: 11 }, { entryId: 10 }]),
+        getPrevPost: jest.fn(async () => ({ entryId: 11 })),
+        getPostById: jest.fn(async (id) => ({ entryId: id }))
+    };
+    const dao = new CachingPostDao(mockDao);
+    const posts = await dao.getEntries(0, 3, { skipPinned: true });
+
+    expect(mockDao.getEntries).toHaveBeenCalledWith(0, 3, { skipPinned: true });
+    expect(posts).toHaveLength(3);
+    await dao.getPostById(11);
+    expect(mockDao.getPostById).not.toHaveBeenCalled(); // cached
+
+    // 11 is not known to be 12's neighbour (the pinned post may sit between them), so ask the server
+    await dao.getPrevPost({ entryId: 12 });
+    expect(mockDao.getPrevPost).toHaveBeenCalledTimes(1);
+})
+
 test('Should cache posts loaded by tag', async () => {
     const mockDao = {
         getEntriesByTag: jest.fn(async () => [{ entryId: 1439 }, { entryId: 4 }]),

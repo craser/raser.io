@@ -29,7 +29,7 @@
     "endpoints": {
       "entries": {
         "entry": "/entries/{id}",
-        "latest": "/entries/latest/{page}?pageSize={pageSize}",
+        "latest": "/entries/latest/{page}?pageSize={pageSize}{skipPinned}",
         "next": "/entries/{id}/next",
         "previous": "/entries/{id}/prev",
         "bulk": "/entries/search/{numEntries}",
