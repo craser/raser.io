@@ -54,6 +54,10 @@ describe('buildPostRecord', () => {
         expect(buildPostRecord(folder(), { ...TIMES, entryId: 3421 }).entryId).toBe(3421);
     });
 
+    test.each([[true, true], [false, false], [undefined, false], [null, false]])('pinned %p is recorded as %p', (pinned, expected) => {
+        expect(buildPostRecord(folder({ pinned }), TIMES).pinned).toBe(expected);
+    });
+
     test('trims the title', () => {
         expect(buildPostRecord(folder({ title: '  My Trip  ' }), TIMES).title).toBe('My Trip');
     });

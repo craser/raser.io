@@ -38,6 +38,16 @@ test('a fully filled-in folder is valid', () => {
     expect(validatePostFolder(valid)).toEqual([]);
 });
 
+test.each([true, false, undefined, null])('a post.json with pinned %p is valid', (pinned) => {
+    expect(validatePostFolder(folder({ post: { pinned } }))).toEqual([]);
+});
+
+test('reports a pinned that is not a boolean', () => {
+    expect(validatePostFolder(folder({ post: { pinned: 'yes' } }))).toEqual([
+        'post.json: "pinned" must be true, false or absent.'
+    ]);
+});
+
 test.each([
     ['blank title', { post: { title: '  ' } }, '"title"'],
     ['missing title', { post: { title: undefined } }, '"title"'],

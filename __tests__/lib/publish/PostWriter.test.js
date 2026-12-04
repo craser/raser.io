@@ -24,6 +24,7 @@ const record = (overrides = {}) => ({
     userId: 1,
     userName: 'Chris',
     tags: [],
+    pinned: false,
     attachments: [],
     ...overrides
 });
@@ -69,9 +70,38 @@ describe('write', () => {
         expect(db.sql().at(-1)).toBe('COMMIT');
         expect(paramsOf(db, 'INSERT INTO blog_entries')).toEqual([[
             3421, 'My Trip', '<p>i</p>', null, '2026-10-03 14:30:00', '2026-10-03 14:31:07',
-            'hero.jpg', 1, null, null, null, 1, 'Chris'
+            'hero.jpg', 1, null, null, null, false, 1, 'Chris'
         ]]);
         expect(db.sql().some(s => s.startsWith('UPDATE'))).toBe(false);
+    });
+
+    test('a new pinned post is inserted with pinned = true', async () => {
+        const db = fakeDatabase({ maxEntryId: 3420 });
+
+        await new PostWriter({ pool: db.pool }).write(record({ pinned: true }));
+
+        expect(paramsOf(db, 'INSERT INTO blog_entries')[0]).toContain(true);
+    });
+
+    test('an updated post gets its pinned value, and no other statement touches pinned', async () => {
+        const db = fakeDatabase({ entries: { 3421: [] } });
+
+        await new PostWriter({ pool: db.pool }).write(record({ entryId: 3421, pinned: true }));
+
+        expect(paramsOf(db, 'UPDATE blog_entries')[0]).toContain(true);
+        const mentioningPinned = db.sql().filter(s => /pinned/i.test(s));
+        expect(mentioningPinned).toHaveLength(1);
+        expect(mentioningPinned[0]).toMatch(/^UPDATE blog_entries/);
+    });
+
+    test('an insert is the only statement that mentions pinned', async () => {
+        const db = fakeDatabase({ maxEntryId: 3420 });
+
+        await new PostWriter({ pool: db.pool }).write(record({ pinned: true }));
+
+        const mentioningPinned = db.sql().filter(s => /pinned/i.test(s));
+        expect(mentioningPinned).toHaveLength(1);
+        expect(mentioningPinned[0]).toMatch(/^INSERT INTO blog_entries/);
     });
 
     test('an existing post is updated in place', async () => {
@@ -82,7 +112,7 @@ describe('write', () => {
         expect(entryId).toBe(3421);
         expect(paramsOf(db, 'UPDATE blog_entries')).toEqual([[
             3421, 'My Trip', '<p>i</p>', null, '2026-10-03 14:30:00', '2026-10-03 14:31:07',
-            'hero.jpg', 1, null, null, null
+            'hero.jpg', 1, null, null, null, false
         ]]);
         expect(paramsOf(db, 'INSERT INTO blog_entries')).toEqual([]);
     });

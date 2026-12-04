@@ -40,6 +40,7 @@ test('post.json holds the template, including the attachment example', () => {
         titleImage: null,
         via: { url: null, title: null, text: null },
         tags: [],
+        pinned: false,
         attachments: [],
         _attachmentExample: {
             path: 'images/hero.jpg',
