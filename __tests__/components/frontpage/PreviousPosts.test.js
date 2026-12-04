@@ -135,6 +135,12 @@ describe('PreviousPosts', () => {
             expect(order).toEqual(['Pinned one', 'Post 1', 'Post 2']);
         });
 
+        it('renders the pinned post, and no spinner, when there are no other posts', () => {
+            const { getByTestId, queryByTestId } = render(<PreviousPosts initialPosts={[]} pinnedPost={pinnedPost}/>);
+            expect(getByTestId('pinned-post')).toHaveTextContent('Pinned one');
+            expect(queryByTestId('loading-spinner')).toBeNull();
+        });
+
         it('renders no pinned wrapper without a pinned post', () => {
             const { queryByTestId } = render(<PreviousPosts initialPosts={initialPosts}/>);
             expect(queryByTestId('pinned-post')).toBeNull();

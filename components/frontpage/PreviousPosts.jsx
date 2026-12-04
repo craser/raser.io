@@ -35,8 +35,8 @@ export default function PreviousPosts({ initialPosts = null, pinnedPost = null }
 
     return (
         <PageSection title="Previously" BgIcon={FileImage}>
-            {(posts.length == 0) && <LoadingSpinner/>}
-            {(posts.length > 0) &&
+            {(posts.length == 0 && !pinnedPost) && <LoadingSpinner/>}
+            {(posts.length > 0 || pinnedPost) &&
                 <>
                     <div className={styles.prevPosts}>
                         {pinnedPost && <PinnedPost><PostHeader post={pinnedPost}/></PinnedPost>}
