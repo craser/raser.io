@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-04-pinned-post-design.md`
 
+> **Note (after final review):** `skipPinned` was replaced by an explicit `excludeEntryId` (the client names the post to leave out), so CDN-cached scroll pages always agree with the ISR page about which post is pinned. Tasks 3 and 5 below describe the original `skipPinned` design.
+
 ## Global Constraints
 
 - Column: `pinned BOOL NOT NULL DEFAULT false` on `blog_entries`; no uniqueness constraint.
