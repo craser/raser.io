@@ -1,0 +1,47 @@
+@import '@/styles/mixins.scss';
+
+.pinnedPost {
+    --label-font-size: 0.9em;
+    --label-padding: 12px;
+
+    @include small() {
+        --label-font-size: 0.8em;
+        --label-padding: 8px;
+    }
+
+    display: flex;
+    flex-direction: row;
+    align-self: stretch; /* .prevPosts centres its children; the wrapper fills the row */
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    border-left: 4px solid var(--theme-info-color);
+    padding-left: var(--label-padding);
+
+    .label {
+        /*
+         * Vertical text via writing-mode (turned 180deg so it reads bottom to top, like the section
+         * titles), so the box really is one line wide and as tall as the text: the label column takes
+         * its own space in the layout and cannot overlap the card.
+         */
+        flex-grow: 0;
+        flex-shrink: 0;
+        margin: 0;
+        padding-right: var(--label-padding);
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+
+        font-size: var(--label-font-size);
+        line-height: var(--label-font-size);
+        font-family: var(--font-monospace);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: var(--theme-info-color);
+    }
+
+    .content {
+        flex: 1;
+        min-width: 0;
+    }
+}

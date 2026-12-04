@@ -10,12 +10,13 @@ import FeatureEnabled from "@/components/flags/FeatureEnabled";
 import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
 import PageTitle from "@/components/PageTitle";
+import { arrangeFrontPage } from "@/lib/data/FrontPagePosts";
 import { withPageFlags } from "@/lib/flags/pageFlags";
 
-/** The latest post, plus the five shown under "Previously". */
+/** The latest post, plus the five shown under "Previously" (one fewer when a pinned post is added to them). */
 const FRONT_PAGE_POSTS = 6;
 
-export default function Home({ latestPost, recentPosts }) {
+export default function Home({ latestPost, recentPosts, pinnedPost = null }) {
     return (
         <>
             <PageTitle/>
@@ -27,7 +28,7 @@ export default function Home({ latestPost, recentPosts }) {
                         <RecentTracks/>
                     </FeatureEnabled>
                 }
-                previous={<PreviousPosts initialPosts={recentPosts} />}
+                previous={<PreviousPosts initialPosts={recentPosts} pinnedPost={pinnedPost} />}
             />
         </>
     );
@@ -38,12 +39,13 @@ export default function Home({ latestPost, recentPosts }) {
  * last good page rather than caching an empty one.
  */
 async function getPageStaticProps() {
-    const entries = await PostRepository.getInstance().getEntries(0, FRONT_PAGE_POSTS);
+    const repository = PostRepository.getInstance();
+    const [entries, pinnedPost] = await Promise.all([
+        repository.getEntries(0, FRONT_PAGE_POSTS),
+        repository.getPinnedPost()
+    ]);
     return {
-        props: {
-            latestPost: entries[0] ?? null,
-            recentPosts: entries.slice(1)
-        },
+        props: arrangeFrontPage(entries, pinnedPost),
         revalidate: new SiteConfig().getValue('staticGeneration.prerender.revalidateSeconds')
     };
 }
