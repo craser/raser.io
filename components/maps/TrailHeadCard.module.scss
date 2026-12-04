@@ -6,3 +6,36 @@
     padding: 3rem;
     margin-bottom: 1rem;
 }
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+
+.title {
+    margin: 0 0 1rem;
+    font-size: 1.1em;
+}
+
+.close {
+    color: var(--theme-info-color);
+    font-family: var(--font-monospace);
+    font-size: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: var(--theme-radius);
+    padding: 2px 8px;
+    min-height: 24px;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--theme-hover-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+}
