@@ -8,7 +8,7 @@
  * @jest-environment node
  */
 
-import { loadDatabaseEnv } from '../../../support/database-env';
+import { loadDatabaseEnv } from '@/lib/data/loadDatabaseEnv';
 import { routeContext } from '../../../support/route-context';
 
 loadDatabaseEnv();
