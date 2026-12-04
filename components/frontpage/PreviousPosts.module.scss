@@ -3,7 +3,7 @@
 .prevPosts {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch; /* every card spans the column, whatever its title image's size, so left edges line up */
     justify-content: center;
     gap: 2em;
 

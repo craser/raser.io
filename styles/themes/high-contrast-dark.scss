@@ -44,6 +44,8 @@
     --theme-title-color: currentColor;
     --theme-heading-color: currentColor;
     --theme-info-color: currentColor;
+    --theme-pinned-band-bg: #fff; /* not currentColor: the band's own text colour would make it vanish */
+    --theme-pinned-band-text: #000;
     --theme-heading-link-color: LinkText;
     --theme-heading-link-visited-color: VisitedText;
     --theme-info-link-color: LinkText;
