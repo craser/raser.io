@@ -125,21 +125,28 @@ export default function SearchProvider({ children }) {
         goToResult
     };
 
-    const onKeyUp = (e) => {
-        if (e.key === '/') {
-            const target = e.target;
-            const tag = target?.tagName?.toLowerCase();
-            if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
-                return;
-            }
-            context.showSearchUi(true);
+    /**
+     * Cmd+K (Ctrl+K off the Mac) opens search from anywhere but a text field. The shortcut needs a modifier so speech
+     * input can't set it off by accident, as a bare "/" could (WCAG 2.1.4, #131). It replaces the browser's own Ctrl+K.
+     */
+    const onKeyDown = (e) => {
+        const isShortcut = (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k';
+        if (!isShortcut) {
+            return;
         }
+        const target = e.target;
+        const tag = target?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+            return;
+        }
+        e.preventDefault();
+        context.showSearchUi(true);
     };
 
     useEffect(() => {
         console.log('SearchContext: binding global key listener');
-        document.addEventListener('keyup', onKeyUp);
-        return () => document.removeEventListener('keyup', onKeyUp);
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
     }, [])
 
 
