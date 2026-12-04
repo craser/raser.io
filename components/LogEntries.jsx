@@ -6,7 +6,6 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import ReadPostView from "@/components/ReadPostView";
 import { useDataContext } from "@/components/api/DataProvider";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
-import { getPostLink } from "@/lib/util/Links";
 
 /** What the status line says once a page of `count` posts has loaded, and whether it was the last. */
 function loadedMessage(count, isLastPage) {
@@ -79,11 +78,14 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
 
     // The button gives way to the spinner while a page loads, then sits after the new posts, so take keyboard focus to
     // the first of them, its title link, once they've rendered.
+    // Each post is an <article> in the list, in order, and its first link is its title. Earlier posts' text can link to
+    // the same post, so it's found by its place in the list rather than by its address.
     useEffect(() => {
         const post = focusPostRef.current;
         if (post) {
             focusPostRef.current = null;
-            pageBottomRef.current?.parentElement?.querySelector(`a[href="${getPostLink(post)}"]`)?.focus();
+            const articles = pageBottomRef.current?.parentElement?.querySelectorAll(':scope > article') ?? [];
+            articles[entries.indexOf(post)]?.querySelector('a')?.focus();
         }
     }, [entries]);
 

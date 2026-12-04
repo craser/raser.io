@@ -51,8 +51,8 @@ test("in High Contrast Mode, GitHub repo and commit links use the browser's link
     // Commit messages use the quiet link colour (LinkText in High Contrast Mode): the reference.
     const commitMessage = github.locator('a[href*="/commit/"]').first();
     await expect(commitMessage).toBeVisible({ timeout: 30000 });
-    // A repo name sits in an h2 beside the icon; a commit hash is a short hex string.
-    const repoLink = github.locator('h2 a').first();
+    // A repo name sits in an h3 (under the section's h2, #121) beside the icon; a commit hash is a short hex string.
+    const repoLink = github.locator('h3 a').first();
     const commitHash = github.locator('a[href*="/commit/"]').filter({ hasText: /^[0-9a-f]{8}$/ }).first();
     const color = (locator) => locator.evaluate((element) => getComputedStyle(element).color);
     const reference = await color(commitMessage);
