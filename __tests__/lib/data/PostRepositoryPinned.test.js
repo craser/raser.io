@@ -46,20 +46,28 @@ describe('PostRepository#getPinnedPost', () => {
     });
 });
 
-describe('PostRepository#getEntries skipPinned', () => {
-    it('leaves out only the newest pinned post', async () => {
+describe('PostRepository#getEntries excludeEntryId', () => {
+    it('leaves out the entry it is told to', async () => {
         const database = fakeDatabase([]);
-        await new PostRepository(database).getEntries(0, 5, { skipPinned: true });
+        await new PostRepository(database).getEntries(0, 5, { excludeEntryId: 42 });
 
         const { sql, params } = database.calls[0];
-        expect(sql).toContain('IS DISTINCT FROM');
-        expect(sql).toContain('SELECT entry_id FROM blog_entries WHERE pinned ORDER BY date_posted DESC, entry_id ASC LIMIT 1');
-        expect(params).toEqual([5, 0]);
+        expect(sql).toContain('entry_id <> $3');
+        expect(params).toEqual([5, 0, 42]);
     });
 
-    it('does not mention pinned by default', async () => {
+    it('has no WHERE clause, and does not mention pinned, by default', async () => {
         const database = fakeDatabase([]);
         await new PostRepository(database).getEntries(0, 5);
+        expect(database.calls[0].sql).not.toContain('WHERE');
         expect(database.calls[0].sql).not.toContain('pinned');
+        expect(database.calls[0].params).toEqual([5, 0]);
+    });
+
+    it('ignores an id that could never match a row', async () => {
+        const database = fakeDatabase([]);
+        await new PostRepository(database).getEntries(0, 5, { excludeEntryId: 'abc' });
+        expect(database.calls[0].sql).not.toContain('WHERE');
+        expect(database.calls[0].params).toEqual([5, 0]);
     });
 });

@@ -68,14 +68,14 @@ test('Should cache posts, but record no neighbours, when a page skips the pinned
         getPostById: jest.fn(async (id) => ({ entryId: id }))
     };
     const dao = new CachingPostDao(mockDao);
-    const posts = await dao.getEntries(0, 3, { skipPinned: true });
+    const posts = await dao.getEntries(0, 3, { excludeEntryId: 5 });
 
-    expect(mockDao.getEntries).toHaveBeenCalledWith(0, 3, { skipPinned: true });
+    expect(mockDao.getEntries).toHaveBeenCalledWith(0, 3, { excludeEntryId: 5 });
     expect(posts).toHaveLength(3);
     await dao.getPostById(11);
     expect(mockDao.getPostById).not.toHaveBeenCalled(); // cached
 
-    // 11 is not known to be 12's neighbour (the pinned post may sit between them), so ask the server
+    // 11 is not known to be 12's neighbour (the excluded post may sit between them), so ask the server
     await dao.getPrevPost({ entryId: 12 });
     expect(mockDao.getPrevPost).toHaveBeenCalledTimes(1);
 })

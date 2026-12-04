@@ -34,11 +34,10 @@ async function getPageStaticProps() {
     const config = new SiteConfig();
     const pageSize = config.getValue('staticGeneration.prerender.archiveEntries');
     const repository = PostRepository.getInstance();
-    // The pinned post leads the page, so the pages after it skip it.
-    const [pinned, posts] = await Promise.all([
-        repository.getPinnedPost(),
-        repository.getEntries(0, pageSize, { skipPinned: true })
-    ]);
+    // The pinned post leads the page, so the posts after it leave it out. Read in turn, so both
+    // come from the same pin, and the client is told which post to leave out of later pages.
+    const pinned = await repository.getPinnedPost();
+    const posts = await repository.getEntries(0, pageSize, { excludeEntryId: pinned?.entryId ?? null });
     const initialEntries = posts.map(toListedPost);
     return {
         props: { initialEntries, pinnedPost: pinned ? toListedPost(pinned) : null },

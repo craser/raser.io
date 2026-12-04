@@ -134,7 +134,7 @@ describe('GET /api/entries/latest/[page]', () => {
     });
 });
 
-describe('GET /api/entries/latest/[page] skipPinned', () => {
+describe('GET /api/entries/latest/[page] excludeEntryId', () => {
     let getEntries;
 
     beforeEach(() => {
@@ -145,19 +145,19 @@ describe('GET /api/entries/latest/[page] skipPinned', () => {
         getEntries.mockRestore();
     });
 
-    it('skips the pinned post when skipPinned=true', async () => {
-        await getLatest(request('http://localhost/api/entries/latest/2?pageSize=5&skipPinned=true'), routeContext({ page: '2' }));
-        expect(getEntries).toHaveBeenCalledWith(2, 5, { skipPinned: true });
+    it('leaves out the entry named by excludeEntryId', async () => {
+        await getLatest(request('http://localhost/api/entries/latest/2?pageSize=5&excludeEntryId=77'), routeContext({ page: '2' }));
+        expect(getEntries).toHaveBeenCalledWith(2, 5, { excludeEntryId: 77 });
     });
 
-    it('does not skip it without the parameter', async () => {
+    it('leaves nothing out without the parameter', async () => {
         await getLatest(request('http://localhost/api/entries/latest/2?pageSize=5'), routeContext({ page: '2' }));
-        expect(getEntries).toHaveBeenCalledWith(2, 5, { skipPinned: false });
+        expect(getEntries).toHaveBeenCalledWith(2, 5, { excludeEntryId: null });
     });
 
-    it('treats any other value as false', async () => {
-        await getLatest(request('http://localhost/api/entries/latest/0?skipPinned=yes'), routeContext({ page: '0' }));
-        expect(getEntries).toHaveBeenCalledWith(0, 10, { skipPinned: false });
+    it('leaves nothing out when the value is not a number', async () => {
+        await getLatest(request('http://localhost/api/entries/latest/0?excludeEntryId=yes'), routeContext({ page: '0' }));
+        expect(getEntries).toHaveBeenCalledWith(0, 10, { excludeEntryId: null });
     });
 });
 

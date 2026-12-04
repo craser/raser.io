@@ -30,6 +30,7 @@
         padding-right: var(--label-padding);
         writing-mode: vertical-rl;
         transform: rotate(180deg);
+        text-align: end; /* the rotation turns the end of the line into the top of the column */
 
         font-size: var(--label-font-size);
         line-height: var(--label-font-size);

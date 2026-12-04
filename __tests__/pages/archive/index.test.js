@@ -80,7 +80,7 @@ describe('Archive index page', () => {
         it('reads the first page of posts from the database', async () => {
             repository.getEntries.mockResolvedValue([]);
             await getStaticProps();
-            expect(repository.getEntries).toHaveBeenCalledWith(0, pageSize, { skipPinned: true });
+            expect(repository.getEntries).toHaveBeenCalledWith(0, pageSize, { excludeEntryId: null });
         });
 
         it('passes the posts to the page', async () => {
@@ -101,6 +101,13 @@ describe('Archive index page', () => {
             repository.getPinnedPost.mockResolvedValue({ ...post(9), body: 'BODY' });
             const { props } = await getStaticProps();
             expect(props.pinnedPost).toEqual({ ...post(9), body: null, hasBody: true });
+        });
+
+        it('leaves the pinned post out of the first page, by id', async () => {
+            repository.getEntries.mockResolvedValue([]);
+            repository.getPinnedPost.mockResolvedValue(post(9));
+            await getStaticProps();
+            expect(repository.getEntries).toHaveBeenCalledWith(0, pageSize, { excludeEntryId: post(9).entryId });
         });
 
         it('passes a null pinned post when none is pinned', async () => {

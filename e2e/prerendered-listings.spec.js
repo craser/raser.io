@@ -11,8 +11,8 @@ function servedPageProps(html) {
     return JSON.parse(nextData[1]).props.pageProps;
 }
 
-async function newestPosts(request) {
-    const response = await request.get(`/api/entries/latest/0?pageSize=${PAGE_SIZE}`);
+async function newestPosts(request, exclude = '') {
+    const response = await request.get(`/api/entries/latest/0?pageSize=${PAGE_SIZE}${exclude}`);
     expect(response.ok()).toBe(true);
     return response.json();
 }
@@ -38,10 +38,13 @@ function recordEntryRequests(page) {
 }
 
 test('the archive arrives with its first page of posts already in its HTML', async ({ request }) => {
-    const posts = await newestPosts(request);
     const response = await request.get('/archive');
     expect(response.ok()).toBe(true);
-    const served = servedPageProps(await response.text()).initialEntries;
+    const pageProps = servedPageProps(await response.text());
+    // A pinned post leads the page on its own, so the first page of the list leaves it out.
+    const exclude = pageProps.pinnedPost ? `&excludeEntryId=${pageProps.pinnedPost.entryId}` : '';
+    const posts = await newestPosts(request, exclude);
+    const served = pageProps.initialEntries;
     expect(served.map(p => p.entryId)).toEqual(posts.map(p => p.entryId));
     expect(served.map(p => p.intro)).toEqual(posts.map(p => p.intro));
     // The archive shows only intros, so its page data leaves the bodies out.

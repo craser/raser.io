@@ -9,7 +9,7 @@ jest.mock('/siteconfig.json', () => ({
         endpoints: {
             entries: {
                 entry: '/entries/{id}',
-                latest: '/entries/latest/{page}?pageSize={pageSize}{skipPinned}',
+                latest: '/entries/latest/{page}?pageSize={pageSize}{exclude}',
                 next: '/entries/{id}/next',
                 previous: '/entries/{id}/prev',
                 bulk: '/entries/search/{numEntries}',
@@ -30,12 +30,12 @@ describe('PostDao', () => {
     });
 
     describe('getEntries', () => {
-        it('asks for the pinned post to be skipped when told to', async () => {
-            await new PostDao().getEntries(1, 30, { skipPinned: true });
-            expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/latest/1?pageSize=30&skipPinned=true');
+        it('asks for the named entry to be left out when told to', async () => {
+            await new PostDao().getEntries(1, 30, { excludeEntryId: 42 });
+            expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/latest/1?pageSize=30&excludeEntryId=42');
         });
 
-        it('leaves skipPinned out of the URL by default', async () => {
+        it('leaves excludeEntryId out of the URL by default', async () => {
             await new PostDao().getEntries(1, 30);
             expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/latest/1?pageSize=30');
         });

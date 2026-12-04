@@ -104,7 +104,7 @@ describe('LogEntries', () => {
         await act(async () => liveObserver(observers).reachBottom());
         expect(await findByTestId('mock-read-post-view-PAGE_1')).toBeInTheDocument();
 
-        expect(mockPostDao.getEntries.mock.calls).toEqual([[0, 1, { skipPinned: false }], [1, 1, { skipPinned: false }]]);
+        expect(mockPostDao.getEntries.mock.calls).toEqual([[0, 1, { excludeEntryId: null }], [1, 1, { excludeEntryId: null }]]);
     });
 
     it('does not request another page while one is still loading', async () => {
@@ -148,7 +148,7 @@ describe('LogEntries', () => {
     it('loads pages of all posts when given no tag', async () => {
         scrollToBottomOnObserve();
         render(<LogEntries initialPage={0} pageSize={30}/>);
-        await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(0, 30, { skipPinned: false }));
+        await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(0, 30, { excludeEntryId: null }));
         expect(mockPostDao.getEntriesByTag).not.toHaveBeenCalled();
     });
 
@@ -170,10 +170,10 @@ describe('LogEntries', () => {
             expect(mockReadPostViewProps.find(p => p.post.entryId === 'PINNED').showNextPrev).toBe(false);
         });
 
-        it('loads further pages skipping the pinned post', async () => {
+        it('loads further pages excluding the pinned post', async () => {
             scrollToBottomOnObserve();
             render(<LogEntries initialEntries={mockEntries} initialPage={1} pinnedPost={pinned} pageSize={1}/>);
-            await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 1, { skipPinned: true }));
+            await waitFor(() => expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 1, { excludeEntryId: 'PINNED' }));
         });
     });
 
@@ -219,7 +219,7 @@ describe('LogEntries', () => {
             render(<LogEntries initialEntries={page('OLD_1', 'OLD_2')} initialPage={1} pageSize={2}/>);
             await userEvent.click(screen.getByRole('button', { name: 'Load more posts' }));
 
-            expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 2, { skipPinned: false });
+            expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 2, { excludeEntryId: null });
             expect(await screen.findByTestId('mock-read-post-view-NEW_2')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'Title NEW_1' })).toHaveFocus();
         });

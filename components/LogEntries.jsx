@@ -19,11 +19,12 @@ function loadedMessage(count, isLastPage) {
 /**
  * Lists posts newest first, loading another page each time the reader nears the bottom, or presses the "Load more
  * posts" button there. A status line tells screen readers when a page is loading and how many posts it added (#132).
- * A page shorter than pageSize is the last. A pinnedPost is shown first, and left out of the pages loaded after it. Given a tag, lists only the posts carrying that tag.
+ * A page shorter than pageSize is the last. A pinnedPost is shown first, and left out of the pages loaded after it.
+ * Given a tag, lists only the posts carrying that tag.
  */
 export default function LogEntries({ initialPage = 0, pageSize, initialEntries, tag = null, pinnedPost = null }) {
     // The pinned post leads the list, so the pages loaded must not repeat it.
-    const skipPinned = Boolean(pinnedPost);
+    const excludeEntryId = pinnedPost?.entryId ?? null;
     const analytics = useAnalytics();
     const dataContext = useDataContext();
     const [entries, setEntries] = useState(initialEntries || []);
@@ -52,7 +53,7 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
         const postDao = dataContext.getPostDao();
         const request = tag
             ? postDao.getEntriesByTag(tag, pageNumber, pageSize)
-            : postDao.getEntries(pageNumber, pageSize, { skipPinned });
+            : postDao.getEntries(pageNumber, pageSize, { excludeEntryId });
         return request
             .then(page => {
                 const isLastPage = page.length < pageSize;
@@ -69,7 +70,7 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
                 setStatus('');
                 setIsLoading(false);
             });
-    }, [setEntries, setIsLoading, dataContext, pageSize, tag, skipPinned]);
+    }, [setEntries, setIsLoading, dataContext, pageSize, tag, excludeEntryId]);
 
     /** Loads the next page, unless one is loading or there are no more. */
     const loadNextPage = useCallback((focusFirstPost = false) => {
