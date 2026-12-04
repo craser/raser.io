@@ -32,38 +32,27 @@
     .sectionTitleContainer {
         flex-grow: 0;
         flex-shrink: 0;
-        width: calc(1em + var(--content-padding));
         padding: var(--content-padding);
-        padding-right: 0;
+        padding-right: 0; /* the content wrapper's own padding is the gap */
         font-size: var(--title-font-size);
         line-height: var(--title-font-size);
 
         font-weight: normal;
         font-family: var(--font-monospace);
         letter-spacing: 0.05em;
-        white-space: nowrap;
 
         .sectionTitle {
+            @include verticalLabel();
+            /*
+             * One em wide, though the line is taller than that: the column stays as narrow as it has
+             * always been, and the line's extra leading falls in the content's padding, not on content.
+             */
+            width: 1em;
             color: var(--theme-text-subtle);
-            width: fit-content;
+            text-transform: uppercase;
 
             position: sticky;
             top: calc(60px + 2vw);
-            text-transform: uppercase;
-
-            display: block;
-            aspect-ratio: 1;
-
-            transform-origin: top left;
-            transform:
-                rotate(-90deg)
-                translateX(-100%);
-
-            /*
-             * The rotated title's box spills into the content column, so it sits behind the
-             * content (z-index 1, below) and only above the background icon (z-index -1).
-             */
-            z-index: 0;
         }
     }
 
@@ -105,6 +94,5 @@
         height: 100%;
         padding: var(--content-padding);
         position: relative;
-        z-index: 1; /* above the sticky section title, so content stays interactive */
     }
 }

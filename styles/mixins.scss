@@ -25,6 +25,17 @@
     letter-spacing: 0.05em;
 }
 
+// A one-line label set vertically, reading bottom to top and sitting at the top of its column. Uses writing-mode
+// rather than a rotate transform, so the box really is one line wide and as tall as the text: it takes its own space
+// in the layout and can't spill over its neighbours. The 180deg turn flips vertical-rl's top-to-bottom reading, and
+// text-align: end puts the end of the line, now at the top, at the top of the box.
+@mixin verticalLabel() {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: end;
+    white-space: nowrap;
+}
+
 // A card's one link (its title) stretched over the whole card, so a click anywhere on the card follows it, while the
 // link's name stays its own text. Include it on the link; the card needs `position: relative`. Keyboard focus outlines
 // the whole card, which is what the link now covers.
