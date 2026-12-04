@@ -37,7 +37,8 @@ export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2' }) =
 
 
     return (
-        <div ref={topRef} className={styles.entry} onClick={YouTubeFacade.playClicked}>
+        // A post is a self-contained piece of the page, in a listing or on its own, so it's an <article>.
+        <article ref={topRef} className={styles.entry} onClick={YouTubeFacade.playClicked}>
             <PostLink post={post}><PostTitle post={post} as={titleAs} className={styles.title}/></PostLink>
             <PostMetaInfo post={post}/>
             <PostTitleImage post={post} prioritize={prioritizeTitleImage}/>
@@ -56,6 +57,6 @@ export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2' }) =
             <div className={styles.entryfooter} aria-hidden="true">
                 • • •
             </div>
-        </div>
+        </article>
     )
 };

@@ -96,6 +96,15 @@ describe('PostToHtml', () => {
             expect(html('<th class="corner"> &nbsp; </th>').getBody()).toBe('<td class="corner"> &nbsp; </td>');
         });
 
+        it.each(['&nbsp', '&#160;', '&#xA0;', '&#160', '\u00a0'])(
+            'counts a header holding only %j, a non-breaking space however it is written, as empty', (space) => {
+                expect(html(`<th>${space}</th>`).getBody()).toBe(`<td>${space}</td>`);
+            });
+
+        it('does not take &nbsp without a semicolon as empty when text follows it', () => {
+            expect(html('<th>&nbspx</th>').getBody()).toBe('<th>&nbspx</th>');
+        });
+
         it('leaves headers with text, or with an element such as an image, alone', () => {
             const headers = '<th>Day</th><th><img src="/km.png" alt="km"></th>';
             expect(html(headers).getBody()).toBe(headers);

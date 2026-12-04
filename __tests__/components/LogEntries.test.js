@@ -11,10 +11,11 @@ const mockReadPostViewProps = [];
 jest.mock('@/components/ReadPostView', () => {
     return function MockReadPostView(props) {
         mockReadPostViewProps.push(props);
-        // Like the real post, its first link is its title, to the post.
-        return <div data-testid={`mock-read-post-view-${props.post.entryId}`}>
+        // Like the real post: an <article> whose first link is its title, to the post. Its text may link to other posts.
+        return <article data-testid={`mock-read-post-view-${props.post.entryId}`}>
             <a href={`/archive/${props.post.entryId}`}>{props.post.title || props.post.entryId}</a>
-        </div>;
+            {props.post.linksTo && <a href={`/archive/${props.post.linksTo}`}>an older post</a>}
+        </article>;
     };
 });
 
@@ -185,6 +186,16 @@ describe('LogEntries', () => {
             await userEvent.click(screen.getByRole('button', { name: 'Load more posts' }));
 
             expect(mockPostDao.getEntries).toHaveBeenCalledWith(1, 2);
+            expect(await screen.findByTestId('mock-read-post-view-NEW_2')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Title NEW_1' })).toHaveFocus();
+        });
+
+        it('focuses the new post\'s own title, even when an earlier post links to it', async () => {
+            mockPostDao.getEntries.mockResolvedValueOnce(page('NEW_1', 'NEW_2'));
+            const earlier = [{ entryId: 'OLD_1', title: 'Title OLD_1', linksTo: 'NEW_1' }, { entryId: 'OLD_2', title: 'Title OLD_2' }];
+            render(<LogEntries initialEntries={earlier} initialPage={1} pageSize={2}/>);
+            await userEvent.click(screen.getByRole('button', { name: 'Load more posts' }));
+
             expect(await screen.findByTestId('mock-read-post-view-NEW_2')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'Title NEW_1' })).toHaveFocus();
         });

@@ -28,7 +28,8 @@ async function expectTitleLinks(page, minimum) {
 /** axe's Label in Name rule (WCAG 2.5.3), which a whole-card link named by its title alone fails. */
 async function expectLabelInName(page) {
     await page.addScriptTag({ path: AXE_PATH });
-    const { violations } = await page.evaluate(() => window.axe.run(document, {
+    // The Next.js dev overlay's own button (nextjs-portal) only exists in development; leave it out.
+    const { violations } = await page.evaluate(() => window.axe.run({ exclude: [['nextjs-portal']] }, {
         runOnly: ['label-content-name-mismatch'],
     }));
     expect(violations.flatMap(v => v.nodes.map(n => n.target.join(' ')))).toEqual([]);
