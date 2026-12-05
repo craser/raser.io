@@ -30,6 +30,15 @@
             }
         }
 
+        // Touch screens can't hover; a tap leaves :hover stuck on, so drop the highlight.
+        // Keyboard focus (without hover) still highlights.
+        @media (hover: none) {
+            &:hover {
+                border-color: transparent;
+                background-color: transparent;
+            }
+        }
+
         .image {
             display: block;
             width: 100%;
