@@ -177,6 +177,24 @@ npm run blog-post -- --delete posts/my-trip
 - Deleting by folder resets `entryId` and `datePosted` in its `post.json`, so publishing the
   folder again creates a new entry.
 
+### Editing a published post without its folder
+
+```bash
+# Rebuild posts/<title-as-folder-name>/ from raser.io, or choose the folder with --to
+npm run blog-post -- --pull 3422
+npm run blog-post -- --pull 3422 --to posts/portfolio
+```
+
+- Reads the post from the database (nothing is changed), downloads its files from the CDN, and
+  turns CDN links to those files back into folder paths, so the folder can be edited and
+  published again. `entryId` is filled in, so publishing it updates the same entry.
+- Never touches a folder that already exists.
+- Afterwards it checks the folder the way a publish would, and lists anything that publishing it
+  unchanged would alter. Older posts can have files missing from the CDN (left as CDN links and
+  reported) or an attachment listed twice (kept once).
+- A pulled older post may keep seconds in `datePosted` (`"YYYY-MM-DD HH:MM:SS"`), so its exact
+  time survives a republish.
+
 Credentials come from 1Password, never from `.env` files: the script re-runs itself under
 `op run --env-file=scripts/publish/publish.env`, which resolves the references in that file.
 It needs the 1Password CLI (`op`) and an item holding `database_url`, `bunny_storage_host`,

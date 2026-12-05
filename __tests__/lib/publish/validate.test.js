@@ -17,6 +17,10 @@ test('a minimal folder is valid', () => {
     expect(validatePostFolder(folder())).toEqual([]);
 });
 
+test('a datePosted may give seconds, as a pulled older post does', () => {
+    expect(validatePostFolder(folder({ post: { datePosted: '2007-06-21 17:15:09' } }))).toEqual([]);
+});
+
 test('a leap day is a valid datePosted', () => {
     expect(validatePostFolder(folder({ post: { datePosted: '2028-02-29 23:59' } }))).toEqual([]);
 });
@@ -56,6 +60,7 @@ test.each([
     ['February 30', { post: { datePosted: '2026-02-30 10:00' } }, '"datePosted"'],
     ['hour 24', { post: { datePosted: '2026-10-03 24:00' } }, '"datePosted"'],
     ['minute 60', { post: { datePosted: '2026-10-03 10:60' } }, '"datePosted"'],
+    ['second 60', { post: { datePosted: '2026-10-03 10:59:60' } }, '"datePosted"'],
     ['titleImage in docs/', { post: { titleImage: 'docs/route.pdf' } }, '"titleImage"'],
     ['entryId as a string', { post: { entryId: '3421' } }, '"entryId"'],
     ['titleImage not in folder', { post: { titleImage: 'images/nope.jpg' } }, '"titleImage"'],
