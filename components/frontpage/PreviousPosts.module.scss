@@ -101,6 +101,11 @@
                 font-size: 0.8em;
                 color: var(--theme-info-color);
 
+                /* Touch screens can't hover, so always show it there. */
+                @media (hover: none) {
+                    opacity: 1;
+                }
+
                 .continueIcon {
                     width: 2em;
                     height: 2em;
