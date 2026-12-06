@@ -321,7 +321,9 @@
 .nextPrevLinksContainer {
     position: relative; // offset parent for previews
     display: grid;
-    grid-template-columns: 1fr 1fr; // fixed halves, so a lone link keeps its own side
+    // Fixed halves, so a lone link keeps its own side. minmax(0, …) stops a long
+    // word in one title from widening its column and squeezing the other.
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 2vw;
     padding-bottom: 3em;
 }
