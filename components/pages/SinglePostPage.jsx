@@ -46,7 +46,7 @@ export default function SinglePostPage({ post }) {
             <StandardLayout siteTitleIsHeading={false} content={
                 <SingleSectionContent content={
                     <ReadPostView post={post} showBody={true} next={next} prev={prev} showNextPrev={true} titleAs="h1"
-                                  prioritizeTitleImage={true}/>
+                                  prioritizeTitleImage={true} naturalTitleImage={true}/>
                 }/>
             }/>
         </>

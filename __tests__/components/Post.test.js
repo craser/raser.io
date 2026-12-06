@@ -40,6 +40,16 @@ describe('Post', () => {
         expect(mockPostTitleImageProps[0].prioritize).toBe(true);
     });
 
+    it('lets the title image keep its own shape only when asked to', () => {
+        mockPostTitleImageProps.length = 0;
+        render(<Post post={mockPost} showBody={false}/>);
+        expect(mockPostTitleImageProps[0].className).toBeUndefined();
+
+        mockPostTitleImageProps.length = 0;
+        render(<Post post={mockPost} showBody={true} naturalTitleImage={true}/>);
+        expect(mockPostTitleImageProps[0].className).toContain('naturalTitleImage');
+    });
+
     it('omits the body when showBody is false', () => {
         const { queryByTestId } = render(<Post post={mockPost} showBody={false}/>);
         expect(queryByTestId('body-link')).toBeNull();

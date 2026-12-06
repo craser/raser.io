@@ -14,8 +14,10 @@ import { ChevronRight } from "lucide-react";
 
 /**
  * @param titleAs the title's heading element: 'h2' in listings, 'h1' where the post is the page
+ * @param naturalTitleImage true to draw the title image full width at its own shape, rather than cropped to the
+ *                          3:2 box listings use to keep their cards even
  */
-export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2' }) => {
+export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2', naturalTitleImage }) => {
     const topRef = useRef(null);
     const postHtml = new PostToHtml(post);
 
@@ -41,7 +43,8 @@ export const Post = ({ post, showBody, prioritizeTitleImage, titleAs = 'h2' }) =
         <article ref={topRef} className={styles.entry} onClick={YouTubeFacade.playClicked}>
             <PostLink post={post}><PostTitle post={post} as={titleAs} className={styles.title}/></PostLink>
             <PostMetaInfo post={post}/>
-            <PostTitleImage post={post} prioritize={prioritizeTitleImage}/>
+            <PostTitleImage post={post} prioritize={prioritizeTitleImage}
+                            className={naturalTitleImage ? `titleimage ${styles.naturalTitleImage}` : undefined}/>
             <div dangerouslySetInnerHTML={{ __html: postHtml.getIntro() }}/>
             {(showBody)
                 ? <div dangerouslySetInnerHTML={{ __html: postHtml.getBody() }}/>
