@@ -36,8 +36,15 @@ describe('PostPreview', () => {
         expect(link).not.toHaveAttribute('aria-labelledby');
     });
 
-    it('hides the bullet between the date and the read time from screen readers (#128)', () => {
+    it('puts the date and the read time in their own elements, so they can stack on a narrow card', () => {
         const results = render(<PostPreview post={mockPost} />);
-        expect(results.getByText('•').closest('[aria-hidden="true"]')).not.toBeNull();
+        const date = results.container.querySelector('[data-testid="postPreview"] > div:last-child > div');
+        expect(date.children).toHaveLength(2);
+        expect([...date.children].every(child => child.tagName === 'SPAN')).toBe(true);
+    });
+
+    it('keeps the bullet between the date and the read time out of the markup, so screen readers skip it (#128)', () => {
+        const results = render(<PostPreview post={mockPost} />);
+        expect(results.queryByText('•')).toBeNull();
     });
 });
