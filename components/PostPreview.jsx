@@ -14,7 +14,9 @@ export function PostPreview({ post, ...props }) {
             <PreviewTitleImage post={post} className={styles.image} />
             <PostTitle post={post} as="h3" link linkClassName={styles.titleLink} className={styles.title} {...props} />
             <div className={styles.footer}>
-                <div className={styles.date}><PostedDate post={post} /> <span aria-hidden="true">•</span> <EstimatedMinutesToRead post={post} />
+                <div className={styles.date}>
+                    <span><PostedDate post={post} /></span>
+                    <span><EstimatedMinutesToRead post={post} /></span>
                 </div>
             </div>
         </div>
