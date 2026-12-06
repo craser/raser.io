@@ -64,6 +64,11 @@ describe('Tag listing page', () => {
             expect(captured.logEntries.pageSize).toBe(pageSize);
         });
 
+        it('keeps the posts\' title images in the 3:2 box', () => {
+            render(<TagPage tag="joshuatree" initialEntries={[post(1)]}/>);
+            expect(captured.logEntries.naturalTitleImages).toBeFalsy();
+        });
+
         it('hands the prerendered posts to LogEntries, which loads from the second page', () => {
             const initialEntries = [post(2), post(1)];
             render(<TagPage tag="joshuatree" initialEntries={initialEntries}/>);

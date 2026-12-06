@@ -65,6 +65,11 @@ describe('Archive index page', () => {
             expect(captured.logEntries.pinnedPost).toEqual(pinnedPost);
         });
 
+        it('lets the posts\' title images keep their own shape', () => {
+            render(<Archive initialEntries={[post(1)]}/>);
+            expect(captured.logEntries.naturalTitleImages).toBe(true);
+        });
+
         it('has LogEntries load from the second page, since the first is already rendered', () => {
             render(<Archive initialEntries={[post(1)]}/>);
             expect(captured.logEntries.initialPage).toBe(1);

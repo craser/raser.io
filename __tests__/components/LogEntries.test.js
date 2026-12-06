@@ -146,6 +146,17 @@ describe('LogEntries', () => {
         expect(mockReadPostViewProps[0].showNextPrev).toBe(false);
     });
 
+    it('crops title images to the 3:2 box unless asked to keep their own shape', () => {
+        const pinned = { entryId: 'PINNED', title: 'Pinned' };
+        render(<LogEntries initialEntries={mockEntries} pinnedPost={pinned} pageSize={10}/>);
+        expect(mockReadPostViewProps.every(p => !p.naturalTitleImage)).toBe(true);
+
+        mockReadPostViewProps.length = 0;
+        render(<LogEntries initialEntries={mockEntries} pinnedPost={pinned} pageSize={10} naturalTitleImages={true}/>);
+        expect(mockReadPostViewProps.length).toBe(2);
+        expect(mockReadPostViewProps.every(p => p.naturalTitleImage === true)).toBe(true);
+    });
+
     it('loads pages of all posts when given no tag', async () => {
         scrollToBottomOnObserve();
         render(<LogEntries initialPage={0} pageSize={30}/>);
