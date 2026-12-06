@@ -1,0 +1,33 @@
+@import '@/styles/mixins.scss';
+
+/*
+ * The post, then what's beside it (its attachments), then the next/prev links. Where there's room, what's beside
+ * the post moves into a column to its right and the two are centred together; otherwise all three stack in one
+ * column. With nothing beside it, the post is centred on its own.
+ */
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    .aside {
+        margin-bottom: 2em; // matches the post's own
+    }
+
+    @include wide() {
+        // The second column is as wide as what's in it, so it takes no room when there's nothing beside the post.
+        grid-template-columns: minmax(0, 600px) auto;
+        justify-content: center;
+        align-items: start;
+
+        > * {
+            grid-column: 1;
+        }
+
+        > .aside {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            width: 320px;
+            margin: 0 0 0 20px; // the gap, here rather than column-gap, which would stay with the column empty
+        }
+    }
+}

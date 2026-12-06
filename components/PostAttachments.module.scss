@@ -1,0 +1,86 @@
+@import '@/styles/mixins.scss';
+
+.images, .files {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.images {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75em;
+
+    @include small() {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+// Styled like a preview card's hero image: the same 3:2 box and rounded corners, highlighted on hover.
+.thumbnail {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--theme-radius);
+    background: none;
+    cursor: zoom-in;
+    overflow: hidden;
+
+    &:hover, &:focus-visible {
+        border-color: var(--theme-hover-border);
+        background-color: var(--theme-hover-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-hover-border);
+        outline-offset: 2px;
+    }
+
+    .image {
+        display: block;
+        width: 100%;
+        border-radius: var(--theme-radius);
+    }
+}
+
+.images + .files {
+    margin-top: 1em;
+}
+
+.files {
+    @include monoChrome();
+    font-size: 0.85em;
+    text-transform: none;
+
+    li + li {
+        margin-top: 0.5em;
+    }
+
+    a {
+        color: var(--theme-post-link-color);
+        border-bottom: var(--theme-post-link-border);
+        overflow-wrap: anywhere;
+    }
+
+    a:hover {
+        color: var(--theme-post-link-hover-color);
+        border-bottom: var(--theme-post-link-hover-border);
+    }
+}
+
+// The modal fits the image: the dialog shrinks to it, and the image to the viewport.
+.viewer {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+
+    .fullSize {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 96vw;
+        max-height: calc(var(--modal-viewport-height, 100dvh) * 0.96);
+        border-radius: var(--theme-radius);
+    }
+}
