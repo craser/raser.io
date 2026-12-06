@@ -1,5 +1,5 @@
 import * as amplitude from '@amplitude/analytics-browser';
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import SiteConfig from "@/lib/SiteConfig";
 
 const log = (...args) => {
@@ -22,6 +22,9 @@ export default function AnalyticsProvider({ children }) {
     let siteConfig = new SiteConfig();
     const apiKey = siteConfig.getValue('amplitude.apiKey');
     const options = siteConfig.getValue('amplitude.browser.options');
+    // Built once: this provider lives in _app, so the context outlasts client-side navigation
+    // between posts, and remembers per page load whether the referrer has been handled.
+    const [analyticsContext] = useState(buildAnalyticsContext);
     useEffect(() => {
         window.addEventListener('load', () => {
             amplitude.init(apiKey, options);
@@ -29,13 +32,15 @@ export default function AnalyticsProvider({ children }) {
     }, [apiKey, options]);
 
     return (
-        <AnalyticsContextObj.Provider value={buildAnalyticsContext()}>
+        <AnalyticsContextObj.Provider value={analyticsContext}>
             {children}
         </AnalyticsContextObj.Provider>
     );
 }
 
 function buildAnalyticsContext() {
+    // document.referrer is fixed for the whole page load, so only the first call means anything.
+    let referrerHandled = false;
 
     const fire = (eventName) => {
         try {
@@ -52,6 +57,13 @@ function buildAnalyticsContext() {
         fireImgFail: (imageName, metadata) => fire('imgfail', imageName, metadata),
         fireUiEngagement: (element, action, metadata) => fire('engagement', `${element}`, { ...metadata, action }),
         fireReferrer: (referrer, metadata) => {
+            if (referrerHandled) {
+                return; // Already handled for this page load; later posts weren't referred.
+            }
+            referrerHandled = true;
+            if (!referrer) {
+                return; // Direct visit: nothing to report.
+            }
             try {
                 let referrerHost = new URL(referrer).host;
                 if (referrerHost !== window.location.host) {

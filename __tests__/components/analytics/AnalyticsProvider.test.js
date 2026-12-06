@@ -58,4 +58,49 @@ describe('AnalyticsContext', () => {
         });
     });
 
+    describe('fireReferrer', () => {
+        let errorSpy;
+
+        beforeEach(() => {
+            errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            errorSpy.mockRestore();
+        });
+
+        function renderReferrerCalls(referrers) {
+            let analytics;
+            const Grab = () => { analytics = useAnalytics(); return null; };
+            render(<AnalyticsProvider><Grab/></AnalyticsProvider>);
+            referrers.forEach(r => analytics.fireReferrer(r, { post: '1' }));
+        }
+
+        test('an empty referrer (direct visit) is not reported and logs no error', () => {
+            renderReferrerCalls(['']);
+            expect(amplitude.track).not.toHaveBeenCalled();
+            expect(errorSpy).not.toHaveBeenCalled();
+        });
+
+        test('an outside referrer is reported', () => {
+            renderReferrerCalls(['https://www.google.com/search?q=raser']);
+            expect(amplitude.track).toHaveBeenCalledWith('referred');
+        });
+
+        test('the referrer is reported only once per page load, however many posts are viewed', () => {
+            renderReferrerCalls([
+                'https://www.google.com/search?q=raser',
+                'https://www.google.com/search?q=raser',
+                'https://www.google.com/search?q=raser',
+            ]);
+            expect(amplitude.track).toHaveBeenCalledTimes(1);
+        });
+
+        test('a malformed referrer is still logged as an error', () => {
+            renderReferrerCalls(['not a url']);
+            expect(amplitude.track).not.toHaveBeenCalled();
+            expect(errorSpy).toHaveBeenCalled();
+        });
+    });
+
 });
