@@ -4,9 +4,10 @@
 import { Post } from "@/components/Post";
 import NextPrevPostLinks from "@/components/NextPrevPostLinks";
 
-export default function ReadPostView({ post, showBody, next, prev, showNextPrev, prioritizeTitleImage, titleAs }) {
+export default function ReadPostView({ post, showBody, next, prev, showNextPrev, prioritizeTitleImage, titleAs, naturalTitleImage }) {
     return <>
-        <Post post={post} showBody={showBody} prioritizeTitleImage={prioritizeTitleImage} titleAs={titleAs}/>
+        <Post post={post} showBody={showBody} prioritizeTitleImage={prioritizeTitleImage} titleAs={titleAs}
+              naturalTitleImage={naturalTitleImage}/>
         {showNextPrev &&
             <NextPrevPostLinks nextPost={next} prevPost={prev}/>
         }

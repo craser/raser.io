@@ -45,3 +45,8 @@ test('passes the title heading level through to the post', () => {
     render(<ReadPostView post={POST} titleAs="h1"/>);
     expect(mockPostProps[0].titleAs).toBe('h1');
 });
+
+test('passes the natural-shape title image flag through to the post', () => {
+    render(<ReadPostView post={POST} naturalTitleImage={true}/>);
+    expect(mockPostProps[0].naturalTitleImage).toBe(true);
+});

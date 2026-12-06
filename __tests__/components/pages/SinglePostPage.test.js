@@ -111,6 +111,11 @@ describe('SinglePostPage', () => {
         expect(mockReadPostViewProps[0].prioritizeTitleImage).toBe(true);
     });
 
+    it('lets the title image keep its own shape, rather than cropping it to the listings\' 3:2 box', () => {
+        render(<SinglePostPage post={POST}/>);
+        expect(mockReadPostViewProps[0].naturalTitleImage).toBe(true);
+    });
+
     it('loads the next and previous posts for the post it is given', async () => {
         render(<SinglePostPage post={POST}/>);
         await waitFor(() => {
