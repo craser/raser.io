@@ -12,3 +12,10 @@
         margin-right: auto;
     }
 }
+
+/* Wide enough for a column beside the 600px one, the content may span the page. */
+.singleSectionContent.wide {
+    @include wide() {
+        max-width: none;
+    }
+}

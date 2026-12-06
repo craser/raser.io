@@ -10,6 +10,13 @@
     }
 }
 
+// Room for a column beside a post's 600px one.
+@mixin wide() {
+    @media only screen and (min-width: 1200px) {
+        @content;
+    }
+}
+
 // A flat panel: solid background, single-pixel border, themed corners.
 @mixin panel() {
     background: var(--theme-panel-bg);

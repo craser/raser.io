@@ -9,6 +9,8 @@ import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import SingleSectionContent from '@/components/templates/SingleSectionContent';
 import PostBackground from "@/components/PostBackground";
 import PageTitle from "@/components/PageTitle";
+import PostAttachments from "@/components/PostAttachments";
+import styles from "./SinglePostPage.module.scss";
 
 export default function SinglePostPage({ post }) {
     const analytics = useAnalytics();
@@ -44,9 +46,10 @@ export default function SinglePostPage({ post }) {
             <PostBackground post={post}/>
             {/* The post's title is the page's h1, so the site banner is a plain link. */}
             <StandardLayout siteTitleIsHeading={false} content={
-                <SingleSectionContent content={
+                <SingleSectionContent wide className={styles.columns} content={
                     <ReadPostView post={post} showBody={true} next={next} prev={prev} showNextPrev={true} titleAs="h1"
-                                  prioritizeTitleImage={true} naturalTitleImage={true}/>
+                                  prioritizeTitleImage={true} naturalTitleImage={true}
+                                  aside={<PostAttachments post={post} className={styles.aside}/>}/>
                 }/>
             }/>
         </>
