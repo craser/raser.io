@@ -19,9 +19,11 @@ function loadedMessage(count, isLastPage) {
  * Lists posts newest first, loading another page each time the reader nears the bottom, or presses the "Load more
  * posts" button there. A status line tells screen readers when a page is loading and how many posts it added (#132).
  * A page shorter than pageSize is the last. A pinnedPost is shown first, and left out of the pages loaded after it.
- * Given a tag, lists only the posts carrying that tag.
+ * Given a tag, lists only the posts carrying that tag. naturalTitleImages draws each post's title image full width at
+ * its own shape, rather than cropped to the 3:2 box.
  */
-export default function LogEntries({ initialPage = 0, pageSize, initialEntries, tag = null, pinnedPost = null }) {
+export default function LogEntries({ initialPage = 0, pageSize, initialEntries, tag = null, pinnedPost = null,
+                                       naturalTitleImages = false }) {
     // The pinned post leads the list, so the pages loaded must not repeat it.
     const excludeEntryId = pinnedPost?.entryId ?? null;
     const analytics = useAnalytics();
@@ -118,8 +120,10 @@ export default function LogEntries({ initialPage = 0, pageSize, initialEntries, 
 
     return (
         <Fragment>
-            {pinnedPost && <PinnedPost><ReadPostView post={pinnedPost} showNextPrev={false}/></PinnedPost>}
-            {entries.map(e => <ReadPostView key={e.entryId} post={e} showNextPrev={false}/>)}
+            {pinnedPost && <PinnedPost><ReadPostView post={pinnedPost} showNextPrev={false}
+                                                          naturalTitleImage={naturalTitleImages}/></PinnedPost>}
+            {entries.map(e => <ReadPostView key={e.entryId} post={e} showNextPrev={false}
+                                            naturalTitleImage={naturalTitleImages}/>)}
             <div ref={pageBottomRef} className={styles.listingBottom} data-testid="listing-bottom">
                 {bottom}
                 <p role="status" className={styles.status}>{status}</p>

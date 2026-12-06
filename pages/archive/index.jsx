@@ -19,7 +19,7 @@ export default function Home({ initialEntries, pinnedPost = null }) {
             <StandardLayout content={
                 <SingleSectionContent content={
                     <LogEntries initialEntries={initialEntries} initialPage={1} pageSize={pageSize}
-                                pinnedPost={pinnedPost}/>
+                                pinnedPost={pinnedPost} naturalTitleImages={true}/>
                 }/>
             } />
         </>
