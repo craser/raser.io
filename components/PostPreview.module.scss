@@ -36,6 +36,10 @@
         margin: 0.2em 0 0 0;
         @include monoChrome();
         color: var(--theme-heading-color);
+        /* Long words break at a syllable with a hyphen when they don't fit;
+         * words the dictionary can't hyphenate break wherever they must. */
+        hyphens: auto;
+        overflow-wrap: anywhere;
     }
 
     .footer {
