@@ -114,7 +114,7 @@ export default class CachingPostDao {
         return posts;
     }
 
-    async getSearchStubs(numEntries = 1000) {
-        return this.#dao.getSearchStubs(numEntries);
+    async getSearchStubs() {
+        return this.#dao.getSearchStubs();
     }
 }

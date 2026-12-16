@@ -106,8 +106,8 @@ export default class PostDao {
         return this.#cleanFetch(url).then(response => response.json());
     }
 
-    async getSearchStubs(numEntries = 1000) {
-        let url = this.#config.getEndpoint('entries.bulk', { numEntries });
+    async getSearchStubs() {
+        let url = this.#config.getEndpoint('entries.bulk', {});
         return this.#cleanFetch(url)
             .then(response => response.json());
     }
