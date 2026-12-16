@@ -305,6 +305,13 @@ describe('PostRepository', () => {
             expect(stub).toEqual(toSearchStub(post));
         });
 
+        it('returns every post, oldest included, when called without a count', async () => {
+            const stubs = await repository.getSearchStubs();
+            expect(stubs).toHaveLength(reference.length);
+            expect(stubs.map(p => p.entryId)).toEqual(referenceOrder.map(p => p.entryId));
+            expect(stubs.find(p => p.entryId === 4).text).toContain('joshua');
+        });
+
         it('returns every post when asked for more than exist', async () => {
             const stubs = await repository.getSearchStubs(100000);
             expect(stubs).toHaveLength(reference.length);

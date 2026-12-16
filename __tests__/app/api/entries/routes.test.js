@@ -23,6 +23,7 @@ import { GET as getEntry } from '@/app/api/entries/[id]/route';
 import { GET as getLatest } from '@/app/api/entries/latest/[page]/route';
 import { GET as getNext } from '@/app/api/entries/[id]/next/route';
 import { GET as getPrev } from '@/app/api/entries/[id]/prev/route';
+import { GET as getSearchIndex } from '@/app/api/entries/search/route';
 import { GET as getSearch } from '@/app/api/entries/search/[numEntries]/route';
 import { GET as getTagged } from '@/app/api/entries/tagged/[tag]/[page]/route';
 
@@ -221,6 +222,22 @@ describe('GET /api/entries/[id]/prev', () => {
     });
 });
 
+describe('GET /api/entries/search', () => {
+    it('returns a stub for every post, however old', async () => {
+        const response = await getSearchIndex(request());
+        expect(response.status).toBe(200);
+        const stubs = await response.json();
+        const total = (await PostRepository.getInstance().getSearchStubs(100000)).length;
+        expect(stubs).toHaveLength(total);
+        expect(stubs.find(s => s.entryId === 4).title).toBe('Trip Report: Joshua Tree Climbing Trip');
+    });
+
+    it('lets the CDN cache the stubs', async () => {
+        const response = await getSearchIndex(request());
+        expect(response.headers.get('Cache-Control')).toBe(CACHED);
+    });
+});
+
 describe('GET /api/entries/search/[numEntries]', () => {
     it('returns the requested number of stubs', async () => {
         const response = await getSearch(request(), routeContext({ numEntries: '25' }));
@@ -239,10 +256,11 @@ describe('GET /api/entries/search/[numEntries]', () => {
         expect(response.headers.get('Cache-Control')).toBe(CACHED);
     });
 
-    it('falls back to a default count when the parameter is not a number', async () => {
+    it('returns every post when the parameter is not a number', async () => {
         const response = await getSearch(request(), routeContext({ numEntries: 'bogus' }));
         expect(response.status).toBe(200);
-        expect((await response.json()).length).toBeGreaterThan(0);
+        const total = (await PostRepository.getInstance().getSearchStubs(100000)).length;
+        expect(await response.json()).toHaveLength(total);
     });
 });
 

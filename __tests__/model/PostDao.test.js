@@ -12,7 +12,7 @@ jest.mock('/siteconfig.json', () => ({
                 latest: '/entries/latest/{page}?pageSize={pageSize}{exclude}',
                 next: '/entries/{id}/next',
                 previous: '/entries/{id}/prev',
-                bulk: '/entries/search/{numEntries}',
+                bulk: '/entries/search',
                 tagged: '/entries/tagged/{tag}/{page}?pageSize={pageSize}'
             }
         }
@@ -64,6 +64,13 @@ describe('PostDao', () => {
         });
     });
 
+    describe('getSearchStubs', () => {
+        it('fetches the stubs for every post, with no count in the URL', async () => {
+            await new PostDao().getSearchStubs();
+            expect(global.fetch.mock.calls[0][0]).toBe('http://dummyhost.com/api/entries/search');
+        });
+    });
+
     describe.each([
         ['getNextPost', 'http://dummyhost.com/api/entries/7/next'],
         ['getPrevPost', 'http://dummyhost.com/api/entries/7/prev'],
@@ -96,7 +103,7 @@ describe('PostDao', () => {
         ['getPostById', [7]],
         ['getEntries', [0, 10]],
         ['getEntriesByTag', ['joshuatree', 0, 10]],
-        ['getSearchStubs', [1000]],
+        ['getSearchStubs', []],
     ])('%s', (method, args) => {
         it('rejects with the HTTP status when the post is not found', async () => {
             respondWithStatus(404);

@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 function recordSearchRequests(page) {
     const urls = [];
     page.on('request', req => {
-        if (req.url().includes('/api/entries/search/')) {
+        if (new URL(req.url()).pathname.startsWith('/api/entries/search')) {
             urls.push(req.url());
         }
     });
@@ -37,8 +37,18 @@ test('opening search fetches the index once, and finds posts', async ({ page }) 
     expect(searchRequests).toHaveLength(1);
 });
 
+test('search finds old posts, not only the newest thousand', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('post-title').first()).toBeVisible({ timeout: 30000 });
+
+    await page.getByTestId('search-button').first().click();
+    await page.getByTestId('search-input').pressSequentially('joshua');
+    await expect(page.locator('[data-testclass="search-result"]', { hasText: 'Trip Report: Joshua Tree Climbing Trip' }))
+        .toBeVisible({ timeout: 30000 });
+});
+
 test('the search index is compact and CDN-cacheable', async ({ request }) => {
-    const response = await request.get('/api/entries/search/1000');
+    const response = await request.get('/api/entries/search');
     expect(response.ok()).toBe(true);
     expect(response.headers()['cache-control']).toBe('public, s-maxage=3600, stale-while-revalidate=86400');
     const stubs = await response.json();
