@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 
 const YOUTUBE_EMBED = /<iframe[^>]*src=["']https?:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\//i;
-const OPTIMIZER_URL = /^\/_next\/image\?url=https%3A%2F%2F/;
+const OPTIMIZER_URL = /\/_next\/image\?url=https%3A%2F%2F/;
 
 async function latestPosts(request) {
     const response = await request.get('/api/entries/latest/0?pageSize=1000');

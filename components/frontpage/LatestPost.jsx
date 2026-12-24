@@ -7,8 +7,7 @@ import styles from './LatestPost.module.scss';
 import PostTitle from "@/components/PostTitle";
 import { getFrontPageTitleImageUrl } from "@/components/frontpage/PreviewTitleImage";
 import { ChevronRight } from "lucide-react";
-import Image from "next/image";
-import { isOptimizable } from "@/lib/images/OptimizedImageHost";
+import OptimizedImage from "@/components/OptimizedImage";
 
 export default function LatestPostSection({ initialPost = null }) {
     const postDao = useDataContext().getPostDao();
@@ -62,8 +61,8 @@ function HeroImage({ src }) {
         return null;
     }
     return (
-        <Image className={styles.heroImage} src={src} alt="" fill preload sizes="100vw"
-               unoptimized={!isOptimizable(src)} data-testid="hero-image"/>
+        <OptimizedImage className={styles.heroImage} src={src} alt="" fill preload sizes="100vw"
+                        data-testid="hero-image"/>
     );
 }
 

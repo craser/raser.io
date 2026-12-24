@@ -2,13 +2,12 @@
 // ABOUTME: in a modal, then every other file as a link that opens in a new window. Renders nothing if there are none.
 
 import { useState } from 'react';
-import Image from 'next/image';
 import styles from './PostAttachments.module.scss';
 import PageSection from '@/components/frontpage/PageSection';
 import Modal from '@/components/Modal';
+import OptimizedImage from '@/components/OptimizedImage';
 import TitleImage from '@/components/TitleImage';
 import SiteConfig from '@/lib/SiteConfig';
-import { isOptimizable } from '@/lib/images/OptimizedImageHost';
 
 /** Thumbnails fill a two-up grid on small screens, and a column about 300px wide beside the post otherwise. */
 const THUMBNAIL_SIZES = '(max-width: 760px) 50vw, 300px';
@@ -85,9 +84,8 @@ export default function PostAttachments({ post, className }) {
  * fetched at; CSS sizes it from the image's natural dimensions once it loads.
  */
 function FullSizeImage({ attachment }) {
-    const src = getAttachmentUrl(attachment);
     return (
-        <Image src={src} alt={describe(attachment)} width={2400} height={2400} sizes="100vw"
-               unoptimized={!isOptimizable(src)} className={styles.fullSize}/>
+        <OptimizedImage src={getAttachmentUrl(attachment)} alt={describe(attachment)} width={2400} height={2400}
+                        sizes="100vw" className={styles.fullSize} data-testid="full-size-image"/>
     );
 }

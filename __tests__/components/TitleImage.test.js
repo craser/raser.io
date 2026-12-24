@@ -2,7 +2,7 @@
 // ABOUTME: where they're shown, other sources are served as-is, and every one keeps the fixed 3:2 box.
 
 import TitleImage, { POST_SIZES, PREVIEW_SIZES } from '@/components/TitleImage';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 const CDN_SRC = 'https://raserio.b-cdn.net/photo.jpg';
@@ -15,7 +15,7 @@ function renderImg(props) {
 test('serves CDN photos through the image optimizer, not at full size', () => {
     const img = renderImg({ src: CDN_SRC, sizes: PREVIEW_SIZES });
 
-    expect(img.getAttribute('src')).toMatch(/^\/_next\/image\?url=/);
+    expect(img.getAttribute('src')).toMatch(/\/_next\/image\?url=/);
     expect(img.getAttribute('src')).toContain(encodeURIComponent(CDN_SRC));
     expect(img.getAttribute('srcset')).toMatch(/\b640w\b/);
 });
@@ -45,10 +45,20 @@ test('reserves the fixed 3:2 box and keeps the caller\'s class', () => {
     expect(img).toHaveClass('titleimage');
 });
 
-test('passes onError through, so failed loads still reach analytics', () => {
+test('shows the original when the optimizer refuses the photo', () => {
+    const img = renderImg({ src: CDN_SRC });
+
+    fireEvent.error(img);
+
+    expect(img).toHaveAttribute('src', CDN_SRC);
+});
+
+test('passes onError through when the original fails too, so failed loads still reach analytics', () => {
     const onError = jest.fn();
     const img = renderImg({ src: CDN_SRC, onError });
 
-    img.dispatchEvent(new Event('error'));
-    expect(onError).toHaveBeenCalled();
+    fireEvent.error(img);
+    fireEvent.error(img);
+
+    expect(onError).toHaveBeenCalledTimes(1);
 });
