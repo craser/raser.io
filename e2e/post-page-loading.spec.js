@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 
 const YOUTUBE_EMBED = /<iframe[^>]*src=["']https?:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\//i;
-const OPTIMIZER_URL = /\/_next\/image\?url=https%3A%2F%2F/;
+const RESIZED_COPY_URL = /^https:\/\/raserio\.b-cdn\.net\/resized\//;
 
 async function latestPosts(request) {
     const response = await request.get('/api/entries/latest/0?pageSize=1000');
@@ -41,7 +41,7 @@ test('the background is a resized image, fetched at low priority', async ({ page
     const background = page.getByTestId('post-background').locator('img');
     await expect(background).toBeAttached({ timeout: 30000 });
 
-    await expect(background).toHaveAttribute('src', OPTIMIZER_URL);
+    await expect(background).toHaveAttribute('src', RESIZED_COPY_URL);
     await expect(background).toHaveAttribute('fetchpriority', 'low');
 });
 

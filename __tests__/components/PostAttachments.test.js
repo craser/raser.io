@@ -93,7 +93,7 @@ describe('PostAttachments', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it('shows the original in the modal when the optimizer refuses the image', async () => {
+    it('shows the original in the modal when the image has no resized copy', async () => {
         const user = userEvent.setup();
         renderAttachments(post([attachment('b.jpg', 'image', { title: 'The view' })]));
         await user.click(screen.getByRole('button', { name: 'View The view' }));

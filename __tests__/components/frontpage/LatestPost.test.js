@@ -61,13 +61,12 @@ describe('LatestPostSection', () => {
         expect(cue).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('draws a CDN hero through the image optimizer, sized to the full width', async () => {
+    it('draws a resized copy of a CDN hero, sized to the full width', async () => {
         const src = 'https://raserio.b-cdn.net/hero.jpg';
         mockHeroUrl.mockReturnValue(src);
         render(<LatestPostSection initialPost={{ entryId: 1, title: 'Hello' }}/>);
         const img = screen.getByTestId('hero-image');
-        expect(img.getAttribute('src')).toMatch(/\/_next\/image\?url=/);
-        expect(img.getAttribute('src')).toContain(encodeURIComponent(src));
+        expect(img.getAttribute('src')).toMatch(/^https:\/\/raserio\.b-cdn\.net\/resized\/\d+\/hero\.jpg\.webp$/);
         expect(img).toHaveAttribute('sizes', '100vw');
         expect(img).toHaveAttribute('alt', '');
     });
@@ -78,7 +77,7 @@ describe('LatestPostSection', () => {
         expect(screen.getByTestId('hero-image')).not.toHaveAttribute('loading', 'lazy');
     });
 
-    it('shows the original hero when the optimizer refuses it', () => {
+    it('shows the original hero when it has no resized copy', () => {
         const src = 'https://raserio.b-cdn.net/hero.jpg';
         mockHeroUrl.mockReturnValue(src);
         render(<LatestPostSection initialPost={{ entryId: 1, title: 'Hello' }}/>);

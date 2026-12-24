@@ -51,6 +51,7 @@ This covers the performance changes merged in PRs #79–#84 and #92–#94. PRs #
 - **The large-page-data threshold** (128 kB), used as the target for slimming the listings.
 - **`next/font/google`**: self-hosted fonts exposed as CSS variables on `:root`, so portaled modals get them too.
 - **`next/image`**:
+  - *Update, 2026-12-23:* resized copies now come ready-made from Bunny (WebP, four widths) through a custom `loader`, not from Vercel, whose monthly quota the site had used up. The `remotePatterns`, `formats`, `qualities` and `minimumCacheTTL` settings are gone.
   - `images.remotePatterns` for the Bunny host, with `formats: ['image/avif', 'image/webp']` and `qualities: [75]`.
   - Per-layout `sizes`, plus `fill` for the hero and background.
   - `fetchPriority` and `loading` to control fetch order.
