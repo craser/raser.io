@@ -19,7 +19,8 @@ without using Vercel's image optimizer at all.
 ## Anti-goals
 
 - A page must never show a broken image because a copy is missing: it loads the original.
-- A replaced photo must never keep showing copies of the old one.
+- A replaced photo's stored copies must never stay out of date. Caches can still show the old version
+  for up to 30 days, as they already do for originals.
 
 ## Approaches considered
 

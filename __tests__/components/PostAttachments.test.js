@@ -93,6 +93,17 @@ describe('PostAttachments', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
+    it('offers only one copy in the modal, so a small photo keeps its true size', async () => {
+        const user = userEvent.setup();
+        renderAttachments(post([attachment('b.jpg', 'image', { title: 'The view' })]));
+        await user.click(screen.getByRole('button', { name: 'View The view' }));
+
+        // With w descriptors the browser would scale a small photo's drawn size down to match the claimed width.
+        const srcset = screen.getByTestId('full-size-image').getAttribute('srcset');
+        expect(srcset).toContain('b.jpg');
+        expect(srcset).not.toMatch(/\s\d+w(,|$)/);
+    });
+
     it('shows the original in the modal when the image has no resized copy', async () => {
         const user = userEvent.setup();
         renderAttachments(post([attachment('b.jpg', 'image', { title: 'The view' })]));

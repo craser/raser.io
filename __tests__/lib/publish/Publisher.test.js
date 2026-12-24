@@ -249,6 +249,37 @@ test('if the copies fail, neither the original nor the database is touched', asy
     expect(writer.records).toEqual([]);
 });
 
+const CACHE_NOTE = 'Replaced files can keep showing their old version for up to 30 days, because browsers and the CDN '
+    + 'cache them. To avoid that, publish the new version under a new file name.';
+
+test('replacing files on the CDN notes once, after the uploads, that caches can show the old versions', async () => {
+    dir = makePostFolder({
+        post: { title: 'My Trip', entryId: 3421 },
+        files: { 'images/hero.jpg': 'new', 'images/other.jpg': 'newer' }
+    });
+    const events = [];
+    const cdn = fakeCdn({ 'hero.jpg': 'DIFFERENT', 'other.jpg': 'DIFFERENT' });
+    cdn.upload = async (name) => events.push(`uploaded ${name}`);
+    const publisher = new Publisher({
+        cdn, writer: fakeWriter({ 3421: ['hero.jpg', 'other.jpg'] }), resizedCopies: fakeResizedCopies(),
+        confirm: async () => true, log: line => events.push(line), now: () => NOW
+    });
+
+    await publisher.publish(dir);
+
+    expect(events.filter(event => event === CACHE_NOTE)).toHaveLength(1);
+    expect(events.indexOf(CACHE_NOTE)).toBeGreaterThan(events.indexOf('uploaded other.jpg'));
+});
+
+test('publishing only new files says nothing about caches', async () => {
+    dir = makePostFolder({ files: { 'images/hero.jpg': 'jpg' } });
+    const { publisher, log } = setup();
+
+    await publisher.publish(dir);
+
+    expect(log).not.toContain(CACHE_NOTE);
+});
+
 test('if post.json cannot be updated after the write, the error gives the new entryId', async () => {
     dir = makePostFolder();
     const writer = fakeWriter();

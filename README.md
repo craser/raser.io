@@ -179,6 +179,11 @@ npm run blog-post -- --resize-images
 Originals are only read. A photo that fails is listed at the end and the rest carry on; run the
 command again to retry.
 
+- A photo replaced under the same name can look old for up to 30 days because of caching, so prefer
+  a new file name.
+- If an original is replaced outside this tool, delete its four copies in `resized/` and run
+  `--resize-images`.
+
 ### Deleting a post
 
 ```bash

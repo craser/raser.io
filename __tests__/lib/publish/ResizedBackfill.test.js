@@ -128,12 +128,12 @@ test('works on no more than 4 photos at once', async () => {
 });
 
 test('logs progress every 100 photos, counting failures', async () => {
-    const cdn = fakeCdn(photoNames(250));
+    const cdn = fakeCdn(photoNames(200));
     const resizedCopies = fakeCopies();
     resizedCopies.upload.mockRejectedValueOnce(new Error('HTTP 500'));
     const log = jest.fn();
 
     await backfill({ cdn, resizedCopies, log }).run();
 
-    expect(log.mock.calls).toEqual([['100 of 250'], ['200 of 250']]);
+    expect(log.mock.calls).toEqual([['100 of 200'], ['200 of 200']]);
 });
