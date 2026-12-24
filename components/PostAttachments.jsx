@@ -80,12 +80,13 @@ export default function PostAttachments({ post, className }) {
 }
 
 /**
- * The image at its own shape, as large as the viewport allows. The width and height are only the widest it is
- * fetched at; CSS sizes it from the image's natural dimensions once it loads.
+ * The image at its own shape, as large as the viewport allows. The width and height only pick the largest copy;
+ * CSS sizes it from the image's natural dimensions once it loads. There is deliberately no `sizes`: with it the
+ * browser would shrink a small photo, since copies are never enlarged to the widths their names claim.
  */
 function FullSizeImage({ attachment }) {
     return (
         <OptimizedImage src={getAttachmentUrl(attachment)} alt={describe(attachment)} width={2400} height={2400}
-                        sizes="100vw" className={styles.fullSize} data-testid="full-size-image"/>
+                        className={styles.fullSize} data-testid="full-size-image"/>
     );
 }

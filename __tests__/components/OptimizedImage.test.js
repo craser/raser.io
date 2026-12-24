@@ -1,5 +1,5 @@
-// ABOUTME: Tests the image shim: CDN photos are resized by the optimizer, and when it refuses one (as Vercel does
-// ABOUTME: once the monthly quota is spent) the original is loaded from the CDN instead of showing a broken image.
+// ABOUTME: Tests the image shim: CDN photos load as ready-made resized copies, and when a copy is missing
+// ABOUTME: the original is loaded instead of showing a broken image.
 
 import OptimizedImage from '@/components/OptimizedImage';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -10,13 +10,15 @@ const OTHER_CDN_SRC = 'https://raserio.b-cdn.net/other.jpg';
 const OTHER_HOST_SRC = 'https://i.ytimg.com/vi/abc/hqdefault.jpg';
 
 const image = (props) => <OptimizedImage alt="" width={600} height={400} sizes="100vw" data-testid="image" {...props}/>;
+const copyUrlOf = (name) => new RegExp(`^https://raserio\\.b-cdn\\.net/resized/\\d+/${name}\\.webp$`);
 const getImage = () => screen.getByTestId('image');
 
-test('loads CDN photos through the optimizer', () => {
+test('loads the resized copies of CDN photos, without using the Next image API', () => {
     render(image({ src: CDN_SRC }));
 
-    expect(getImage().getAttribute('src')).toMatch(/\/_next\/image\?url=/);
-    expect(getImage()).toHaveAttribute('srcset');
+    expect(getImage().getAttribute('src')).toMatch(copyUrlOf('photo.jpg'));
+    expect(getImage().getAttribute('srcset')).toContain('https://raserio.b-cdn.net/resized/640/photo.jpg.webp 640w');
+    expect(getImage().outerHTML).not.toContain('/_next/image');
 });
 
 test('loads images from other hosts unchanged', () => {
@@ -25,7 +27,7 @@ test('loads images from other hosts unchanged', () => {
     expect(getImage()).toHaveAttribute('src', OTHER_HOST_SRC);
 });
 
-test('loads the original when the optimizer refuses the image', () => {
+test('loads the original when a copy is missing', () => {
     render(image({ src: CDN_SRC }));
 
     fireEvent.error(getImage());
@@ -34,7 +36,7 @@ test('loads the original when the optimizer refuses the image', () => {
     expect(getImage()).not.toHaveAttribute('srcset');
 });
 
-test('does not report a refusal as a failure, since the original can still load', () => {
+test('does not report a missing copy as a failure, since the original can still load', () => {
     const onError = jest.fn();
     render(image({ src: CDN_SRC, onError }));
 
@@ -53,7 +55,7 @@ test('reports a failure when the original fails too', () => {
     expect(onError).toHaveBeenCalledTimes(1);
 });
 
-test('reports a failure straight away for images the optimizer never handled', () => {
+test('reports a failure straight away for images that have no copies', () => {
     const onError = jest.fn();
     render(image({ src: OTHER_HOST_SRC, onError }));
 
@@ -62,12 +64,11 @@ test('reports a failure straight away for images the optimizer never handled', (
     expect(onError).toHaveBeenCalledTimes(1);
 });
 
-test('tries the optimizer again when it is given a different image', () => {
+test('tries the resized copies again when it is given a different image', () => {
     const { rerender } = render(image({ src: CDN_SRC }));
     fireEvent.error(getImage());
 
     rerender(image({ src: OTHER_CDN_SRC }));
 
-    expect(getImage().getAttribute('src')).toMatch(/\/_next\/image\?url=/);
-    expect(getImage().getAttribute('src')).toContain(encodeURIComponent(OTHER_CDN_SRC));
+    expect(getImage().getAttribute('src')).toMatch(copyUrlOf('other.jpg'));
 });

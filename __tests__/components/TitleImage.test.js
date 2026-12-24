@@ -1,4 +1,4 @@
-// ABOUTME: Tests the shared title image: CDN photos go through Next's optimizer at a size that fits
+// ABOUTME: Tests the shared title image: CDN photos load as resized copies at a size that fits
 // ABOUTME: where they're shown, other sources are served as-is, and every one keeps the fixed 3:2 box.
 
 import TitleImage, { POST_SIZES, PREVIEW_SIZES } from '@/components/TitleImage';
@@ -12,11 +12,10 @@ function renderImg(props) {
     return container.querySelector('img');
 }
 
-test('serves CDN photos through the image optimizer, not at full size', () => {
+test('serves resized copies of CDN photos, not the full-size originals', () => {
     const img = renderImg({ src: CDN_SRC, sizes: PREVIEW_SIZES });
 
-    expect(img.getAttribute('src')).toMatch(/\/_next\/image\?url=/);
-    expect(img.getAttribute('src')).toContain(encodeURIComponent(CDN_SRC));
+    expect(img.getAttribute('src')).toMatch(/^https:\/\/raserio\.b-cdn\.net\/resized\/\d+\/photo\.jpg\.webp$/);
     expect(img.getAttribute('srcset')).toMatch(/\b640w\b/);
 });
 
@@ -45,7 +44,7 @@ test('reserves the fixed 3:2 box and keeps the caller\'s class', () => {
     expect(img).toHaveClass('titleimage');
 });
 
-test('shows the original when the optimizer refuses the photo', () => {
+test('shows the original when the photo has no resized copy', () => {
     const img = renderImg({ src: CDN_SRC });
 
     fireEvent.error(img);

@@ -40,16 +40,15 @@ test('uses the hero image as the background', () => {
     expect(new URL(backgroundImage().src).pathname).toBe('/images/hero.jpg');
 });
 
-test('serves a CDN hero through the image optimizer, sized to the screen', () => {
+test('serves a resized copy of a CDN hero, sized to the screen', () => {
     mockImageRoot = 'https://raserio.b-cdn.net/';
     render(<PostBackground post={{ imageFileName: 'hero.jpg', imageFileType: 'image' }}/>);
 
-    expect(backgroundImage().getAttribute('src')).toMatch(/\/_next\/image\?url=/);
-    expect(backgroundImage().getAttribute('src')).toContain(encodeURIComponent('https://raserio.b-cdn.net/hero.jpg'));
+    expect(backgroundImage().getAttribute('src')).toMatch(/^https:\/\/raserio\.b-cdn\.net\/resized\/\d+\/hero\.jpg\.webp$/);
     expect(backgroundImage()).toHaveAttribute('sizes', '100vw');
 });
 
-test('shows the original when the optimizer refuses the hero', () => {
+test('shows the original when the hero has no resized copy', () => {
     mockImageRoot = 'https://raserio.b-cdn.net/';
     render(<PostBackground post={{ imageFileName: 'hero.jpg', imageFileType: 'image' }}/>);
 

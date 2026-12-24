@@ -1,23 +1,15 @@
 const { withBotId } = require('botid/next/config');
 const siteConfig = require('./siteconfig.json');
 
-// Post title images live on the Bunny CDN. Next resizes them for each layout and caches the results
-// on Vercel's CDN; lib/images/OptimizedImageHost.js decides which images are sent this way.
-const titleImageHost = new URL(siteConfig.images.postcard).hostname;
+// Photos have ready-made copies on the Bunny CDN at these widths; lib/images/ResizedCopies.js builds their URLs.
+const [smallestWidth, ...largerWidths] = siteConfig.images.resizedWidths;
 
 module.exports = withBotId({
   reactStrictMode: true,
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: titleImageHost, pathname: '/**' }],
-    formats: ['image/avif', 'image/webp'],
-    qualities: [75],
-    // Each width of each photo is a separate transformation, so offer four instead of Next's default fifteen.
-    // All four are also defaults, so copies Vercel has already made at these widths stay in use.
-    imageSizes: [384],
-    deviceSizes: [640, 1200, 1920],
-    // A published image never changes, so keep each resized copy for 31 days rather than
-    // re-making it (and spending another transformation from the plan's quota) every 4 hours.
-    minimumCacheTTL: 2678400,
+    // Offer only widths that have copies: any other would 404 and fall back to the full-size original.
+    imageSizes: [smallestWidth],
+    deviceSizes: largerWidths,
   },
   async redirects() {
     return [

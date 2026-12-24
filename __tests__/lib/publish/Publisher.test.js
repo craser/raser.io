@@ -41,11 +41,20 @@ function fakeWriter(entries = {}) {
     };
 }
 
-function setup({ cdn = fakeCdn(), writer = fakeWriter(), answer = true } = {}) {
+function fakeResizedCopies() {
+    return {
+        uploads: [],
+        async upload(name, bytes) {
+            this.uploads.push({ name, bytes: Buffer.from(bytes).toString() });
+        }
+    };
+}
+
+function setup({ cdn = fakeCdn(), writer = fakeWriter(), resizedCopies = fakeResizedCopies(), answer = true } = {}) {
     const log = [];
     const confirm = jest.fn(async () => answer);
-    const publisher = new Publisher({ cdn, writer, confirm, log: line => log.push(line), now: () => NOW });
-    return { publisher, cdn, writer, confirm, log };
+    const publisher = new Publisher({ cdn, writer, resizedCopies, confirm, log: line => log.push(line), now: () => NOW });
+    return { publisher, cdn, writer, resizedCopies, confirm, log };
 }
 
 const readPost = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'post.json'), 'utf-8'));
@@ -95,7 +104,7 @@ test('re-publishing an unchanged post skips its files and updates the same entry
         post: { title: 'My Trip', datePosted: '2026-10-03 14:30', entryId: 3421 },
         files: { 'images/hero.jpg': 'jpg' }
     });
-    const { publisher, cdn, writer } = setup({
+    const { publisher, cdn, writer, resizedCopies } = setup({
         cdn: fakeCdn({ 'hero.jpg': sha256(Buffer.from('jpg')) }),
         writer: fakeWriter({ 3421: ['hero.jpg'] })
     });
@@ -103,6 +112,7 @@ test('re-publishing an unchanged post skips its files and updates the same entry
     const result = await publisher.publish(dir);
 
     expect(cdn.uploads).toEqual([]);
+    expect(resizedCopies.uploads).toEqual([]);
     expect(writer.records[0].entryId).toBe(3421);
     expect(result.entryId).toBe(3421);
 });
@@ -153,12 +163,13 @@ test('--force overwrites colliding files', async () => {
 test('a dry run changes nothing and does not ask', async () => {
     dir = makePostFolder({ files: { 'images/hero.jpg': 'jpg' } });
     const before = fs.readFileSync(path.join(dir, 'post.json'), 'utf-8');
-    const { publisher, cdn, writer, confirm, log } = setup();
+    const { publisher, cdn, writer, resizedCopies, confirm, log } = setup();
 
     const result = await publisher.publish(dir, { dryRun: true });
 
     expect(result.status).toBe('dry-run');
     expect(cdn.uploads).toEqual([]);
+    expect(resizedCopies.uploads).toEqual([]);
     expect(writer.records).toEqual([]);
     expect(confirm).not.toHaveBeenCalled();
     expect(fs.readFileSync(path.join(dir, 'post.json'), 'utf-8')).toBe(before);
@@ -209,6 +220,64 @@ test('a failed upload stops before the database is touched', async () => {
 
     await expect(publisher.publish(dir)).rejects.toThrow(/HTTP 500/);
     expect(writer.records).toEqual([]);
+});
+
+test('makes the resized copies of a photo before uploading the original', async () => {
+    dir = makePostFolder({ files: { 'images/hero.jpg': 'jpg' } });
+    const events = [];
+    const cdn = fakeCdn();
+    cdn.upload = async (name) => events.push(`original:${name}`);
+    const resizedCopies = fakeResizedCopies();
+    resizedCopies.upload = async (name, bytes) => events.push(`copies:${name}:${bytes}`);
+    const { publisher } = setup({ cdn, resizedCopies });
+
+    await publisher.publish(dir);
+
+    expect(events).toEqual(['copies:hero.jpg:jpg', 'original:hero.jpg']);
+});
+
+test('if the copies fail, neither the original nor the database is touched', async () => {
+    dir = makePostFolder({ files: { 'images/hero.jpg': 'jpg' } });
+    const resizedCopies = fakeResizedCopies();
+    resizedCopies.upload = async () => {
+        throw new PublishError('Could not resize hero.jpg: bad image');
+    };
+    const { publisher, cdn, writer } = setup({ resizedCopies });
+
+    await expect(publisher.publish(dir)).rejects.toThrow(/Could not resize hero.jpg/);
+    expect(cdn.uploads).toEqual([]);
+    expect(writer.records).toEqual([]);
+});
+
+const CACHE_NOTE = 'Replaced files can keep showing their old version for up to 30 days, because browsers and the CDN '
+    + 'cache them. To avoid that, publish the new version under a new file name.';
+
+test('replacing files on the CDN notes once, after the uploads, that caches can show the old versions', async () => {
+    dir = makePostFolder({
+        post: { title: 'My Trip', entryId: 3421 },
+        files: { 'images/hero.jpg': 'new', 'images/other.jpg': 'newer' }
+    });
+    const events = [];
+    const cdn = fakeCdn({ 'hero.jpg': 'DIFFERENT', 'other.jpg': 'DIFFERENT' });
+    cdn.upload = async (name) => events.push(`uploaded ${name}`);
+    const publisher = new Publisher({
+        cdn, writer: fakeWriter({ 3421: ['hero.jpg', 'other.jpg'] }), resizedCopies: fakeResizedCopies(),
+        confirm: async () => true, log: line => events.push(line), now: () => NOW
+    });
+
+    await publisher.publish(dir);
+
+    expect(events.filter(event => event === CACHE_NOTE)).toHaveLength(1);
+    expect(events.indexOf(CACHE_NOTE)).toBeGreaterThan(events.indexOf('uploaded other.jpg'));
+});
+
+test('publishing only new files says nothing about caches', async () => {
+    dir = makePostFolder({ files: { 'images/hero.jpg': 'jpg' } });
+    const { publisher, log } = setup();
+
+    await publisher.publish(dir);
+
+    expect(log).not.toContain(CACHE_NOTE);
 });
 
 test('if post.json cannot be updated after the write, the error gives the new entryId', async () => {

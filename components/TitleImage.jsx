@@ -1,4 +1,4 @@
-// ABOUTME: A post title image drawn in the fixed 3:2 box, resized by Next's image optimizer when it's on our CDN.
+// ABOUTME: A post title image drawn in the fixed 3:2 box, loaded as a resized copy when it's a photo on our CDN.
 // ABOUTME: `sizes` says how wide it's drawn, so a small preview downloads a small file instead of the original.
 
 import OptimizedImage from '@/components/OptimizedImage';

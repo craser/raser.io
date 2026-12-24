@@ -42,6 +42,22 @@ describe('list', () => {
         await expect(promise).rejects.toThrow(PublishError);
         await expect(store(fetchReturns(401)).list()).rejects.toThrow(/HTTP 401/);
     });
+
+    test('asks for a folder with a trailing slash', async () => {
+        const fetch = fetchReturns(200, '[]');
+
+        await store(fetch).list('resized/640');
+
+        expect(fetch).toHaveBeenCalledWith('https://la.storage.bunnycdn.com/raserio/resized/640/', expect.anything());
+    });
+
+    test('a folder that does not exist yet is empty', async () => {
+        await expect(store(fetchReturns(404)).list('resized/640')).resolves.toEqual(new Map());
+    });
+
+    test('a missing zone root is still an error', async () => {
+        await expect(store(fetchReturns(404)).list()).rejects.toThrow(/HTTP 404/);
+    });
 });
 
 describe('upload', () => {
@@ -56,6 +72,17 @@ describe('upload', () => {
             headers: { AccessKey: 'test-key', 'Content-Type': 'image/jpeg' },
             body: bytes
         });
+    });
+
+    test('keeps the folders of a path, encoding each part', async () => {
+        const fetch = fetchReturns(201);
+
+        await store(fetch).upload('resized/640/my photo.jpg.webp', Buffer.from('x'), 'image/webp');
+
+        expect(fetch).toHaveBeenCalledWith(
+            'https://la.storage.bunnycdn.com/raserio/resized/640/my%20photo.jpg.webp',
+            expect.objectContaining({ method: 'PUT' })
+        );
     });
 
     test('a failed upload is a PublishError naming the file and status', async () => {
@@ -82,5 +109,23 @@ describe('delete', () => {
 
     test('a failed delete is a PublishError naming the file and status', async () => {
         await expect(store(fetchReturns(500)).delete('hero.jpg')).rejects.toThrow(/hero\.jpg.*HTTP 500/);
+    });
+});
+
+describe('download', () => {
+    test('GETs the file with the access key and returns its bytes', async () => {
+        const fetch = fetchReturns(200, 'the bytes');
+
+        const bytes = await store(fetch).download('my photo.jpg');
+
+        expect(fetch).toHaveBeenCalledWith('https://la.storage.bunnycdn.com/raserio/my%20photo.jpg', {
+            headers: { AccessKey: 'test-key' }
+        });
+        expect(bytes).toEqual(Buffer.from('the bytes'));
+    });
+
+    test('a failed download is a PublishError naming the file and status', async () => {
+        await expect(store(fetchReturns(500)).download('hero.jpg')).rejects.toThrow(PublishError);
+        await expect(store(fetchReturns(500)).download('hero.jpg')).rejects.toThrow(/hero\.jpg.*HTTP 500/);
     });
 });

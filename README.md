@@ -154,12 +154,35 @@ npm run blog-post -- posts/my-trip
 
 - Reference files from the HTML by their folder path (`<img src="images/hero.jpg">`); the
   published post uses the CDN URL. Every file in `images/` and `docs/` is uploaded to the root of
-  the CDN storage zone under its file name.
+  the CDN storage zone under its file name. Photos also get resized copies in `resized/`.
 - A file whose name is already taken on the CDN stops the run. Rename it, or
   pass `--force` to overwrite.
 - The first publish writes `entryId` into `post.json`. Publishing the folder again updates that
   entry; unchanged files are not re-uploaded.
 - New posts can take up to an hour to appear, since pages regenerate hourly.
+
+### Resized photos
+
+The site serves small WebP copies of each `.jpg`, `.jpeg`, `.png` and `.webp` file at the root of
+the CDN storage zone, 384, 640, 1200 and 1920 px wide, stored as
+`resized/<width>/<original file name>.webp` (e.g. `resized/640/img_1094.jpg.webp`). Publishing
+makes them for new photos. For photos already on the CDN:
+
+```bash
+# Count the photos missing a copy, without changing anything
+npm run blog-post -- --resize-images --dry-run
+
+# Make the missing copies
+npm run blog-post -- --resize-images
+```
+
+Originals are only read. A photo that fails is listed at the end and the rest carry on; run the
+command again to retry.
+
+- A photo replaced under the same name can look old for up to 30 days because of caching, so prefer
+  a new file name.
+- If an original is replaced outside this tool, delete its four copies in `resized/` and run
+  `--resize-images`.
 
 ### Deleting a post
 
@@ -173,7 +196,8 @@ npm run blog-post -- --delete posts/my-trip
   confirmation (`--yes` skips the question). Tags themselves stay.
 - An entry that has reader comments is never deleted; the tool says how many it has and stops.
 - CDN files stay in place unless you pass `--purge-files`, which deletes the entry's files after
-  the database delete, skipping any file another entry still uses.
+  the database delete, skipping any file another entry still uses. The resized copies of the
+  deleted photos in `resized/` are deleted too.
 - Deleting by folder resets `entryId` and `datePosted` in its `post.json`, so publishing the
   folder again creates a new entry.
 

@@ -1,16 +1,15 @@
-// ABOUTME: Checks which widths next.config.js lets Vercel resize a photo to.
-// ABOUTME: Each width counts against a monthly quota, and a spent quota means full-size originals for everyone.
+// ABOUTME: Checks that next.config.js offers exactly the widths that photos have resized copies at.
+// ABOUTME: Any other width would ask the CDN for a copy that doesn't exist, and load the full-size original instead.
 
 import { images } from '@/next.config';
+import siteConfig from '@/siteconfig.json';
 
-const widths = [...(images.imageSizes ?? []), ...(images.deviceSizes ?? [])];
-
-test('offers few widths, so the monthly quota covers more photos', () => {
-    expect(widths.length).toBeGreaterThan(0);
-    expect(widths.length).toBeLessThanOrEqual(4);
+test('offers the widths that have resized copies, and no others', () => {
+    expect([...(images.imageSizes ?? []), ...(images.deviceSizes ?? [])]).toEqual(siteConfig.images.resizedWidths);
 });
 
 test('offers a small width for previews and thumbnails, and a large one for full-screen images', () => {
+    const widths = siteConfig.images.resizedWidths;
     expect(Math.min(...widths)).toBeLessThanOrEqual(400);
     expect(Math.max(...widths)).toBeGreaterThanOrEqual(1920);
 });

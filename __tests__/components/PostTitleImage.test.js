@@ -6,7 +6,7 @@ import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 jest.mock('@/lib/SiteConfig', () => {
     return class {
         getValue(key, post) {
-            return `https://raserio.b-cdn.net/proof/of/config/call/${post.imageFileName}`;
+            return `https://raserio.b-cdn.net/proof-of-config-call-${post.imageFileName}`;
         }
     };
 });
@@ -21,15 +21,14 @@ describe('PostTitleImage', () => {
         });
     });
 
-    it('should return an img tag that loads the configured url through the image optimizer', async () => {
+    it('should return an img tag that loads a resized copy of the configured url', async () => {
         const { container } = await render(<PostTitleImage post={{
             imageFileName: 'test.jpg',
             imageFileType: 'image'
         }}/>);
         const img = container.querySelector('img');
         expect(img).not.toBeNull();
-        expect(img.getAttribute('src')).toMatch(/\/_next\/image\?url=/);
-        expect(img.getAttribute('src')).toContain(encodeURIComponent('https://raserio.b-cdn.net/proof/of/config/call/test.jpg'));
+        expect(img.getAttribute('src')).toMatch(/^https:\/\/raserio\.b-cdn\.net\/resized\/\d+\/proof-of-config-call-test\.jpg\.webp$/);
     });
 
     it('should pass the sizes hint through, so previews download a smaller file', async () => {
@@ -63,7 +62,7 @@ describe('PostTitleImage', () => {
             imageFileType: 'image'
         }}/>);
         const img = container.querySelector('img');
-        fireEvent.error(img); // the optimizer's copy
+        fireEvent.error(img); // the resized copy
         fireEvent.error(img); // the original
         expect(useAnalytics().fireImgFail).toHaveBeenCalled();
     });

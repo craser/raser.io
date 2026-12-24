@@ -134,7 +134,37 @@ describe('parseArgs --pull', () => {
     });
 });
 
+describe('parseArgs --resize-images', () => {
+    test('--resize-images alone makes the copies', () => {
+        expect(parseArgs(['--resize-images'])).toEqual({ command: 'resize-images', dryRun: false });
+    });
+
+    test('takes --dry-run', () => {
+        expect(parseArgs(['--resize-images', '--dry-run'])).toEqual({ command: 'resize-images', dryRun: true });
+    });
+
+    test.each([
+        [['--resize-images', 'posts/x']],
+        [['--resize-images', '--gen', 'x']],
+        [['--resize-images', '--delete', '3421']],
+        [['--resize-images', '--pull', '3422']],
+        [['--resize-images', '--reindex']],
+        [['--resize-images', '--force']],
+        [['--resize-images', '--yes']],
+        [['--resize-images', '--purge-files']]
+    ])('%p is a usage error', (argv) => {
+        const result = parseArgs(argv);
+
+        expect(result.command).toBe('usage');
+        expect(result.error).toEqual(expect.any(String));
+    });
+});
+
 describe('REQUIRED_ENV and USAGE', () => {
+    test('usage mentions --resize-images', () => {
+        expect(USAGE).toContain('--resize-images');
+    });
+
     test('usage mentions --pull', () => {
         expect(USAGE).toContain('--pull <entry-id>');
     });
