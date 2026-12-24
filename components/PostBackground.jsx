@@ -1,11 +1,10 @@
 // ABOUTME: The fixed, dimmed layer behind a single post: its hero photo or map, else the homepage's image.
 // ABOUTME: It's resized to the screen and fetched at low priority, so it never slows the post's own images.
 
-import Image from "next/image";
+import OptimizedImage from "@/components/OptimizedImage";
 import styles from './PostBackground.module.scss';
 import { getTitleImageUrl, hasMapTitleImage, hasTitleImage } from "@/components/PostTitleImage";
 import { useMapImageSrc } from "@/components/maps/MapImage";
-import { isOptimizable } from "@/lib/images/OptimizedImageHost";
 
 // Same image as the homepage background, for posts with no hero of their own.
 const DEFAULT_BACKGROUND = '/img/gold-rush-desktop.jpg';
@@ -28,8 +27,7 @@ export default function PostBackground({ post }) {
     const src = heroSrc || DEFAULT_BACKGROUND;
     return (
         <div className={styles.background} data-testid="post-background" aria-hidden="true">
-            <Image className={styles.image} src={src} alt="" fill sizes="100vw" fetchPriority="low"
-                   unoptimized={!isOptimizable(src)}/>
+            <OptimizedImage className={styles.image} src={src} alt="" fill sizes="100vw" fetchPriority="low"/>
         </div>
     );
 }

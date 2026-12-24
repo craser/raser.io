@@ -1,7 +1,7 @@
 // ABOUTME: Tests that the hero post reserves its full box while loading, so the homepage doesn't reflow.
 // ABOUTME: The skeleton shares the hero's layout class; the real post replaces it once fetched, over a resized, preloaded image.
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import LatestPostSection from '@/components/frontpage/LatestPost';
 
@@ -76,6 +76,16 @@ describe('LatestPostSection', () => {
         mockHeroUrl.mockReturnValue('https://raserio.b-cdn.net/hero.jpg');
         render(<LatestPostSection initialPost={{ entryId: 1, title: 'Hello' }}/>);
         expect(screen.getByTestId('hero-image')).not.toHaveAttribute('loading', 'lazy');
+    });
+
+    it('shows the original hero when the optimizer refuses it', () => {
+        const src = 'https://raserio.b-cdn.net/hero.jpg';
+        mockHeroUrl.mockReturnValue(src);
+        render(<LatestPostSection initialPost={{ entryId: 1, title: 'Hello' }}/>);
+
+        fireEvent.error(screen.getByTestId('hero-image'));
+
+        expect(screen.getByTestId('hero-image')).toHaveAttribute('src', src);
     });
 
     it('serves a YouTube thumbnail hero as-is', () => {

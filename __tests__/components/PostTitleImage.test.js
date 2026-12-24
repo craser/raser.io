@@ -1,5 +1,5 @@
 import PostTitleImage from "@/components/PostTitleImage.jsx";
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 
@@ -63,7 +63,8 @@ describe('PostTitleImage', () => {
             imageFileType: 'image'
         }}/>);
         const img = container.querySelector('img');
-        img.dispatchEvent(new Event('error'));
+        fireEvent.error(img); // the optimizer's copy
+        fireEvent.error(img); // the original
         expect(useAnalytics().fireImgFail).toHaveBeenCalled();
     });
 

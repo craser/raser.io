@@ -1,6 +1,6 @@
 // ABOUTME: Tests PostAttachments: when the listing shows, images before other files with the hero left out,
 // ABOUTME: images opening full size in a modal, and other files linking out to a new window.
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { userEvent } from '@testing-library/user-event';
 import ModalProvider from '@/components/modal/ModalProvider';
@@ -91,5 +91,15 @@ describe('PostAttachments', () => {
 
         await user.click(within(dialog).getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('shows the original in the modal when the optimizer refuses the image', async () => {
+        const user = userEvent.setup();
+        renderAttachments(post([attachment('b.jpg', 'image', { title: 'The view' })]));
+        await user.click(screen.getByRole('button', { name: 'View The view' }));
+
+        fireEvent.error(screen.getByTestId('full-size-image'));
+
+        expect(screen.getByTestId('full-size-image')).toHaveAttribute('src', `${CDN}/b.jpg`);
     });
 });
