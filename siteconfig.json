@@ -3,7 +3,8 @@
     "url": "https://raser.io"
   },
   "images": {
-    "postcard": "https://raserio.b-cdn.net/{imageFileName}"
+    "postcard": "https://raserio.b-cdn.net/{imageFileName}",
+    "resizedWidths": [384, 640, 1200, 1920]
   },
   "maps": {
     "googleApiKey": "{GOOGLE_API_KEY}",
