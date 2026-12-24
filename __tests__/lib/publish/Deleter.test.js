@@ -37,11 +37,20 @@ function fakeCdn() {
     };
 }
 
-function setup({ writer = fakeWriter(), cdn = fakeCdn(), answer = true } = {}) {
+function fakeResizedCopies() {
+    return {
+        deleted: [],
+        async delete(name) {
+            this.deleted.push(name);
+        }
+    };
+}
+
+function setup({ writer = fakeWriter(), cdn = fakeCdn(), resizedCopies = fakeResizedCopies(), answer = true } = {}) {
     const log = [];
     const confirm = jest.fn(async () => answer);
-    const deleter = new Deleter({ cdn, writer, confirm, log: line => log.push(line) });
-    return { deleter, writer, cdn, confirm, log };
+    const deleter = new Deleter({ cdn, writer, resizedCopies, confirm, log: line => log.push(line) });
+    return { deleter, writer, cdn, resizedCopies, confirm, log };
 }
 
 const readPost = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'post.json'), 'utf-8'));
@@ -56,13 +65,14 @@ afterEach(() => {
 });
 
 test('deletes an entry by ID after confirming, leaving CDN files in place', async () => {
-    const { deleter, writer, cdn, confirm, log } = setup();
+    const { deleter, writer, cdn, resizedCopies, confirm, log } = setup();
 
     const result = await deleter.delete({ entryId: 3421 });
 
     expect(confirm).toHaveBeenCalledWith('Delete entry 3421 "My Trip"?');
     expect(writer.deleted).toEqual([3421]);
     expect(cdn.deleted).toEqual([]);
+    expect(resizedCopies.deleted).toEqual([]);
     expect(result).toEqual({ status: 'deleted', entryId: 3421, purged: [] });
     expect(log.join('\n')).toContain('CDN files stay in place (pass --purge-files to delete them)');
 });
@@ -140,11 +150,13 @@ test('--purge-files deletes the files no other entry uses, after the database de
     const cdn = fakeCdn();
     writer.deleteEntry = async () => order.push('database');
     cdn.delete = async (name) => order.push(`cdn:${name}`);
-    const { deleter, log } = setup({ writer, cdn });
+    const resizedCopies = fakeResizedCopies();
+    resizedCopies.delete = async (name) => order.push(`copies:${name}`);
+    const { deleter, log } = setup({ writer, cdn, resizedCopies });
 
     const result = await deleter.delete({ entryId: 3421 }, { purgeFiles: true });
 
-    expect(order).toEqual(['database', 'cdn:hero.jpg']);
+    expect(order).toEqual(['database', 'cdn:hero.jpg', 'copies:hero.jpg']);
     expect(result.purged).toEqual(['hero.jpg']);
     const text = log.join('\n');
     expect(text).toContain('delete from CDN: hero.jpg');
@@ -167,6 +179,24 @@ test('a CDN failure after the database delete names the files left behind', asyn
     });
     expect(writer.deleted).toEqual([3421]);
     expect(cdn.deleted).toEqual(['hero.jpg']);
+});
+
+test('a copy that cannot be deleted is reported, and the other files are still deleted', async () => {
+    const resizedCopies = fakeResizedCopies();
+    resizedCopies.delete = async (name) => {
+        if (name === 'hero.jpg') {
+            throw new PublishError('Delete of resized/640/hero.jpg.webp failed: HTTP 500.');
+        }
+        resizedCopies.deleted.push(name);
+    };
+    const { deleter, cdn } = setup({ resizedCopies });
+
+    await expect(deleter.delete({ entryId: 3421 }, { purgeFiles: true })).rejects.toMatchObject({
+        message: expect.stringContaining('could not be deleted'),
+        details: ['hero.jpg: Delete of resized/640/hero.jpg.webp failed: HTTP 500.']
+    });
+    expect(cdn.deleted).toEqual(['hero.jpg', 'route.pdf']);
+    expect(resizedCopies.deleted).toEqual(['route.pdf']);
 });
 
 test('if post.json cannot be reset after the delete, the error says so', async () => {

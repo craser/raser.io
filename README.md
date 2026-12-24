@@ -154,7 +154,7 @@ npm run blog-post -- posts/my-trip
 
 - Reference files from the HTML by their folder path (`<img src="images/hero.jpg">`); the
   published post uses the CDN URL. Every file in `images/` and `docs/` is uploaded to the root of
-  the CDN storage zone under its file name.
+  the CDN storage zone under its file name. Photos also get resized copies in `resized/`.
 - A file whose name is already taken on the CDN stops the run. Rename it, or
   pass `--force` to overwrite.
 - The first publish writes `entryId` into `post.json`. Publishing the folder again updates that
@@ -173,7 +173,8 @@ npm run blog-post -- --delete posts/my-trip
   confirmation (`--yes` skips the question). Tags themselves stay.
 - An entry that has reader comments is never deleted; the tool says how many it has and stops.
 - CDN files stay in place unless you pass `--purge-files`, which deletes the entry's files after
-  the database delete, skipping any file another entry still uses.
+  the database delete, skipping any file another entry still uses. The resized copies of the
+  deleted photos in `resized/` are deleted too.
 - Deleting by folder resets `entryId` and `datePosted` in its `post.json`, so publishing the
   folder again creates a new entry.
 

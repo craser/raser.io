@@ -19,6 +19,7 @@ import PostWriter from '@/lib/publish/PostWriter';
 import PublishError from '@/lib/publish/PublishError';
 import Publisher from '@/lib/publish/Publisher';
 import Puller from '@/lib/publish/Puller';
+import ResizedCopyStore from '@/lib/publish/ResizedCopyStore';
 import { folderNameFor } from '@/lib/publish/pulledFolder';
 
 // After bundling this is bin/blog-post.mjs, the file to re-run under op run. bin/ and scripts/
@@ -54,7 +55,7 @@ function relaunch(argv) {
 }
 
 /**
- * Builds the CDN client and database writer from the PUBLISH_* variables, runs work with them,
+ * Builds the CDN client, resized-copy store and database writer from the PUBLISH_* variables, runs work with them,
  * and closes the database pool afterwards.
  */
 async function withServices(work) {
@@ -62,15 +63,17 @@ async function withServices(work) {
     const log = line => console.log(line);
     const postIndex = new PostIndex({ pool });
     const embedder = new Embedder({ openai: new OpenAI({ apiKey: process.env.PUBLISH_OPENAI_API_KEY }) });
+    const cdn = new CdnStore({
+        host: process.env.PUBLISH_BUNNY_STORAGE_HOST,
+        zone: process.env.PUBLISH_BUNNY_STORAGE_ZONE,
+        accessKey: process.env.PUBLISH_BUNNY_ACCESS_KEY
+    });
     try {
         return await work({
             indexer: new Indexer({ postIndex, embedder, log }),
             postIndex,
-            cdn: new CdnStore({
-                host: process.env.PUBLISH_BUNNY_STORAGE_HOST,
-                zone: process.env.PUBLISH_BUNNY_STORAGE_ZONE,
-                accessKey: process.env.PUBLISH_BUNNY_ACCESS_KEY
-            }),
+            cdn,
+            resizedCopies: new ResizedCopyStore({ cdn }),
             writer: new PostWriter({ pool }),
             confirm,
             log
