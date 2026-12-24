@@ -161,6 +161,24 @@ npm run blog-post -- posts/my-trip
   entry; unchanged files are not re-uploaded.
 - New posts can take up to an hour to appear, since pages regenerate hourly.
 
+### Resized photos
+
+The site serves small WebP copies of each `.jpg`, `.jpeg`, `.png` and `.webp` file at the root of
+the CDN storage zone, 384, 640, 1200 and 1920 px wide, stored as
+`resized/<width>/<original file name>.webp` (e.g. `resized/640/img_1094.jpg.webp`). Publishing
+makes them for new photos. For photos already on the CDN:
+
+```bash
+# Count the photos missing a copy, without changing anything
+npm run blog-post -- --resize-images --dry-run
+
+# Make the missing copies
+npm run blog-post -- --resize-images
+```
+
+Originals are only read. A photo that fails is listed at the end and the rest carry on; run the
+command again to retry.
+
 ### Deleting a post
 
 ```bash

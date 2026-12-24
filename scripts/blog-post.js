@@ -1,4 +1,4 @@
-// ABOUTME: Command line entry point for `npm run blog-post`: scaffolds, publishes, deletes and pulls posts.
+// ABOUTME: Command line entry point for `npm run blog-post`: scaffolds, publishes, deletes and pulls posts, and resizes photos.
 // ABOUTME: Bundled into bin/blog-post.mjs by `npm run build:publish`; holds wiring only, the logic is in lib/publish.
 
 import { spawnSync } from 'node:child_process';
@@ -17,6 +17,7 @@ import { createPostScaffold } from '@/lib/publish/PostScaffold';
 import PostReader from '@/lib/publish/PostReader';
 import PostWriter from '@/lib/publish/PostWriter';
 import PublishError from '@/lib/publish/PublishError';
+import ResizedBackfill from '@/lib/publish/ResizedBackfill';
 import Publisher from '@/lib/publish/Publisher';
 import Puller from '@/lib/publish/Puller';
 import ResizedCopyStore from '@/lib/publish/ResizedCopyStore';
@@ -165,6 +166,15 @@ async function reindex({ entryId }) {
     });
 }
 
+async function resizeImages({ dryRun }) {
+    return withServices(async (services) => {
+        const { missing, made, failures } = await new ResizedBackfill(services).run({ dryRun });
+        console.log(dryRun ? `${missing} photos need copies; nothing changed.` : `Made copies of ${made} photos.`);
+        printList('Could not make copies of these (run the command again to retry):', failures);
+        return failures.length > 0 ? 1 : 0;
+    });
+}
+
 async function main(argv) {
     const args = parseArgs(argv);
     if (args.command === 'usage') {
@@ -192,6 +202,9 @@ async function main(argv) {
     }
     if (args.command === 'pull') {
         return pullPost(args);
+    }
+    if (args.command === 'resize-images') {
+        return resizeImages(args);
     }
     return args.command === 'delete' ? deletePost(args) : publish(args);
 }
