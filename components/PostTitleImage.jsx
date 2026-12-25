@@ -5,6 +5,7 @@ import SiteConfig from "@/lib/SiteConfig";
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
 import { MapImage } from "@/components/maps/MapImage";
 import TitleImage from "@/components/TitleImage";
+import ViewableImage from "@/components/ViewableImage";
 
 
 export function getTitleImageUrl(post) {
@@ -31,30 +32,37 @@ export function hasTitleImage(post) {
  * @param sizes how wide the image is drawn (see TitleImage); defaults to a post's title image
  * @param prioritize true when the image is the page's largest content, so it's fetched straight away and
  *                   ahead of other images; map images are looked up in the browser, so this doesn't apply
+ * @param viewable true to open the image large in a modal when it's clicked
+ * @param buttonClassName when viewable, added to the button the image is drawn in
  * @returns {JSX.Element|null}
  * @constructor
  */
-export default function PostTitleImage({ post, className, sizes, prioritize }) {
+export default function PostTitleImage({ post, className, sizes, prioritize, viewable, buttonClassName }) {
     const analytics = useAnalytics();
     const notifyAnalytics = (src) => {
         analytics.fireImgFail(src);
     }
+    const viewProps = viewable ? { label: `title image for ${post.title}`, buttonClassName } : undefined;
 
     if (hasMapTitleImage(post)) {
         return (
             <MapImage className={className || 'titleimage'} sizes={sizes}
                       onError={() => notifyAnalytics(post.imageFileName)} fileName={post.imageFileName}
+                      viewProps={viewProps}
             />
         );
     } else if (hasTitleImage(post)) {
         let src = getTitleImageUrl(post);
         // Not next/image's `preload`: its <link rel="preload"> is fetched at low priority until layout.
         const priorityProps = prioritize ? { loading: 'eager', fetchPriority: 'high' } : {};
-        return (
-            <TitleImage src={src} className={className || 'titleimage'} sizes={sizes} {...priorityProps}
-                        onError={() => notifyAnalytics(src)}
-            />
-        );
+        const imageProps = {
+            src,
+            className: className || 'titleimage',
+            sizes,
+            ...priorityProps,
+            onError: () => notifyAnalytics(src),
+        };
+        return viewProps ? <ViewableImage {...imageProps} {...viewProps}/> : <TitleImage {...imageProps}/>;
     } else {
         return null;
     }

@@ -48,7 +48,7 @@ export default function SinglePostPage({ post }) {
             <StandardLayout siteTitleIsHeading={false} content={
                 <SingleSectionContent wide className={styles.columns} content={
                     <ReadPostView post={post} showBody={true} next={next} prev={prev} showNextPrev={true} titleAs="h1"
-                                  prioritizeTitleImage={true} naturalTitleImage={true}
+                                  prioritizeTitleImage={true} naturalTitleImage={true} viewableTitleImage={true}
                                   aside={<PostAttachments post={post} className={styles.aside}/>}/>
                 }/>
             }/>

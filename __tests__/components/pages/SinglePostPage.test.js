@@ -81,6 +81,11 @@ describe('SinglePostPage', () => {
         expect(mockReadPostViewProps[0].post).toBe(POST);
     });
 
+    it('lets the hero image open large', () => {
+        render(<SinglePostPage post={POST}/>);
+        expect(mockReadPostViewProps[0].viewableTitleImage).toBe(true);
+    });
+
     it('titles the page with the post title', async () => {
         const { getByTestId } = render(<SinglePostPage post={POST}/>);
         expect(getByTestId('head').querySelector('title').textContent).toBe('DUMMY_TITLE - DeathB4Decaf');
