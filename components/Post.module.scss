@@ -133,6 +133,20 @@
     object-fit: fill;
 }
 
+/* On a post's own page the title image is a button that opens it large. The button takes on the full width... */
+.entry .titleImageButton {
+    position: relative;
+    left: -15px;
+    width: calc(100% + 30px);
+}
+
+/* ...so the image just fills it. */
+.entry .titleImageButton img {
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
 /**
  * Hacky, fine for now. Align embedded YouTube videos.
  */

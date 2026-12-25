@@ -51,6 +51,11 @@ test('passes the natural-shape title image flag through to the post', () => {
     expect(mockPostProps[0].naturalTitleImage).toBe(true);
 });
 
+test('passes the open-large title image flag through to the post', () => {
+    render(<ReadPostView post={POST} viewableTitleImage={true}/>);
+    expect(mockPostProps[0].viewableTitleImage).toBe(true);
+});
+
 test('puts what is beside the post between the post and the next/prev links', () => {
     const { container } = render(<ReadPostView post={POST} showNextPrev={true} aside={<aside data-testid="aside"/>}/>);
     const children = [...container.children].map(el => el.dataset.testid);

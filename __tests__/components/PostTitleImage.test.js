@@ -1,12 +1,18 @@
 import PostTitleImage from "@/components/PostTitleImage.jsx";
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { userEvent } from '@testing-library/user-event';
 import { useAnalytics } from "@/components/analytics/AnalyticsProvider";
+import ModalProvider from '@/components/modal/ModalProvider';
 
 jest.mock('@/lib/SiteConfig', () => {
     return class {
         getValue(key, post) {
             return `https://raserio.b-cdn.net/proof-of-config-call-${post.imageFileName}`;
+        }
+
+        getEndpoint() {
+            return '/maps/mapimageuri/dummy';
         }
     };
 });
@@ -75,5 +81,39 @@ describe('PostTitleImage', () => {
         const img = container.querySelector('img');
         expect(img.getAttribute('width')).toEqual('1500');
         expect(img.getAttribute('height')).toEqual('1000');
+    });
+
+    describe('opening large', () => {
+        const PHOTO_POST = { title: 'Joshua Tree', imageFileName: 'test.jpg', imageFileType: 'image' };
+        const MAP_POST = { title: 'Big Sky', imageFileName: 'ride.gpx', imageFileType: 'image' };
+
+        afterEach(() => {
+            delete global.fetch;
+        });
+
+        it('is off by default, so the image is not a button', () => {
+            render(<PostTitleImage post={PHOTO_POST}/>);
+            expect(screen.queryByTestId('view-image')).toBeNull();
+        });
+
+        it('opens a photo full size when viewable', async () => {
+            render(<ModalProvider><PostTitleImage post={PHOTO_POST} viewable prioritize/></ModalProvider>);
+            const button = screen.getByTestId('view-image');
+            expect(button).toHaveAttribute('aria-label', 'View title image for Joshua Tree');
+            expect(button.querySelector('img')).toHaveAttribute('fetchpriority', 'high');
+
+            await userEvent.click(button);
+            expect(screen.getByTestId('full-size-image').getAttribute('src')).toContain('test.jpg');
+        });
+
+        it('opens a map full size when viewable, once its URL is known', async () => {
+            const mapUrl = 'https://raserio.b-cdn.net/maps/ride.png';
+            global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => mapUrl });
+            render(<ModalProvider><PostTitleImage post={MAP_POST} viewable/></ModalProvider>);
+            expect(screen.queryByTestId('view-image')).toBeNull();
+
+            await userEvent.click(await screen.findByTestId('view-image'));
+            expect(screen.getByTestId('full-size-image')).toHaveAttribute('src', mapUrl);
+        });
     });
 });

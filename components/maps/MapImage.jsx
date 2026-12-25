@@ -2,6 +2,7 @@ import SiteConfig from "@/lib/SiteConfig";
 import { useEffect, useState } from "react";
 import { titleImageSizeProps } from "@/components/TitleImageSize";
 import TitleImage from "@/components/TitleImage";
+import ViewableImage from "@/components/ViewableImage";
 
 /**
  * Looks up the URL of the map image for a GPX file. Returns undefined until the
@@ -34,12 +35,16 @@ export function useMapImageSrc(fileName) {
 
 /**
  * A post's map title image. Decorative (alt=""), like the post's other title images: it's drawn beside the post title.
+ *
+ * @param viewProps ViewableImage's label and buttonClassName, to let the map open large once it's looked up; omit
+ *                  for a plain image
  */
-export function MapImage({ fileName, className, sizes, onError }) {
+export function MapImage({ fileName, className, sizes, onError, viewProps }) {
     const imgSrc = useMapImageSrc(fileName);
     if (!imgSrc) {
         // next/image needs a src, so an empty <img> holds the box while the lookup runs (or after it fails).
         return <img alt="" {...titleImageSizeProps(className)} onError={onError} data-testid="map-image" />;
     }
-    return <TitleImage src={imgSrc} alt="" className={className} sizes={sizes} onError={onError} data-testid="map-image" />;
+    const imageProps = { src: imgSrc, className, sizes, onError, 'data-testid': 'map-image' };
+    return viewProps ? <ViewableImage {...imageProps} {...viewProps}/> : <TitleImage {...imageProps}/>;
 }
