@@ -80,3 +80,39 @@ test('Ctrl+K opens search, and a bare / no longer does (#131)', async ({ page })
     await expect(dialog).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Search posts' })).toBeFocused();
 });
+
+// Whether any of the completion is painted in the given horizontal span, at the input's mid-height. Goes by what is
+// hit at each pixel, since an element's bounding box ignores clipping.
+async function completionShowsBetween(page, left, right) {
+    return page.evaluate(([from, to]) => {
+        const completion = document.querySelector('[data-testid="search-completion"]');
+        const { top, height } = document.querySelector('[data-testid="search-input"]').getBoundingClientRect();
+        for (let x = from; x < to; x++) {
+            if (document.elementsFromPoint(x, top + height / 2).includes(completion)) return true;
+        }
+        return false;
+    }, [left, right]);
+}
+
+test('the suggested completion stays inside the search box on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    const input = await openSearch(page);
+    const completion = page.getByTestId('search-completion');
+
+    // Room to spare: the completion shows, inside the box.
+    await input.pressSequentially('corn');
+    await expect(completion).not.toBeEmpty({ timeout: 30000 });
+    const box = await input.boundingBox();
+    expect(await completionShowsBetween(page, box.x, box.x + box.width)).toBe(true);
+
+    // A query that nearly fills the box, and one that overflows it and scrolls.
+    for (const query of ['santa monica mo', 'santa monica mounta']) {
+        await input.fill('');
+        await input.pressSequentially(query);
+        await expect(page.getByTestId('search-existing-query')).toHaveText(query);
+        await expect(completion).not.toBeEmpty();
+        const { right } = await completion.evaluate((element) => element.getBoundingClientRect().toJSON());
+        expect(right).toBeGreaterThan(box.x + box.width);
+        expect(await completionShowsBetween(page, box.x + box.width, 320)).toBe(false);
+    }
+});

@@ -59,11 +59,16 @@
         background: var(--search-bg);
         border-bottom: 1px solid var(--search-border);
         position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr); // Long text must not widen the box.
 
         // Leave room for the Modal's close button in the top-right corner.
         padding-right: 2.75rem;
 
+        // Both sit in the same grid cell at the same size, so the typeahead lines up with the input's text.
         input, .typeAhead {
+            grid-area: 1 / 1;
+            width: 100%;
             font-size: inherit;
             font-family: var(--font-monospace);
             padding: var(--theme-container-padding-lg);
@@ -74,7 +79,6 @@
 
         input {
             border: none;
-            width: 100%;
             font-size: inherit;
             background-color: transparent;
             color: var(--search-text-input);
@@ -92,10 +96,8 @@
         }
 
         .typeAhead {
-            position: absolute;
-            top: 0;
-            left: 0;
             z-index: -1; /* BEHIND actual input */
+            clip-path: inset(0 var(--theme-container-padding-lg)); /* show only where the input shows its text */
             font-variant-ligatures: none;
 
             .existingQuery {
