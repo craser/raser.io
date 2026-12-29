@@ -267,6 +267,36 @@
     line-height: 1.5em;
 }
 
+/* Definition lists: each bold term sits tight above its indented definition, with a hairline between pairs. */
+.entry dl {
+    margin: 1em 0;
+    line-height: 1.5em;
+}
+
+.entry dt {
+    font-weight: bold;
+    text-align: left;
+}
+
+.entry dd {
+    margin-left: 1em;
+
+    > p:first-child {
+        margin-top: 0;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+/* A term right after a definition starts a new pair; terms sharing one definition stay together. */
+.entry dd + dt {
+    margin-top: 0.75em;
+    padding-top: 0.75em;
+    border-top: 1px solid var(--theme-hairline);
+}
+
 /* Extended quotations: inset from the text, set off by a rule and a slightly lighter slab. */
 .entry blockquote {
     margin: 1em 0 1.5em 1em;
