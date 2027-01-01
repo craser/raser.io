@@ -1,0 +1,50 @@
+// ABOUTME: Styles for the front page's Pinned Post section: a card like "Previously"'s, with a plain title link.
+// ABOUTME: The whole intro shows, and the "continue" link is always visible in the footer.
+
+@import '@/styles/mixins';
+@import '@/components/frontpage/postCard';
+
+.post {
+    .image {
+        @include postCardImage();
+    }
+
+    // The headline links to the post in its heading's colour, like the "Previously" titles, but isn't stretched
+    // over the card: the intro's own links stay clickable.
+    .titleLink {
+        @include plainLink();
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+
+    .title {
+        @include postCardTitle();
+    }
+
+    .date {
+        @include postCardDate();
+        padding: 0.5em 0;
+    }
+
+    .intro {
+        @include postCardIntro();
+        @include youTubeFacade();
+    }
+
+    .footer {
+        display: flex;
+        justify-content: flex-end;
+
+        .link {
+            white-space: nowrap;
+            @include postCardContinueLink();
+
+            .continueIcon {
+                @include postCardContinueIcon();
+            }
+        }
+    }
+}

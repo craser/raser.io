@@ -19,7 +19,7 @@ jest.mock('@/lib/data/PostRepository', () => {
 
 jest.mock('@/components/templates/FrontLandingLayout', () => ({
     __esModule: true,
-    default: ({ latest, github, listening, previous }) => <div data-testid="front-landing">{latest}{github}{listening}{previous}</div>
+    default: ({ latest, github, pinned, previous }) => <div data-testid="front-landing">{latest}{github}{pinned}{previous}</div>
 }));
 
 jest.mock('@/components/frontpage/LatestPost', () => ({
@@ -35,6 +35,14 @@ jest.mock('@/components/frontpage/PreviousPosts', () => ({
     default: (props) => {
         captured.previousPosts = props;
         return <div data-testid="previous-posts"/>;
+    }
+}));
+
+jest.mock('@/components/frontpage/PinnedPostSection', () => ({
+    __esModule: true,
+    default: (props) => {
+        captured.pinnedPostSection = props;
+        return <div data-testid="pinned-post-section"/>;
     }
 }));
 
@@ -76,7 +84,7 @@ describe('Home page', () => {
 
         it('does not gate the layout behind a feature flag', () => {
             render(<Home latestPost={post(1)} recentPosts={[]}/>);
-            expect(captured.enabledFeatures).not.toContain('showLandingFrontpage');
+            expect(captured.enabledFeatures ?? []).not.toContain('showLandingFrontpage');
         });
 
         it('hands the latest post to LatestPost', () => {
@@ -84,9 +92,14 @@ describe('Home page', () => {
             expect(captured.latestPost.initialPost).toEqual(post(1));
         });
 
-        it('hands the pinned post to PreviousPosts', () => {
+        it('hands the pinned post to PinnedPostSection', () => {
             render(<Home latestPost={post(1)} recentPosts={[]} pinnedPost={post(9)}/>);
-            expect(captured.previousPosts.pinnedPost).toEqual(post(9));
+            expect(captured.pinnedPostSection.post).toEqual(post(9));
+        });
+
+        it('does not give PreviousPosts the pinned post', () => {
+            render(<Home latestPost={post(1)} recentPosts={[]} pinnedPost={post(9)}/>);
+            expect(captured.previousPosts.pinnedPost).toBeUndefined();
         });
 
         it('hands the recent posts to PreviousPosts', () => {
@@ -95,34 +108,34 @@ describe('Home page', () => {
             expect(captured.previousPosts.initialPosts).toEqual(recentPosts);
         });
 
-        it('shows recent tracks only behind the showRecentTracks flag', () => {
-            const { getByTestId } = render(<Home latestPost={post(1)} recentPosts={[]}/>);
-            expect(captured.enabledFeatures).toContain('showRecentTracks');
-            expect(getByTestId('feature-enabled-showRecentTracks')).toContainElement(getByTestId('recent-tracks'));
+        it('no longer shows recent tracks on the front page', () => {
+            const { queryByTestId } = render(<Home latestPost={post(1)} recentPosts={[]}/>);
+            expect(queryByTestId('recent-tracks')).toBeNull();
+            expect(captured.enabledFeatures ?? []).not.toContain('showRecentTracks');
         });
     });
 
     describe('getStaticProps', () => {
-        it('reads the six newest posts from the database', async () => {
+        it('reads the seven newest posts from the database', async () => {
             repository.getEntries.mockResolvedValue([]);
             await getStaticProps();
-            expect(repository.getEntries).toHaveBeenCalledWith(0, 6);
+            expect(repository.getEntries).toHaveBeenCalledWith(0, 7);
         });
 
-        it('splits the newest post from the five before it', async () => {
-            const entries = [1, 2, 3, 4, 5, 6].map(post);
+        it('splits the newest post from the five after it', async () => {
+            const entries = [1, 2, 3, 4, 5, 6, 7].map(post);
             repository.getEntries.mockResolvedValue(entries);
             const { props } = await getStaticProps();
             expect(props.latestPost).toEqual(post(1));
             expect(props.recentPosts).toEqual([2, 3, 4, 5, 6].map(post));
         });
 
-        it('puts the pinned post first under Previously and keeps it out of the recent posts', async () => {
-            repository.getEntries.mockResolvedValue([1, 2, 3, 4, 5, 6].map(post));
+        it('returns the pinned post on its own and keeps it out of the recent posts', async () => {
+            repository.getEntries.mockResolvedValue([1, 2, 3, 4, 5, 6, 7].map(post));
             repository.getPinnedPost.mockResolvedValue(post(99));
             const { props } = await getStaticProps();
             expect(props.pinnedPost).toEqual(post(99));
-            expect(props.recentPosts).toEqual([2, 3, 4, 5].map(post));
+            expect(props.recentPosts).toEqual([2, 3, 4, 5, 6].map(post));
         });
 
         it('passes a null latest post when there are no posts', async () => {

@@ -1,4 +1,4 @@
-// ABOUTME: Front page "Listening" section: the tracks Chris most recently played on Spotify.
+// ABOUTME: The "Listening" section of the tracks Chris most recently played on Spotify (not currently on the front page).
 // ABOUTME: Renders nothing until tracks arrive, so a failed or empty fetch leaves no trace on the page.
 
 import styles from './RecentTracks.module.scss';

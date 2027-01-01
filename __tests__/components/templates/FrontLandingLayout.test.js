@@ -15,27 +15,27 @@ jest.mock('@/components/templates/StandardLayout', () => ({
 const slots = {
     latest: <div data-testid="latest"/>,
     github: <section data-testid="github"/>,
-    listening: <section data-testid="listening"/>,
+    pinned: <section data-testid="pinned"/>,
     previous: <section data-testid="previous"/>
 };
 
 describe('FrontLandingLayout', () => {
-    test('places listening between github and previous', () => {
+    test('places pinned between github and previous', () => {
         render(<FrontLandingLayout {...slots}/>);
 
-        const order = ['github', 'listening', 'previous'].map((id) => screen.getByTestId(id));
+        const order = ['github', 'pinned', 'previous'].map((id) => screen.getByTestId(id));
         expect(order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(order[1].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    test('wraps listening so the stylesheet can reorder it on mobile', () => {
+    test('wraps pinned so the stylesheet can reorder it on mobile', () => {
         render(<FrontLandingLayout {...slots}/>);
-        expect(screen.getByTestId('listening').parentElement).toHaveClass('listening');
+        expect(screen.getByTestId('pinned').parentElement).toHaveClass('pinned');
     });
 
-    test('leaves the listening wrapper empty when there is nothing to show, so CSS can hide it', () => {
-        const { container } = render(<FrontLandingLayout {...slots} listening={null}/>);
-        expect(container.querySelector('.listening')).toBeEmptyDOMElement();
+    test('leaves the pinned wrapper empty when there is nothing to show, so CSS can hide it', () => {
+        const { container } = render(<FrontLandingLayout {...slots} pinned={null}/>);
+        expect(container.querySelector('.pinned')).toBeEmptyDOMElement();
     });
 
     test('has no social slot', () => {

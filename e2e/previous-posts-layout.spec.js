@@ -1,5 +1,5 @@
-// ABOUTME: End-to-end layout checks of the front page's "Previously" cards: every card fills the column, and a pinned
-// ABOUTME: post's border and label are no taller than its card, even for a short card with no image.
+// ABOUTME: End-to-end layout checks of the front page's "Previously" cards: every card fills the column,
+// ABOUTME: and none of them is a pinned post, which has a section of its own.
 
 const { test, expect } = require('@playwright/test');
 
@@ -28,17 +28,8 @@ test('every card under "Previously" fills the column', async ({ page }) => {
     }
 });
 
-test('a pinned post is no taller than its card', async ({ page }) => {
+test('no card under "Previously" is pinned', async ({ page }) => {
     await page.setViewportSize(WIDE);
     const list = await previousPosts(page);
-    const pinned = list.getByTestId('pinned-post');
-    test.skip(await pinned.count() === 0, 'no post is pinned in this database');
-    const label = await pinned.locator(':scope > p').evaluate(p => p.scrollHeight);
-    const card = await pinned.locator(':scope > div').evaluate(content => {
-        const style = getComputedStyle(content.firstElementChild);
-        return content.firstElementChild.getBoundingClientRect().height
-            + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
-    });
-    expect(label).toBeLessThanOrEqual(card);
-    expect((await pinned.boundingBox()).height).toBeLessThanOrEqual(card + 1);
+    await expect(list.getByTestId('pinned-post')).toHaveCount(0);
 });

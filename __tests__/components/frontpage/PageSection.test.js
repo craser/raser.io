@@ -66,4 +66,16 @@ describe('PageSection', () => {
         const result = renderScaffold({ BgIcon });
         expect(result.getByTestId('bg-icon').closest('[aria-hidden="true"]')).not.toBeNull();
     });
+
+    it('should mark a highlighted section so its title sits on the green band', () => {
+        const result = renderScaffold({ highlighted: true });
+
+        expect(result.getByTestId('page-section')).toHaveClass('highlighted');
+    });
+
+    it('should not highlight a section by default', () => {
+        const result = renderScaffold();
+
+        expect(result.getByTestId('page-section')).not.toHaveClass('highlighted');
+    });
 });

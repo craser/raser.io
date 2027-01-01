@@ -181,12 +181,12 @@
             }
 
             /*
-             * Mobile stacks the columns with column-reverse, so the lowest order lands at the bottom:
-             * previous, github, then listening.
-             * Empty when the flag is off or there's nothing to list; hide it so it takes no space.
+             * Mobile stacks the columns with column-reverse, so the last in order is drawn at the top. Order 1
+             * puts pinned after github and previous, so top-down it's pinned, then previous, then github.
+             * Empty when there's no pinned post to show; hide it so it takes no space.
              */
-            .listening {
-                order: -1;
+            .pinned {
+                order: 1;
 
                 &:empty {
                     display: none;
@@ -196,15 +196,15 @@
             @media only screen and (min-width: 800px) {
                 flex-direction: row;
 
-                /* Two or three columns share the row evenly, depending on whether listening is shown. */
+                /* Two or three columns share the row evenly, depending on whether a pinned post is shown. */
                 > section,
-                > .listening {
+                > .pinned {
                     flex: 1 1 0;
                     min-width: 0;
                     z-index: 1;
                 }
 
-                .listening {
+                .pinned {
                     order: 0;
 
                     /* Let the section inside fill the stretched wrapper, so its background matches its neighbours' height. */

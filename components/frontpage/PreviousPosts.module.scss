@@ -1,4 +1,5 @@
 @import '@/styles/mixins';
+@import '@/components/frontpage/postCard';
 
 .prevPosts {
     display: flex;
@@ -40,10 +41,7 @@
         }
 
         .image {
-            display: block;
-            width: 100%;
-            border-radius: var(--theme-radius);
-            margin: 0 0 0.5em 0;
+            @include postCardImage();
         }
 
         .titleLink {
@@ -51,15 +49,11 @@
         }
 
         .title {
-            @include monoChrome();
-            color: var(--theme-heading-color);
-            font-size: 1.1em;
-            line-height: 1.3em;
+            @include postCardTitle();
         }
 
         .brief {
-            color: var(--theme-color-text);
-            padding: 0.5em 0;
+            @include postCardIntro();
         }
 
         .footer {
@@ -69,46 +63,16 @@
             align-items: center;
             gap: 0.5em;
 
-            /* Date and read time each stay on one line; if they don't fit
-             * side by side, the read time drops below the date. The bullet
-             * separator hangs in the column gap and is clipped by overflow
-             * when an item starts a new line, so stacked lines have no
-             * leading bullet. */
+            /* Date and read time: see postCardDate for how they wrap. */
             .date {
-                $sep: 1.5em;
-
-                @include monoChrome();
-                font-size: 0.8em;
-                color: var(--theme-text-subtle);
-                display: flex;
-                flex-wrap: wrap;
-                column-gap: $sep;
-                min-width: 0;
-                overflow: hidden;
-
-                > span {
-                    white-space: nowrap;
-                }
-
-                > span + span::before {
-                    content: '•';
-                    display: inline-block;
-                    width: $sep;
-                    margin-left: -$sep;
-                    text-align: center;
-                }
+                @include postCardDate();
             }
 
             .link {
                 flex-shrink: 0;
                 white-space: nowrap;
                 opacity: var(--theme-reveal-opacity); /* flips to 1 on hover */
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                @include monoChrome();
-                font-size: 0.8em;
-                color: var(--theme-info-color);
+                @include postCardContinueLink();
 
                 /* Touch screens can't hover, so always show it there. */
                 @media (hover: none) {
@@ -116,9 +80,7 @@
                 }
 
                 .continueIcon {
-                    width: 2em;
-                    height: 2em;
-                    display: inline-block;
+                    @include postCardContinueIcon();
                 }
             }
         }
