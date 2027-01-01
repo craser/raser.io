@@ -2,13 +2,11 @@
 // ABOUTME: The whole intro shows, and the "continue" link is always visible in the footer.
 
 @import '@/styles/mixins';
+@import '@/components/frontpage/postCard';
 
 .post {
     .image {
-        display: block;
-        width: 100%;
-        border-radius: var(--theme-radius);
-        margin: 0 0 0.5em 0;
+        @include postCardImage();
     }
 
     // The headline links to the post in its heading's colour, like the "Previously" titles, but isn't stretched
@@ -23,25 +21,16 @@
     }
 
     .title {
-        @include monoChrome();
-        color: var(--theme-heading-color);
-        font-size: 1.1em;
-        line-height: 1.3em;
+        @include postCardTitle();
     }
 
     .date {
-        @include monoChrome();
-        font-size: 0.8em;
-        color: var(--theme-text-subtle);
-        display: flex;
-        flex-wrap: wrap;
-        column-gap: 1.5em;
+        @include postCardDate();
         padding: 0.5em 0;
     }
 
     .intro {
-        color: var(--theme-color-text);
-        padding: 0.5em 0;
+        @include postCardIntro();
         @include youTubeFacade();
     }
 
@@ -50,18 +39,11 @@
         justify-content: flex-end;
 
         .link {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
             white-space: nowrap;
-            @include monoChrome();
-            font-size: 0.8em;
-            color: var(--theme-info-color);
+            @include postCardContinueLink();
 
             .continueIcon {
-                width: 2em;
-                height: 2em;
-                display: inline-block;
+                @include postCardContinueIcon();
             }
         }
     }

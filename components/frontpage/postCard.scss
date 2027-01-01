@@ -1,0 +1,68 @@
+// ABOUTME: Mixins for the parts of a front page post card, shared by the "Previously" cards and the Pinned Post.
+// ABOUTME: Each is included on its part's own class; the cards lay the parts out and add their own hover and links.
+
+@import '@/styles/mixins';
+
+@mixin postCardImage() {
+    display: block;
+    width: 100%;
+    border-radius: var(--theme-radius);
+    margin: 0 0 0.5em 0;
+}
+
+@mixin postCardTitle() {
+    @include monoChrome();
+    color: var(--theme-heading-color);
+    font-size: 1.1em;
+    line-height: 1.3em;
+}
+
+// The card's intro, whole or in brief.
+@mixin postCardIntro() {
+    color: var(--theme-color-text);
+    padding: 0.5em 0;
+}
+
+// The date and read time, each in its own <span>. Each stays on one line; if they don't fit side by side, the read
+// time drops below the date. The bullet separator hangs in the column gap and is clipped by overflow when an item
+// starts a new line, so stacked lines have no leading bullet.
+@mixin postCardDate() {
+    $sep: 1.5em;
+
+    @include monoChrome();
+    font-size: 0.8em;
+    color: var(--theme-text-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $sep;
+    min-width: 0;
+    overflow: hidden;
+
+    > span {
+        white-space: nowrap;
+    }
+
+    > span + span::before {
+        content: '•';
+        display: inline-block;
+        width: $sep;
+        margin-left: -$sep;
+        text-align: center;
+    }
+}
+
+// The "continue" cue: text, then a chevron icon (see postCardContinueIcon).
+@mixin postCardContinueLink() {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    @include monoChrome();
+    font-size: 0.8em;
+    color: var(--theme-info-color);
+}
+
+@mixin postCardContinueIcon() {
+    width: 2em;
+    height: 2em;
+    display: inline-block;
+}
