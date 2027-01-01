@@ -1,0 +1,56 @@
+// ABOUTME: Styles for the front page's Pinned Post section: a card like "Previously"'s, with a plain title link.
+// ABOUTME: The whole intro shows, and the "continue" link is always visible in the footer.
+
+@import '@/styles/mixins';
+
+.post {
+    .image {
+        display: block;
+        width: 100%;
+        border-radius: var(--theme-radius);
+        margin: 0 0 0.5em 0;
+    }
+
+    .title {
+        @include monoChrome();
+        color: var(--theme-heading-color);
+        font-size: 1.1em;
+        line-height: 1.3em;
+    }
+
+    .date {
+        @include monoChrome();
+        font-size: 0.8em;
+        color: var(--theme-text-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 1.5em;
+        padding: 0.5em 0;
+    }
+
+    .intro {
+        color: var(--theme-color-text);
+        padding: 0.5em 0;
+    }
+
+    .footer {
+        display: flex;
+        justify-content: flex-end;
+
+        .link {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            white-space: nowrap;
+            @include monoChrome();
+            font-size: 0.8em;
+            color: var(--theme-info-color);
+
+            .continueIcon {
+                width: 2em;
+                height: 2em;
+                display: inline-block;
+            }
+        }
+    }
+}
