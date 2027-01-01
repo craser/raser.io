@@ -11,6 +11,17 @@
         margin: 0 0 0.5em 0;
     }
 
+    // The headline links to the post in its heading's colour, like the "Previously" titles, but isn't stretched
+    // over the card: the intro's own links stay clickable.
+    .titleLink {
+        @include plainLink();
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+
     .title {
         @include monoChrome();
         color: var(--theme-heading-color);

@@ -7,7 +7,7 @@ import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 jest.mock('@/components/frontpage/PageSection.module.scss', () => ({ highlighted: 'highlighted' }));
-jest.mock('@/components/frontpage/PinnedPostSection.module.scss', () => ({}));
+jest.mock('@/components/frontpage/PinnedPostSection.module.scss', () => ({ titleLink: 'titleLink' }));
 
 jest.mock('lucide-react', () => ({
     ChevronRight: () => <span />,
@@ -33,6 +33,13 @@ describe('PinnedPostSection', () => {
         const results = render(<PinnedPostSection post={mockPost} />);
         expect(results.getByTestId('page-section')).toHaveClass('highlighted');
         expect(results.getByTestId('page-section-title').textContent).toBe('Pinned Post');
+    });
+
+    it('styles the headline link as a plain title, not a body link', () => {
+        const results = render(<PinnedPostSection post={mockPost} />);
+        const link = results.getByTestId('post-title').querySelector('a');
+        expect(link).toHaveClass('titleLink');
+        expect(link.getAttribute('href')).toBe(getPostLink(mockPost));
     });
 
     it('shows the date and read time between the headline and the intro', () => {

@@ -4,6 +4,7 @@
 const { test, expect } = require('@playwright/test');
 
 const section = (page, title) => page.locator('section', { has: page.getByRole('heading', { name: title, exact: true }) });
+const style = (locator, property) => locator.evaluate((element, name) => getComputedStyle(element)[name], property);
 
 /** Opens the front page and returns the pinned post the server rendered it with, skipping the test when there is none. */
 async function openWithPinnedPost(page, request) {
@@ -39,9 +40,19 @@ test('the section title sits on the green band', async ({ page, request }) => {
 
     const pinned = section(page, 'Pinned Post');
     await expect(pinned).toBeVisible({ timeout: 30000 });
-    const style = (locator, property) => locator.evaluate((element, name) => getComputedStyle(element)[name], property);
     expect(await style(pinned.getByTestId('page-section-title-container'), 'backgroundColor')).toBe('rgb(51, 255, 51)');
     expect(await style(pinned.getByTestId('page-section-title'), 'color')).toBe(await style(pinned, 'backgroundColor'));
+});
+
+test('the headline link is drawn in the heading colour, not as a body link', async ({ page, request }) => {
+    await openWithPinnedPost(page, request);
+
+    const pinned = section(page, 'Pinned Post');
+    await expect(pinned).toBeVisible({ timeout: 30000 });
+    const headline = pinned.getByTestId('post-title');
+    const link = headline.getByRole('link');
+    expect(await style(link, 'color')).toBe(await style(headline, 'color'));
+    expect(await style(link, 'textDecorationLine')).toBe('none');
 });
 
 test('the section is placed for the viewport', async ({ page, request }, testInfo) => {

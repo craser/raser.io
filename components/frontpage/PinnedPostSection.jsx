@@ -21,7 +21,7 @@ export default function PinnedPostSection({ post = null }) {
         <PageSection title="Pinned Post" highlighted BgIcon={Pin}>
             <div className={styles.post}>
                 <PreviewTitleImage className={styles.image} post={post} />
-                <PostTitle post={post} as="h3" link className={styles.title} />
+                <PostTitle post={post} as="h3" link linkClassName={styles.titleLink} className={styles.title} />
                 <div data-testid="pinned-post-section-date" className={styles.date}>
                     <span><PostedDate post={post} /></span>
                     <span><EstimatedMinutesToRead post={post} /></span>
