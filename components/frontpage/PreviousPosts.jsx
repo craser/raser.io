@@ -1,3 +1,6 @@
+// ABOUTME: The front page's "Previously" section: the recent posts after the hero, with a link to the archive.
+// ABOUTME: Shows a spinner until there are posts to show.
+
 import PageSection from "@/components/frontpage/PageSection";
 import { ChevronRight, FileImage } from 'lucide-react';
 import { useDataContext } from "@/components/api/DataProvider";
@@ -6,9 +9,8 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import styles from './PreviousPosts.module.scss';
 import ArchiveLink from "@/components/ArchiveLink";
 import { PostHeader } from '@/components/PostHeader';
-import PinnedPost from '@/components/PinnedPost';
 
-export default function PreviousPosts({ initialPosts = null, pinnedPost = null }) {
+export default function PreviousPosts({ initialPosts = null }) {
     const postDao = useDataContext().getPostDao();
     const [posts, setPosts] = useState(initialPosts || []);
 
@@ -35,11 +37,10 @@ export default function PreviousPosts({ initialPosts = null, pinnedPost = null }
 
     return (
         <PageSection title="Previously" BgIcon={FileImage}>
-            {(posts.length == 0 && !pinnedPost) && <LoadingSpinner/>}
-            {(posts.length > 0 || pinnedPost) &&
+            {posts.length == 0 && <LoadingSpinner/>}
+            {posts.length > 0 &&
                 <>
                     <div className={styles.prevPosts}>
-                        {pinnedPost && <PinnedPost><PostHeader post={pinnedPost}/></PinnedPost>}
                         <PostHeaders posts={posts}/>
                     </div>
                     <ArchiveLink className={styles.archiveLink} prefetch={true}>
