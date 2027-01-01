@@ -3,7 +3,7 @@
 
 import PinnedPostSection from '@/components/frontpage/PinnedPostSection';
 import { getPostLink } from '@/lib/util/Links';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 jest.mock('@/components/frontpage/PageSection.module.scss', () => ({ highlighted: 'highlighted' }));
@@ -57,6 +57,16 @@ describe('PinnedPostSection', () => {
         expect(intro.querySelector('p')).not.toBeNull();
         words.split(' ').forEach((word) => expect(intro.textContent).toContain(word));
         expect(intro).toContainElement(results.getByTestId('intro-link'));
+    });
+
+    it('plays a video in the intro when its thumbnail is clicked', () => {
+        const post = { ...mockPost, intro: '<p>x</p><iframe src="https://www.youtube.com/embed/abc123"></iframe>' };
+        const results = render(<PinnedPostSection post={post} />);
+
+        fireEvent.click(results.getByTestId('youtube-facade'));
+
+        expect(results.queryByTestId('youtube-facade')).toBeNull();
+        expect(results.getByTestId('youtube-embed').getAttribute('src')).toBe('https://www.youtube.com/embed/abc123?autoplay=1');
     });
 
     it('links to the post from the footer when it has a body', () => {

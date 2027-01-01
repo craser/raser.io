@@ -73,6 +73,72 @@
     }
 }
 
+// Styles for the click-to-play YouTube thumbnails in post HTML (lib/html/YouTubeFacade.js), and for the player a
+// clicked one becomes. Include it on the element holding the HTML. $bleed is how far each reaches past either side of
+// that element, so it can span a padded panel edge to edge as a post's images do.
+@mixin youTubeFacade($bleed: 0px) {
+    :global(.youtube-facade),
+    iframe:global(.youtube-embed) {
+        position: relative;
+        left: -$bleed;
+        display: block;
+        width: calc(100% + #{2 * $bleed}); /* full-width, like images */
+        height: auto;
+        aspect-ratio: 16 / 9;
+        margin: 0;
+        border: 0;
+        transform: none;
+    }
+
+    :global(.youtube-facade) {
+        padding: 0;
+        overflow: hidden;
+        background-color: #000;
+        cursor: pointer;
+
+        /* Undoes the full-width rule for post images: the thumbnail just fills its button. */
+        img {
+            position: absolute;
+            inset: 0;
+            left: 0;
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            object-fit: cover; /* the thumbnail is 4:3 with black bars; cover crops them off */
+        }
+
+        /* A play button: a dark rounded box with a white triangle in it. */
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 1; /* above the thumbnail */
+            transform: translate(-50%, -50%);
+        }
+
+        &::before {
+            width: 68px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        &::after {
+            margin-left: 3px; /* the triangle's visual centre sits right of its box's centre */
+            border-style: solid;
+            border-width: 11px 0 11px 19px;
+            border-color: transparent transparent transparent #fff;
+        }
+
+        &:hover::before,
+        &:focus-visible::before {
+            background: #c00;
+        }
+    }
+}
+
 // Read by screen readers but not drawn: for text that only says what the page already shows, such as a status line.
 @mixin visuallyHidden() {
     position: absolute;

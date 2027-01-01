@@ -42,6 +42,7 @@
     .intro {
         color: var(--theme-color-text);
         padding: 0.5em 0;
+        @include youTubeFacade();
     }
 
     .footer {

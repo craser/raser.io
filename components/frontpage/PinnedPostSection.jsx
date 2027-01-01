@@ -10,6 +10,7 @@ import { EstimatedMinutesToRead } from '@/components/frontpage/EstimatedMinutesT
 import { PostLink } from '@/components/PostLink';
 import PostToHtml from '@/model/PostToHtml';
 import { hasBody } from '@/lib/data/PostListings';
+import { YouTubeFacade } from '@/lib/html/YouTubeFacade';
 import { ChevronRight, Pin } from 'lucide-react';
 
 export default function PinnedPostSection({ post = null }) {
@@ -27,6 +28,7 @@ export default function PinnedPostSection({ post = null }) {
                     <span><EstimatedMinutesToRead post={post} /></span>
                 </div>
                 <div data-testid="pinned-post-section-intro" className={styles.intro}
+                     onClick={YouTubeFacade.playClicked}
                      dangerouslySetInnerHTML={{ __html: new PostToHtml(post).getIntro() }} />
                 <div data-testid="pinned-post-section-footer" className={styles.footer}>
                     {hasBody(post) &&
