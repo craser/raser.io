@@ -27,19 +27,7 @@
         padding-left: var(--content-padding);
     }
 
-    /* The title column is a green band, like the archive's pinned label. */
-    &.highlighted {
-        .sectionTitleContainer {
-            background-color: var(--theme-pinned-band-bg);
-            border-radius: var(--theme-radius) 0 0 var(--theme-radius);
-            padding-right: var(--content-padding);
-        }
 
-        /* Through the container, so this outranks the title's own subtle colour below. */
-        .sectionTitleContainer .sectionTitle {
-            color: var(--theme-panel-bg);
-        }
-    }
 
     .sectionTitleContainer {
         flex-grow: 0;
@@ -106,5 +94,19 @@
         height: 100%;
         padding: var(--content-padding);
         position: relative;
+    }
+
+    /* The title column is a green band, like the archive's pinned label. */
+    &.highlighted {
+        .sectionTitleContainer {
+            background-color: var(--theme-pinned-band-bg);
+            border-radius: var(--theme-radius) 0 0 var(--theme-radius);
+            padding-right: var(--content-padding);
+        }
+
+        /* Through the container, so this outranks the title's own subtle colour above. */
+        .sectionTitleContainer .sectionTitle {
+            color: var(--theme-panel-bg);
+        }
     }
 }

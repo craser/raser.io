@@ -181,8 +181,8 @@
             }
 
             /*
-             * Mobile stacks the columns with column-reverse, so the lowest order lands at the bottom:
-             * previous, github, then pinned at the top.
+             * Mobile stacks the columns with column-reverse, so the last in order is drawn at the top. Order 1
+             * puts pinned after github and previous, so top-down it's pinned, then previous, then github.
              * Empty when there's no pinned post to show; hide it so it takes no space.
              */
             .pinned {
