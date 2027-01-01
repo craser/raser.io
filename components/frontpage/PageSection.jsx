@@ -1,9 +1,12 @@
 import styles from './PageSection.module.scss';
 
-export default function PageSection({ title, BgIcon, hero = false, children, className, ...props }) {
+export default function PageSection({ title, BgIcon, hero = false, highlighted = false, children, className, ...props }) {
 
     // Calculate base classes
     const baseClasses = hero ? [styles.pageSection, styles.hero] : [styles.pageSection];
+    if (highlighted) {
+        baseClasses.push(styles.highlighted);
+    }
 
     const classes = [className, ...baseClasses].join(' ');
 
