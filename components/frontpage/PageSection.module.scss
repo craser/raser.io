@@ -35,7 +35,8 @@
             padding-right: var(--content-padding);
         }
 
-        .sectionTitle {
+        /* Through the container, so this outranks the title's own subtle colour below. */
+        .sectionTitleContainer .sectionTitle {
             color: var(--theme-panel-bg);
         }
     }

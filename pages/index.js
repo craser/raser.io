@@ -4,17 +4,16 @@
 import FrontLandingLayout from "@/components/templates/FrontLandingLayout";
 import LatestPost from "@/components/frontpage/LatestPost";
 import GithubActivity from "@/components/github/GithubActivity";
-import RecentTracks from "@/components/spotify/RecentTracks";
 import PreviousPosts from "@/components/frontpage/PreviousPosts";
-import FeatureEnabled from "@/components/flags/FeatureEnabled";
+import PinnedPostSection from "@/components/frontpage/PinnedPostSection";
 import PostRepository from "@/lib/data/PostRepository";
 import SiteConfig from "@/lib/SiteConfig";
 import PageTitle from "@/components/PageTitle";
 import { arrangeFrontPage } from "@/lib/data/FrontPagePosts";
 import { withPageFlags } from "@/lib/flags/pageFlags";
 
-/** The latest post, plus the five shown under "Previously" (one fewer when a pinned post is added to them). */
-const FRONT_PAGE_POSTS = 6;
+/** The latest post, plus the five shown under "Previously", plus one in case the pinned post is among them. */
+const FRONT_PAGE_POSTS = 7;
 
 export default function Home({ latestPost, recentPosts, pinnedPost = null }) {
     return (
@@ -23,12 +22,8 @@ export default function Home({ latestPost, recentPosts, pinnedPost = null }) {
             <FrontLandingLayout
                 latest={<LatestPost initialPost={latestPost} />}
                 github={<GithubActivity/>}
-                listening={
-                    <FeatureEnabled feature='showRecentTracks'>
-                        <RecentTracks/>
-                    </FeatureEnabled>
-                }
-                previous={<PreviousPosts initialPosts={recentPosts} pinnedPost={pinnedPost} />}
+                pinned={<PinnedPostSection post={pinnedPost}/>}
+                previous={<PreviousPosts initialPosts={recentPosts} />}
             />
         </>
     );
