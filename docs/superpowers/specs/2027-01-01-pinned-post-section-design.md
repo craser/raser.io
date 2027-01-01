@@ -11,7 +11,7 @@ sits on the standard green, so the section stands out as the pinned one.
 - A "Pinned Post" `PageSection` in the front page's second row, where "Listening" is today.
 - The card shows, in order: the title image, the headline (linked to the post), the date and read
   time, the whole intro (rendered HTML, as on the post page), then a footer with the "continue" link.
-- The section title's column is green (`--theme-pinned-band-bg`) with `--theme-pinned-band-text` text,
+- The section title's column is green (`--theme-pinned-band-bg`) with its text in the section's own background colour (`--theme-panel-bg`),
   full height, like the pinned label today. High contrast already has its own values for both.
 - The pinned post no longer appears in "Previously", which always shows up to five other posts.
 - The section is hidden, with the row back to two columns, when no post is pinned or the pinned post

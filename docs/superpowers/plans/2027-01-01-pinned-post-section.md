@@ -21,7 +21,7 @@
 - Keep `components/spotify/RecentTracks.jsx`, its unit tests, and the `showRecentTracks` flag in `lib/flags/pageFlags.js`. Only the front page stops using them.
 - Keep `components/PinnedPost.jsx`: the archive (`components/LogEntries.jsx`) still uses it.
 - Section title copy is exactly `Pinned Post`.
-- Green: `var(--theme-pinned-band-bg)` background, `var(--theme-pinned-band-text)` text (high contrast already overrides both).
+- Green: `var(--theme-pinned-band-bg)` background, `var(--theme-panel-bg)` text, the same colour as the section behind it (`#1a1a1a`; `#000` in high contrast, where the band is white).
 
 ## Review Focus
 
@@ -46,7 +46,7 @@
   - `it('should mark a highlighted section so its title sits on the green band')`: `renderScaffold({ highlighted: true })` → `getByTestId('page-section')` has class `highlighted`.
   - `it('should not highlight a section by default')`: `renderScaffold()` → `page-section` lacks class `highlighted`.
 - [ ] **Step 2: Run** `npm test -- __tests__/components/frontpage/PageSection.test.js` — expect the first to FAIL.
-- [ ] **Step 3: Implement.** Add `styles.highlighted` to the base classes when `highlighted`. In the SCSS, under `.pageSection`, add `&.highlighted`: `.sectionTitleContainer` gets `background-color: var(--theme-pinned-band-bg)` and equal left/right padding so the title sits centered in a full-height band (the container already stretches to the section's height in the flex row); `.sectionTitle` gets `color: var(--theme-pinned-band-text)`. The band's left corners should follow the panel's rounding (`border-radius: var(--theme-radius) 0 0 var(--theme-radius)` on the container). Comment the rule: the title column is a green band, like the archive's pinned label.
+- [ ] **Step 3: Implement.** Add `styles.highlighted` to the base classes when `highlighted`. In the SCSS, under `.pageSection`, add `&.highlighted`: `.sectionTitleContainer` gets `background-color: var(--theme-pinned-band-bg)` and equal left/right padding so the title sits centered in a full-height band (the container already stretches to the section's height in the flex row); `.sectionTitle` gets `color: var(--theme-panel-bg)`, the section's own background colour. The band's left corners should follow the panel's rounding (`border-radius: var(--theme-radius) 0 0 var(--theme-radius)` on the container). Comment the rule: the title column is a green band, like the archive's pinned label.
 - [ ] **Step 4: Run** the same command — expect PASS.
 - [ ] **Step 5: Commit** `git commit -m "PageSection: highlighted sections put their title on the green band"` (with the Co-Authored-By trailer).
 
@@ -128,7 +128,7 @@ Card order and test ids (inside the section content):
   - `e2e/previous-posts-layout.spec.js`: remove the `a pinned post is no taller than its card` test and its ABOUTME half; add `no card under "Previously" is pinned` — `list.getByTestId('pinned-post')` has count 0.
   - `e2e/pinned-post-section.spec.js` (skip each test when the served page has no `pinnedPost` in `__NEXT_DATA__`, reading it as `prerendered-listings.spec.js` does):
     - `the Pinned Post section shows the whole intro and links to the post` — section with heading `Pinned Post` (level 2) visible; the trimmed `textContent` of its `pinned-post-section-intro` equals the trimmed `textContent` of `pageProps.pinnedPost.intro` parsed in the page (`new DOMParser().parseFromString(intro, 'text/html').body.textContent`); when the post has a body, `pinned-post-section-continue`'s `href` contains `pageProps.pinnedPost.entryId`.
-    - `the section title sits on the green band` — computed `background-color` of `page-section-title-container` is `rgb(51, 255, 51)` (`#33ff33`) and the title's `color` is `rgb(0, 0, 0)`.
+    - `the section title sits on the green band` — computed `background-color` of `page-section-title-container` is `rgb(51, 255, 51)` (`#33ff33`) and the title's `color` equals the section's computed `background-color` (`rgb(26, 26, 26)`).
     - `the section is placed for the viewport` — desktop: github.x < pinned.x < previous.x and heights within 1px; mobile: pinned.y < previous.y < github.y.
     - `the front page has no Listening section` (no skip) — heading `Listening` count 0.
 - [ ] **Step 6: Run** `npm run test:e2e -- e2e/pinned-post-section.spec.js e2e/previous-posts-layout.spec.js` against the local dev DB — expect PASS (pin-dependent tests may report skipped if no post is pinned; say so). Run `npm run lint` — clean.
