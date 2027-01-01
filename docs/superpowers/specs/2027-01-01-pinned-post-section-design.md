@@ -21,7 +21,8 @@ sits on the standard green, so the section stands out as the pinned one.
 
 - Removing `RecentTracks` or the `showRecentTracks` flag. They stay in the code, unused on the front
   page, for later use.
-- Changing the post page, the archive, or how a post gets pinned.
+- Changing the post page, the archive, or how a post gets pinned. The `PinnedPost` wrapper stays: the
+  archive (`LogEntries`) still shows its pinned post in it.
 
 ## Approaches
 
