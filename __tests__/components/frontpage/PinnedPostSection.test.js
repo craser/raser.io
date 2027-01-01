@@ -1,5 +1,5 @@
 // ABOUTME: Tests for PinnedPostSection, the front page section showing the pinned post with its whole intro.
-// ABOUTME: Covers the card's order, the intro rendering and the footer's "continue" link.
+// ABOUTME: Covers the card's order, title image and headline link, the intro and its videos, and the "continue" link.
 
 import PinnedPostSection from '@/components/frontpage/PinnedPostSection';
 import { getPostLink } from '@/lib/util/Links';
@@ -87,8 +87,16 @@ describe('PinnedPostSection', () => {
         expect(results.getByTestId('pinned-post-section-footer')).toBeInTheDocument();
     });
 
+    it('shows the title image taken from a YouTube video in the intro', () => {
+        const post = { ...mockPost, intro: '<iframe src="https://www.youtube.com/embed/abc123"></iframe>' };
+        const results = render(<PinnedPostSection post={post} />);
+        expect(results.getByTestId('youtube-title-image').getAttribute('src')).toBe('https://i.ytimg.com/vi/abc123/hqdefault.jpg');
+    });
+
     it('renders without a title image', () => {
         const results = render(<PinnedPostSection post={mockPost} />);
+        expect(results.queryByTestId('youtube-title-image')).toBeNull();
+        expect(results.queryByTestId('map-image')).toBeNull();
         expect(results.getByTestId('pinned-post-section-date')).toBeInTheDocument();
         expect(results.getByTestId('pinned-post-section-intro')).toBeInTheDocument();
     });
