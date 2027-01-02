@@ -43,7 +43,7 @@ export default function StandardLayout({ content, siteTitleIsHeading = true }) {
         <div className={styles.frontpage}>
             <SkipLink/>
             <header ref={headerRef} className={styles.header}>
-                <Banner className={styles.titleBanner}>
+                <Banner className={styles.titleBanner} data-testid="site-banner">
                     <Link href={'/'}>DeathB4Decaf</Link>
                 </Banner>
                 <SiteNavigationHeader styles={styles}/>
