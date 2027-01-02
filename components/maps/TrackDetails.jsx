@@ -1,6 +1,6 @@
 // ABOUTME: The Details drawer over the bottom of a track's map: the ride's time, distance and climbing, its
 // ABOUTME: elevation chart, a switch between imperial and metric units, and links to the GPX file and the post.
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
 import styles from './TrackDetails.module.scss';
 import ElevationChart from '@/components/maps/ElevationChart';
 import { PostLink } from '@/components/PostLink';
@@ -34,12 +34,13 @@ function Figure({ label, testId, children }) {
  * @param post the post the GPX file is attached to: its entryId and title
  * @param downloadUrl where the GPX file itself is served
  * @param onPointChange called with the point the reader is on in the elevation chart, or null
+ * @param ref given the drawer's <details> element, so the map can tell how much of it the drawer covers
  */
-export default function TrackDetails({ track, post, downloadUrl, onPointChange }) {
+const TrackDetails = forwardRef(function TrackDetails({ track, post, downloadUrl, onPointChange }, ref) {
     const [units, setUnits] = useState(TRACK_UNITS.imperial);
 
     return (
-        <details open className={styles.drawer} data-testid="track-details">
+        <details open ref={ref} className={styles.drawer} data-testid="track-details">
             <summary className={styles.toggle} data-testid="track-details-toggle">Details</summary>
             <div className={styles.contents}>
                 <div className={styles.chart}>
@@ -76,4 +77,6 @@ export default function TrackDetails({ track, post, downloadUrl, onPointChange }
             </div>
         </details>
     );
-}
+});
+
+export default TrackDetails;

@@ -1,3 +1,5 @@
+@import '@/styles/mixins.scss';
+
 .elevation {
     margin: 0;
 }
@@ -33,8 +35,9 @@
 
 .caption {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1em;
+    gap: 0 1em;
     padding-top: 0.25em;
     font-family: var(--font-monospace);
     font-size: 0.85em;
@@ -44,4 +47,11 @@
 .readout {
     color: var(--theme-content-text);
     text-align: center;
+
+    // The range and distance share the first line; the point being read out gets a line of its own beneath them.
+    @include small() {
+        order: 1;
+        flex-basis: 100%;
+        min-height: 1.2em;
+    }
 }

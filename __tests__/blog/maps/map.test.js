@@ -13,6 +13,7 @@ function fakeMaps() {
         Polyline: jest.fn(function (options) {
             this.options = options;
         }),
+        LatLngBounds: function (sw, ne) { this.sw = sw; this.ne = ne; },
     };
 }
 
@@ -75,5 +76,22 @@ describe('DmgMap.removeMark', () => {
         const mark = dmgMap.markPoint({ latitude: 34.1, longitude: -118.2 });
         dmgMap.removeMark(mark);
         expect(mark.setMap).toHaveBeenLastCalledWith(null);
+    });
+});
+
+describe('DmgMap.zoomToBounds', () => {
+    const bounds = { n: 34.3, s: 34.1, e: -118.1, w: -118.5 };
+
+    it('fits the map to the bounds', () => {
+        const map = { fitBounds: jest.fn() };
+        new DmgMap(map, fakeMaps()).zoomToBounds(bounds);
+        const fitted = map.fitBounds.mock.calls[0][0];
+        expect([fitted.sw.lat, fitted.sw.lng, fitted.ne.lat, fitted.ne.lng]).toEqual([34.1, -118.5, 34.3, -118.1]);
+    });
+
+    it('keeps the bounds clear of padding around the map\'s edges, when given some', () => {
+        const map = { fitBounds: jest.fn() };
+        new DmgMap(map, fakeMaps()).zoomToBounds(bounds, { bottom: 240 });
+        expect(map.fitBounds.mock.calls[0][1]).toEqual({ bottom: 240 });
     });
 });

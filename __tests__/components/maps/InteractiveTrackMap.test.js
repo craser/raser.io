@@ -82,6 +82,24 @@ it('draws the track and zooms to its bounds once Google Maps loads', () => {
     expect([bounds.sw.lat, bounds.sw.lng, bounds.ne.lat, bounds.ne.lng]).toEqual([34, -118.01, 34.02, -118]);
 });
 
+it('zooms to the track above the Details drawer, where the drawer covers the foot of the map', () => {
+    renderMap();
+    screen.getByTestId('track-map').getBoundingClientRect = () => ({ top: 100, bottom: 900 });
+    screen.getByTestId('track-details').getBoundingClientRect = () => ({ top: 650, bottom: 876 });
+    const { map } = loadGoogleMaps();
+
+    expect(map.fitBounds.mock.calls[0][1]).toEqual({ bottom: 250 });
+});
+
+it('zooms to the track with no padding when the drawer is beneath the map, not over it', () => {
+    renderMap();
+    screen.getByTestId('track-map').getBoundingClientRect = () => ({ top: 100, bottom: 600 });
+    screen.getByTestId('track-details').getBoundingClientRect = () => ({ top: 600, bottom: 900 });
+    const { map } = loadGoogleMaps();
+
+    expect(map.fitBounds.mock.calls[0][1]).toEqual({ bottom: 0 });
+});
+
 it('marks the point the reader is on in the elevation chart, one at a time', () => {
     renderMap();
     const { maps } = loadGoogleMaps();

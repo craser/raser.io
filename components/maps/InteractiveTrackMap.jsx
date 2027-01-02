@@ -1,5 +1,5 @@
 // ABOUTME: A GPX track drawn on a Google map the reader can pan and zoom, with the Details drawer over its foot.
-// ABOUTME: The point the reader is on in the drawer's elevation chart is marked on the map.
+// ABOUTME: The map zooms to the track where the drawer leaves it in view, and marks the chart's point on the map.
 import { useRef } from 'react';
 import styles from './InteractiveTrackMap.module.scss';
 import BaseMap from '@/components/maps/BaseMap';
@@ -14,11 +14,20 @@ export default function InteractiveTrackMap({ track, post, downloadUrl }) {
     // The DmgMap and its marker are Google Maps objects, not rendered output, so they live in refs.
     const mapRef = useRef(null);
     const markRef = useRef(null);
+    const mapBoxRef = useRef(null);
+    const detailsRef = useRef(null);
+
+    /** How far the Details drawer reaches up over the map, in pixels; none when it sits beneath the map. */
+    function drawerOverlap() {
+        const map = mapBoxRef.current.getBoundingClientRect();
+        const drawer = detailsRef.current.getBoundingClientRect();
+        return Math.max(0, map.bottom - drawer.top);
+    }
 
     function onMapReady(dmgMap) {
         mapRef.current = dmgMap;
         dmgMap.renderTrack(track.points);
-        dmgMap.zoomToBounds(track.bounds);
+        dmgMap.zoomToBounds(track.bounds, { bottom: drawerOverlap() });
     }
 
     function markPoint(point) {
@@ -34,10 +43,11 @@ export default function InteractiveTrackMap({ track, post, downloadUrl }) {
 
     return (
         <div className={styles.trackMap}>
-            <div className={styles.map}>
+            <div className={styles.map} ref={mapBoxRef} data-testid="track-map">
                 <BaseMap onMapReady={onMapReady}/>
             </div>
-            <TrackDetails track={track} post={post} downloadUrl={downloadUrl} onPointChange={markPoint}/>
+            <TrackDetails ref={detailsRef} track={track} post={post} downloadUrl={downloadUrl}
+                          onPointChange={markPoint}/>
         </div>
     );
 }

@@ -1,12 +1,23 @@
-// Fills the page's content area; the Details drawer is positioned against it.
+@import '@/styles/mixins.scss';
+
+// Fills the page's content area; the Details drawer is positioned against it. On a small screen the drawer would
+// cover most of the map, so the two stack instead and the page scrolls.
 .trackMap {
     position: relative;
     width: 100%;
     height: 100%;
+
+    @include small() {
+        height: auto;
+    }
 }
 
 .map {
     width: 100%;
     height: 100%;
     border-top: 1px solid var(--theme-color-border);
+
+    @include small() {
+        height: 60vh;
+    }
 }
