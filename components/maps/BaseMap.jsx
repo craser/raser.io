@@ -5,6 +5,9 @@ import SiteConfig from '@/lib/SiteConfig';
 
 const DmgMap = require('/blog/maps/map');
 
+/** The site header's buttons sit over the map's top right corner, where Google puts its fullscreen button. */
+const MAP_OPTIONS = { fullscreenControl: false };
+
 /** Shown only until the map zooms to what it's drawing. */
 const DEFAULT_CENTER = { lat: 0, lng: 0 };
 const DEFAULT_ZOOM = 4;
@@ -20,6 +23,7 @@ export default function BaseMap({ onMapReady, defaultCenter = DEFAULT_CENTER, de
             bootstrapURLKeys={{ key }}
             defaultCenter={defaultCenter}
             defaultZoom={defaultZoom}
+            options={MAP_OPTIONS}
             yesIWantToUseGoogleMapApiInternals
             onGoogleApiLoaded={({ map, maps }) => onMapReady(new DmgMap(map, maps))}
         />

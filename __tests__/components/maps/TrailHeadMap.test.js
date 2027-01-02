@@ -7,10 +7,13 @@ import TrailHeadMap from '@/components/maps/TrailHeadMap';
 import TRAIL_DATA from '@/components/maps/TrailMapLocations.json';
 
 const mockGoogleApi = { map: { name: 'DUMMY_MAP' }, maps: { name: 'DUMMY_MAPS' } };
+const mockGoogleMapProps = { current: null };
 
 jest.mock('google-map-react', () => {
     const { useEffect } = require('react');
-    return function MockGoogleMapReact({ onGoogleApiLoaded }) {
+    return function MockGoogleMapReact(props) {
+        mockGoogleMapProps.current = props;
+        const { onGoogleApiLoaded } = props;
         useEffect(() => onGoogleApiLoaded(mockGoogleApi), []);
         return <div data-testid="mock-google-map"/>;
     };
@@ -68,6 +71,11 @@ describe('TrailHeadMap', () => {
         act(() => jest.advanceTimersByTime(1000));
         return rendered;
     }
+
+    it('leaves out Google\'s fullscreen button, which the site header\'s buttons sit over', () => {
+        render(<TrailHeadMap/>);
+        expect(mockGoogleMapProps.current.options).toMatchObject({ fullscreenControl: false });
+    });
 
     it('does not mark anything before the trail data has loaded', () => {
         render(<TrailHeadMap/>);
