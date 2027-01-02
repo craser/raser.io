@@ -25,7 +25,9 @@
     "blog-index": "node bin/blog-post.mjs --reindex",
     "build:spotify-auth": "esbuild scripts/spotify-auth.js --bundle --platform=node --format=esm --packages=external --tsconfig=jsconfig.json --outfile=bin/spotify-auth.mjs",
     "prespotify-auth": "npm run build:spotify-auth",
-    "spotify-auth": "op run --env-file scripts/spotify/spotify.env -- node bin/spotify-auth.mjs"
+    "spotify-auth": "op run --env-file scripts/spotify/spotify.env -- node bin/spotify-auth.mjs",
+    "post:gen": "node bin/blog-post.mjs --gen",
+    "post:pub": "node bin/blog-post.mjs"
   },
   "dependencies": {
     "@amplitude/analytics-browser": "^2.11.11",

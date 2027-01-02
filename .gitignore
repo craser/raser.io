@@ -51,3 +51,4 @@ database
 
 # build output of `npm run build:publish`
 /bin
+.env*

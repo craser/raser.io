@@ -152,6 +152,10 @@ npm run blog-post -- posts/my-trip --dry-run
 npm run blog-post -- posts/my-trip
 ```
 
+`npm run post:gen -- my-trip` and `npm run post:pub -- posts/my-trip` are shorthands for the
+`--gen` and publish commands above. They run `bin/blog-post.mjs` as it is, without bundling it
+first, so run `npm run build:publish` after the tool's code changes.
+
 - Reference files from the HTML by their folder path (`<img src="images/hero.jpg">`); the
   published post uses the CDN URL. Every file in `images/` and `docs/` is uploaded to the root of
   the CDN storage zone under its file name. Photos also get resized copies in `resized/`.
