@@ -1,9 +1,9 @@
-// ABOUTME: Tests for finding a post's GPX attachment by file name, and for building the profiled, thinned track
+// ABOUTME: Tests for recognizing GPX files, finding a post's GPX attachment by file name, and for building the profiled, thinned track
 // ABOUTME: an interactive map draws from a GPX document.
 
 import fs from 'fs';
 import path from 'path';
-import { buildTrackMap, findGpxAttachment } from '@/lib/maps/TrackMap';
+import { buildTrackMap, findGpxAttachment, isGpxFile } from '@/lib/maps/TrackMap';
 
 const FIXTURE = fs.readFileSync(path.join(__dirname, 'fixtures/track.gpx'), 'utf8');
 
@@ -11,6 +11,18 @@ function gpx(body) {
     return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.0" xmlns="http://www.topografix.com/GPX/1/0">${body}</gpx>`;
 }
+
+describe('isGpxFile', () => {
+    it('recognizes a .gpx file, in any case', () => {
+        expect(isGpxFile('ride.gpx')).toBe(true);
+        expect(isGpxFile('RIDE.GPX')).toBe(true);
+    });
+
+    it('recognizes nothing else', () => {
+        expect(isGpxFile('ride.gpx.jpg')).toBe(false);
+        expect(isGpxFile('notes.pdf')).toBe(false);
+    });
+});
 
 describe('findGpxAttachment', () => {
     const ride = { fileName: 'ride.gpx', fileType: 'map' };
