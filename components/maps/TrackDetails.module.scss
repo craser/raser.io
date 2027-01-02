@@ -1,0 +1,138 @@
+@import '@/styles/mixins.scss';
+
+// Floats over the bottom of the map, so the map keeps the whole screen when the drawer is closed.
+.drawer {
+    @include panel();
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1.5rem;
+    z-index: 1;
+    color: var(--theme-content-text);
+
+    @include small() {
+        position: static;
+    }
+}
+
+.toggle {
+    @include monoChrome();
+    color: var(--theme-title-color);
+    padding: 0.5rem 1rem;
+    min-height: 24px;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--theme-hover-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+    }
+}
+
+.contents {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0 1rem 1rem;
+
+    @include small() {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+.chart {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.facts {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    @include small() {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+}
+
+.figures {
+    border-collapse: collapse;
+
+    th {
+        @include monoChrome();
+        font-size: 0.85em;
+        color: var(--theme-text-subtle);
+        text-align: left;
+        padding: 0.15em 1em 0.15em 0;
+    }
+
+    td {
+        font-family: var(--font-monospace);
+        text-align: right;
+        padding: 0.15em 0;
+    }
+}
+
+.units {
+    display: flex;
+}
+
+.unit {
+    @include monoChrome();
+    font-size: 0.85em;
+    color: var(--theme-button-text);
+    background: var(--theme-button-bg);
+    border: 1px solid var(--theme-color-border-light);
+    border-radius: var(--theme-radius);
+    padding: 2px 8px;
+    min-height: 24px;
+    cursor: pointer;
+
+    & + & {
+        border-left: 0;
+    }
+
+    // The pinned band's colours: the theme's inverted highlight. Not --theme-info-color, which High Contrast Mode
+    // makes currentColor: as a background that's the button's own text colour, so the label would vanish.
+    &[aria-pressed='true'] {
+        color: var(--theme-pinned-band-text);
+        background: var(--theme-pinned-band-bg);
+        border-color: var(--theme-pinned-band-bg);
+    }
+
+    &:hover:not([aria-pressed='true']) {
+        background-color: var(--theme-hover-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-info-color);
+        outline-offset: 2px;
+    }
+}
+
+.links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9em;
+
+    a {
+        color: var(--theme-link-color);
+        text-decoration: var(--theme-link-decoration);
+        display: inline-block;
+        min-height: 24px;
+        line-height: 24px;
+
+        &:hover {
+            color: var(--theme-accent-hover);
+            text-decoration: underline;
+        }
+    }
+}

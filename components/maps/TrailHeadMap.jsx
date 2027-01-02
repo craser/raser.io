@@ -1,15 +1,13 @@
 // ABOUTME: Google map of trailheads: a marker per trail, and a card for each marker the reader clicks.
-// ABOUTME: Trail locations come from TrailMapLocations.json; DmgMap wraps the Google Maps API.
-import GoogleMapReact from 'google-map-react';
+// ABOUTME: Trail locations come from TrailMapLocations.json; BaseMap draws the map and hands back a DmgMap.
 import styles from './TrailHeadMap.module.scss'
 import { Fragment, useEffect, useRef, useState } from "react";
 import TrailHeadCard from "@/components/maps/TrailHeadCard";
+import BaseMap from "@/components/maps/BaseMap";
 
-const DmgMap = require('/blog/maps/map');
 const JSON_DATA = require('./TrailMapLocations.json'); // FIXME: Load from BACK END
 
 export default function TrailHeadMap() {
-    const GOOGLE_MAPS_API_KEY = "AIzaSyBOUra7aNY509z2Z8mitJjK4FUpU_oOy1A";
     const DEFAULT_CENTER = {
         "lat": 36.395806,
         "lng": -118.673095
@@ -67,9 +65,8 @@ export default function TrailHeadMap() {
         }
     }
 
-    function onGoogleApiLoaded({ map, maps }) {
-        console.log({ map, maps });
-        setDmgMap(new DmgMap(map, maps));
+    function onMapReady(map) {
+        setDmgMap(map);
         setMapApiLoaded(true);
     }
 
@@ -98,12 +95,10 @@ export default function TrailHeadMap() {
                 ))}
             </div>
             <div className={styles.trailheadmap} style={{ height: '100%', width: '100%' }}>
-                <GoogleMapReact
-                    bootstrapURLKeys={{ key: GOOGLE_MAPS_API_KEY }}
+                <BaseMap
                     defaultCenter={DEFAULT_CENTER}
                     defaultZoom={DEFAULT_ZOOM}
-                    yesIWantToUseGoogleMapApiInternals
-                    onGoogleApiLoaded={onGoogleApiLoaded}
+                    onMapReady={onMapReady}
                 />
             </div>
         </Fragment>

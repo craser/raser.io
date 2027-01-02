@@ -8,7 +8,12 @@
   },
   "maps": {
     "googleApiKey": "{GOOGLE_API_KEY}",
+    "browserApiKey": "{NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}",
     "gpxSource": "https://raserio.b-cdn.net/{fileName}",
+    "interactive": {
+      "maxPoints": 1000,
+      "minDeviationMeters": 2
+    },
     "maxPathPoints": 85,
     "imageStore": {
       "host": "{BUNNY_STORAGE_HOST}",

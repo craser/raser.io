@@ -1,5 +1,5 @@
 // ABOUTME: Tests PostAttachments: when the listing shows, images before other files with the hero left out,
-// ABOUTME: images opening full size in a modal, and other files linking out to a new window.
+// ABOUTME: images opening full size in a modal, GPX files linking to their map, and other files to a new window.
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { userEvent } from '@testing-library/user-event';
@@ -78,6 +78,19 @@ describe('PostAttachments', () => {
         expect(link).toHaveAttribute('href', `${CDN}/notes.pdf`);
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('links a GPX file to its interactive map, in the same window', () => {
+        renderAttachments({ ...post([attachment('ride.gpx', 'map')]), entryId: 3412 });
+        const link = screen.getByTestId('attachment-map-link');
+        expect(link).toHaveAttribute('href', '/archive/3412/maps/ride.gpx');
+        expect(link).not.toHaveAttribute('target');
+        expect(link).toHaveTextContent('ride.gpx');
+    });
+
+    it('links a GPX file to its map whatever its attachment type', () => {
+        renderAttachments(post([attachment('RIDE.GPX', 'document')]));
+        expect(screen.getByTestId('attachment-map-link')).toHaveAttribute('href', '/archive/1/maps/RIDE.GPX');
     });
 
     it('opens an image full size in a modal, and closes it', async () => {

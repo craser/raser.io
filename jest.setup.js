@@ -32,6 +32,12 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
     });
 }
 
+// jsdom has no PointerEvent, so fireEvent.pointerMove() would send a plain Event without clientX and the like.
+// A MouseEvent carries the coordinates; the pointer-only fields (pointerId, pointerType...) aren't modelled.
+if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined') {
+    window.PointerEvent = class PointerEvent extends MouseEvent {};
+}
+
 // mock out console so we're not spewing to test logs
 global.console = ((original) => ({
     ...original,

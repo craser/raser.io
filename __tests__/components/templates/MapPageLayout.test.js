@@ -1,18 +1,25 @@
-// ABOUTME: Tests MapPageLayout's page frame: a "Skip to content" link first, pointing at the focusable <main>.
+// ABOUTME: Tests MapPageLayout: a map page is framed by StandardLayout, the site's standard header, navigation and
+// ABOUTME: <main>, with the map as its content. StandardLayout is stubbed; its own test and the e2e tests cover it.
 
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { userEvent } from '@testing-library/user-event';
 import MapPageLayout from '@/components/templates/MapPageLayout';
 
+const captured = {};
+
+jest.mock('@/components/templates/StandardLayout', () => ({
+    __esModule: true,
+    default: (props) => {
+        captured.standardLayout = props;
+        return <div data-testid="standard-layout">{props.content}</div>;
+    }
+}));
+
 describe('MapPageLayout', () => {
-    it('offers "Skip to content" as the first thing Tab reaches, pointing at <main>', async () => {
-        render(<MapPageLayout><p>map</p></MapPageLayout>);
-        await userEvent.tab();
-        const skip = screen.getByRole('link', { name: 'Skip to content' });
-        expect(skip).toHaveFocus();
-        const main = screen.getByRole('main');
-        expect(skip).toHaveAttribute('href', `#${main.id}`);
-        expect(main).toHaveAttribute('tabindex', '-1');
+    it('frames the map with StandardLayout, the site\'s standard header as the page\'s h1', () => {
+        render(<MapPageLayout><p data-testid="the-map">map</p></MapPageLayout>);
+        expect(screen.getByTestId('standard-layout')).toContainElement(screen.getByTestId('the-map'));
+        // The banner stays the h1: a map page has no heading of its own.
+        expect(captured.standardLayout).not.toHaveProperty('siteTitleIsHeading');
     });
 });

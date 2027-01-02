@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import StandardLayout from '@/components/templates/StandardLayout';
+import { SITE_HEADER_ID } from '@/components/templates/SiteHeaderId';
 
 jest.mock('@/components/templates/SiteNavigationHeader', () => () => null);
 jest.mock('@/components/search/Search', () => () => null);
@@ -24,6 +25,11 @@ describe('StandardLayout', () => {
         expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Page heading');
         expect(screen.getByRole('link', { name: 'DeathB4Decaf' })).toHaveAttribute('href', '/');
+    });
+
+    it('gives the site header its id, so a page can tell how much of it the header covers', () => {
+        render(<StandardLayout content={<p>content</p>}/>);
+        expect(screen.getByTestId('site-banner').closest('header')).toHaveAttribute('id', SITE_HEADER_ID);
     });
 
     it('puts the content in <main>', () => {

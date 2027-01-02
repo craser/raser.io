@@ -1,7 +1,7 @@
 // ABOUTME: Tests for the link builders in lib/util/Links.
 // ABOUTME: Covers the in-app relative links and the absolute URLs feeds and metadata need.
 
-import { getPostLink, getDownloadLink, getAbsoluteUrl } from '@/lib/util/Links';
+import { getPostLink, getDownloadLink, getAbsoluteUrl, getTrackMapLink } from '@/lib/util/Links';
 
 jest.mock('/siteconfig.json', () => ({
     site: {
@@ -12,6 +12,16 @@ jest.mock('/siteconfig.json', () => ({
 describe('getPostLink', () => {
     test('is relative, so in-app navigation stays on the current host', () => {
         expect(getPostLink({ entryId: 1138 })).toBe('/archive/1138');
+    });
+});
+
+describe('getTrackMapLink', () => {
+    test('is the post\'s link, then the GPX file\'s map', () => {
+        expect(getTrackMapLink({ entryId: 1138 }, 'ride.gpx')).toBe('/archive/1138/maps/ride.gpx');
+    });
+
+    test('encodes the file name so it stays one path segment', () => {
+        expect(getTrackMapLink({ entryId: 1138 }, 'a ride/b.gpx')).toBe('/archive/1138/maps/a%20ride%2Fb.gpx');
     });
 });
 
