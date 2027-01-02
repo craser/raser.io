@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import InteractiveTrackMap from '@/components/maps/InteractiveTrackMap';
+import { SITE_HEADER_ID } from '@/components/templates/SiteHeaderId';
 
 const google = {};
 
@@ -88,7 +89,7 @@ it('zooms to the track above the Details drawer, where the drawer covers the foo
     screen.getByTestId('track-details').getBoundingClientRect = () => ({ top: 650, bottom: 876 });
     const { map } = loadGoogleMaps();
 
-    expect(map.fitBounds.mock.calls[0][1]).toEqual({ bottom: 250 });
+    expect(map.fitBounds.mock.calls[0][1]).toEqual({ top: 0, bottom: 250 });
 });
 
 it('zooms to the track with no padding when the drawer is beneath the map, not over it', () => {
@@ -97,7 +98,24 @@ it('zooms to the track with no padding when the drawer is beneath the map, not o
     screen.getByTestId('track-details').getBoundingClientRect = () => ({ top: 600, bottom: 900 });
     const { map } = loadGoogleMaps();
 
-    expect(map.fitBounds.mock.calls[0][1]).toEqual({ bottom: 0 });
+    expect(map.fitBounds.mock.calls[0][1]).toEqual({ top: 0, bottom: 0 });
+});
+
+it('zooms to the track below the site header, where the header covers the top of the map', () => {
+    const header = document.createElement('header');
+    header.id = SITE_HEADER_ID;
+    header.getBoundingClientRect = () => ({ top: 0, bottom: 90 });
+    document.body.appendChild(header);
+    try {
+        renderMap();
+        screen.getByTestId('track-map').getBoundingClientRect = () => ({ top: 0, bottom: 900 });
+        screen.getByTestId('track-details').getBoundingClientRect = () => ({ top: 900, bottom: 1100 });
+        const { map } = loadGoogleMaps();
+
+        expect(map.fitBounds.mock.calls[0][1]).toEqual({ top: 90, bottom: 0 });
+    } finally {
+        header.remove();
+    }
 });
 
 it('marks the point the reader is on in the elevation chart, one at a time', () => {

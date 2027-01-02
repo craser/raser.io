@@ -1,9 +1,10 @@
 // ABOUTME: A GPX track drawn on a Google map the reader can pan and zoom, with the Details drawer over its foot.
-// ABOUTME: The map zooms to the track where the drawer leaves it in view, and marks the chart's point on the map.
+// ABOUTME: The map zooms to the track where the drawer and site header leave it in view, and marks the chart's point.
 import { useRef } from 'react';
 import styles from './InteractiveTrackMap.module.scss';
 import BaseMap from '@/components/maps/BaseMap';
 import TrackDetails from '@/components/maps/TrackDetails';
+import { SITE_HEADER_ID } from '@/components/templates/SiteHeaderId';
 
 /**
  * @param track the track's profile (see TrackMap's buildTrackMap)
@@ -17,17 +18,24 @@ export default function InteractiveTrackMap({ track, post, downloadUrl }) {
     const mapBoxRef = useRef(null);
     const detailsRef = useRef(null);
 
-    /** How far the Details drawer reaches up over the map, in pixels; none when it sits beneath the map. */
-    function drawerOverlap() {
+    /**
+     * How far the site header reaches down over the top of the map, and the Details drawer up over its foot, in
+     * pixels: none where they sit beyond the map, or there's no header.
+     */
+    function coveredEdges() {
         const map = mapBoxRef.current.getBoundingClientRect();
         const drawer = detailsRef.current.getBoundingClientRect();
-        return Math.max(0, map.bottom - drawer.top);
+        const header = document.getElementById(SITE_HEADER_ID)?.getBoundingClientRect();
+        return {
+            top: header ? Math.max(0, header.bottom - map.top) : 0,
+            bottom: Math.max(0, map.bottom - drawer.top),
+        };
     }
 
     function onMapReady(dmgMap) {
         mapRef.current = dmgMap;
         dmgMap.renderTrack(track.points);
-        dmgMap.zoomToBounds(track.bounds, { bottom: drawerOverlap() });
+        dmgMap.zoomToBounds(track.bounds, coveredEdges());
     }
 
     function markPoint(point) {

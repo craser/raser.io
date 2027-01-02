@@ -95,6 +95,16 @@ test('the drawer links to the GPX file and back to the post', async ({ page, req
     await expect(page).toHaveURL(POST_WITH_TRACKS, { timeout: 30000 });
 });
 
+test('the map page has the site\'s header, its DeathB4Decaf banner the page\'s one h1', async ({ page }) => {
+    await page.goto(TRACK_MAP);
+    const banner = page.getByTestId('site-banner');
+    await expect(banner).toBeVisible({ timeout: 30000 });
+    await expect(banner).toHaveText('DeathB4Decaf');
+    expect(await banner.evaluate(b => b.tagName)).toBe('H1');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.getByTestId('site-nav')).toBeVisible();
+});
+
 test('a file the post does not have is not found', async ({ page }) => {
     const response = await page.goto(`${POST_WITH_TRACKS}/maps/not-attached.gpx`);
     expect(response.status()).toBe(404);

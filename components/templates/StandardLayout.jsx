@@ -4,6 +4,7 @@ import SiteNavigationHeader from "@/components/templates/SiteNavigationHeader";
 import Search from "@/components/search/Search";
 import Ask from "@/components/ask/Ask";
 import SkipLink, { CONTENT_ID } from "@/components/navigation/SkipLink";
+import { SITE_HEADER_ID } from "@/components/templates/SiteHeaderId";
 import { useEffect, useRef } from "react";
 import { debounce, inIdle } from "@/lib/util/wrappers";
 
@@ -42,7 +43,7 @@ export default function StandardLayout({ content, siteTitleIsHeading = true }) {
     return (
         <div className={styles.frontpage}>
             <SkipLink/>
-            <header ref={headerRef} className={styles.header}>
+            <header ref={headerRef} id={SITE_HEADER_ID} className={styles.header}>
                 <Banner className={styles.titleBanner} data-testid="site-banner">
                     <Link href={'/'}>DeathB4Decaf</Link>
                 </Banner>
