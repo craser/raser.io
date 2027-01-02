@@ -19,6 +19,11 @@ jest.mock('@/lib/data/PostRepository', () => {
     };
 });
 
+jest.mock('@/components/templates/MapPageLayout', () => ({
+    __esModule: true,
+    default: ({ children }) => <div data-testid="map-page-layout">{children}</div>
+}));
+
 jest.mock('@/components/maps/InteractiveTrackMap', () => ({
     __esModule: true,
     default: (props) => {
