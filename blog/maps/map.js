@@ -29,6 +29,30 @@ function DmgMap(map, maps) {
 		mark.setMap(map);
 		return mark;
 	};
+
+	// Points are shaped { latitude, longitude }, as GpxParser reads them.
+	this.renderTrack = function(points, color) {
+		return new maps.Polyline({
+			path: points.map(function(p) { return new maps.LatLng(p.latitude, p.longitude); }),
+			strokeColor: color || Colors.getDefaultColor(),
+			map: map
+		});
+	};
+
+	// A marker that only shows where a point is, e.g. the one under the pointer on the elevation chart.
+	this.markPoint = function(p) {
+		var mark = new maps.Marker({
+			position: new maps.LatLng(p.latitude, p.longitude),
+			clickable: false,
+			draggable: false
+		});
+		mark.setMap(map);
+		return mark;
+	};
+
+	this.removeMark = function(mark) {
+		mark.setMap(null);
+	};
 }
 
 module.exports = DmgMap;
