@@ -1,5 +1,5 @@
-// ABOUTME: Tests for recognizing GPX files, finding a post's GPX attachment by file name, and for building the profiled, thinned track
-// ABOUTME: an interactive map draws from a GPX document.
+// ABOUTME: Tests for recognizing GPX files, finding a post's GPX attachment by file name, and building the
+// ABOUTME: profiled, thinned track an interactive map draws from a GPX document.
 
 import fs from 'fs';
 import path from 'path';
