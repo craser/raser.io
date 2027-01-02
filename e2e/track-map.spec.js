@@ -35,6 +35,24 @@ test('the Details drawer shows the ride\'s figures, in imperial or metric units'
     await expect(page.getByTestId('units-metric')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('in High Contrast Mode, both unit buttons\' labels stand out from their backgrounds', async ({ page }) => {
+    await page.goto(TRACK_MAP);
+    const toggle = page.getByTestId('high-contrast-toggle');
+    await expect(toggle).toBeVisible({ timeout: 30000 });
+    await expect(async () => {
+        await toggle.click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast-dark', { timeout: 1000 });
+    }).toPass({ timeout: 30000 });
+
+    for (const name of ['imperial', 'metric']) {
+        const colors = await page.getByTestId(`units-${name}`).evaluate(button => {
+            const style = getComputedStyle(button);
+            return { text: style.color, background: style.backgroundColor };
+        });
+        expect(colors.text, `${name}: ${JSON.stringify(colors)}`).not.toBe(colors.background);
+    }
+});
+
 test('the elevation chart reads out the point chosen from the keyboard', async ({ page }) => {
     await page.goto(TRACK_MAP);
     const chart = page.getByTestId('elevation-chart');

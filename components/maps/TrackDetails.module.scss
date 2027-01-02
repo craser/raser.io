@@ -99,10 +99,12 @@
         border-left: 0;
     }
 
+    // The pinned band's colours: the theme's inverted highlight. Not --theme-info-color, which High Contrast Mode
+    // makes currentColor: as a background that's the button's own text colour, so the label would vanish.
     &[aria-pressed='true'] {
         color: var(--theme-pinned-band-text);
-        background: var(--theme-info-color);
-        border-color: var(--theme-info-color);
+        background: var(--theme-pinned-band-bg);
+        border-color: var(--theme-pinned-band-bg);
     }
 
     &:hover:not([aria-pressed='true']) {
