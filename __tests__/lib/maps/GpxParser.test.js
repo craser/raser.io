@@ -1,5 +1,5 @@
 // ABOUTME: Tests for extracting track point coordinates out of GPX documents.
-// ABOUTME: Covers segment flattening, multiple tracks, and ignoring non-track points.
+// ABOUTME: Covers segment flattening, multiple tracks, ignoring non-track points, and elevation and time.
 
 import fs from 'fs';
 import path from 'path';
@@ -15,10 +15,52 @@ function gpx(body) {
 test('reads latitude and longitude as numbers', () => {
     const tracks = parseTracks(gpx(`
         <trk><trkseg>
-            <trkpt lat="34.279420367" lon="-118.682825044"><ele>331.3</ele></trkpt>
+            <trkpt lat="34.279420367" lon="-118.682825044"></trkpt>
         </trkseg></trk>`));
 
     expect(tracks).toEqual([[{ latitude: 34.279420367, longitude: -118.682825044 }]]);
+});
+
+test('reads elevation in meters and time in milliseconds since the epoch', () => {
+    const tracks = parseTracks(gpx(`
+        <trk><trkseg>
+            <trkpt lat="1" lon="2"><ele>331.3</ele><time>2007-10-14T20:53:27Z</time></trkpt>
+        </trkseg></trk>`));
+
+    expect(tracks[0][0]).toEqual({
+        latitude: 1,
+        longitude: 2,
+        elevation: 331.3,
+        time: Date.UTC(2007, 9, 14, 20, 53, 27)
+    });
+});
+
+test('leaves out an elevation or time that is missing or unreadable', () => {
+    const tracks = parseTracks(gpx(`
+        <trk><trkseg>
+            <trkpt lat="1" lon="2"><ele>331.3</ele></trkpt>
+            <trkpt lat="3" lon="4"><time>2007-10-14T20:53:27Z</time></trkpt>
+            <trkpt lat="5" lon="6"><ele>high</ele><time>yesterday</time></trkpt>
+        </trkseg></trk>`));
+
+    expect(tracks[0]).toEqual([
+        { latitude: 1, longitude: 2, elevation: 331.3 },
+        { latitude: 3, longitude: 4, time: Date.UTC(2007, 9, 14, 20, 53, 27) },
+        { latitude: 5, longitude: 6 },
+    ]);
+});
+
+test('reads each point its own elevation, not the next point\'s', () => {
+    const tracks = parseTracks(gpx(`
+        <trk><trkseg>
+            <trkpt lat="1" lon="2"/>
+            <trkpt lat="3" lon="4"><ele>10</ele></trkpt>
+        </trkseg></trk>`));
+
+    expect(tracks[0]).toEqual([
+        { latitude: 1, longitude: 2 },
+        { latitude: 3, longitude: 4, elevation: 10 },
+    ]);
 });
 
 test('flattens multiple segments into a single track', () => {
@@ -69,9 +111,16 @@ test('reads every point of a real GPX export', () => {
 
     expect(tracks).toHaveLength(1);
     expect(tracks[0]).toHaveLength(200);
-    expect(tracks[0][0]).toEqual({ latitude: 34.279420367, longitude: -118.682825044 });
+    expect(tracks[0][0]).toEqual({
+        latitude: 34.279420367,
+        longitude: -118.682825044,
+        elevation: 331.311523,
+        time: Date.UTC(2007, 9, 14, 20, 53, 27)
+    });
     tracks[0].forEach(point => {
         expect(Number.isFinite(point.latitude)).toBe(true);
         expect(Number.isFinite(point.longitude)).toBe(true);
+        expect(Number.isFinite(point.elevation)).toBe(true);
+        expect(Number.isFinite(point.time)).toBe(true);
     });
 });
